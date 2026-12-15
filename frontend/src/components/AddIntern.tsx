@@ -5,39 +5,58 @@ import {
   type FormEvent,
   type ElementType,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
-  UsersRound,
   UserRound,
-  Mail,
-  Phone,
   GraduationCap,
-  Building2,
-  CalendarDays,
-  Star,
   BriefcaseBusiness,
-  UploadCloud,
   X,
   Check,
-  ArrowLeft,
   Info,
-  IdCard,
 } from "lucide-react";
 import axios from "axios";
 import BASE_URL from "./constant";
 import { useSelector } from "react-redux";
 import type { RootState } from "./store/store";
+import BackButton from "./BackButton";
+import { DOMAINS, DURATIONS, normalizeDuration } from "./internOptions";
+
+const DEGREES = ["B.E", "B.Tech", "B.Sc", "BCA", "M.E", "M.Tech", "MCA"];
+
+const DEPARTMENTS = [
+  { value: "CSE", label: "Computer Science" },
+  { value: "IT", label: "Information Technology" },
+  { value: "ECE", label: "Electronics" },
+  { value: "EEE", label: "Electrical" },
+  { value: "MECH", label: "Mechanical" },
+  { value: "AI&DS", label: "AI & Data Science" },
+];
+
+const OTHERS = "Others";
+
+// Batches from 6 years ahead back to 10 years ago, newest first.
+const BATCH_YEARS = Array.from({ length: 17 }, (_, index) =>
+  String(new Date().getFullYear() + 6 - index),
+);
+
+// A saved value that is not in the list is shown as "Others" + its text.
+const splitOther = (value: string, options: string[]) =>
+  !value || options.includes(value)
+    ? { selected: value, other: "" }
+    : { selected: OTHERS, other: value };
 
 interface InternForm {
   fullName: string;
   email: string;
   phone: string;
-  role: string;
   collegeName: string;
   degree: string;
+  otherDegree: string;
   department: string;
+  otherDepartment: string;
   currentYear: string;
+  graduationYear: string;
   collegeEmail: string;
   internId: string;
   joiningDate: string;
@@ -46,6 +65,7 @@ interface InternForm {
   endDate: string;
   reportingManager: string;
   mentorName: string;
+  domain: string;
   internshipRole: string;
 }
 
@@ -53,11 +73,13 @@ const initialForm: InternForm = {
   fullName: "",
   email: "",
   phone: "",
-  role: "intern",
   collegeName: "",
   degree: "",
+  otherDegree: "",
   department: "",
+  otherDepartment: "",
   currentYear: "",
+  graduationYear: "",
   collegeEmail: "",
   internId: "",
   joiningDate: "",
@@ -66,11 +88,12 @@ const initialForm: InternForm = {
   endDate: "",
   reportingManager: "",
   mentorName: "",
+  domain: "",
   internshipRole: "",
 };
 
 const inputClass =
-  "input input-sm md:input-md w-full bg-white border border-[#E5E1D8] text-[#1B1934] placeholder:text-[#9995A3] focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
+  "input input-sm md:input-md w-full bg-white border border-[#E5E1D8] text-[#1B1934] placeholder:text-[#5F5C72] focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
 
 const selectClass =
   "select select-sm md:select-md w-full bg-white border border-[#E5E1D8] text-[#1B1934] focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
@@ -101,13 +124,16 @@ const FieldLabel = ({
   title: string;
   required?: boolean;
 }) => (
-  <label className="text-xs md:text-sm text-[#38354C] font-semibold block mb-2">
+  <label className="text-xs md:text-sm text-[#2E2B4A] font-semibold block mb-2">
     {title} {required && <span className="text-[#FF5F2E]">*</span>}
   </label>
 );
 
 export default function AddIntern() {
   const navigate = useNavigate();
+  // /edit-intern/:id uses this same form; /add-intern has no id.
+  const { id } = useParams();
+  const isEdit = Boolean(id);
   const user = useSelector((state: RootState) => state?.user?.user);
 
   useEffect(() => {
@@ -117,21 +143,85 @@ export default function AddIntern() {
   }, [user, navigate]);
 
   const [form, setForm] = useState<InternForm>(initialForm);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(isEdit);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // ======================================
-  // PHOTO PREVIEW CLEANUP
+  // LOAD INTERN (EDIT)
   // ======================================
 
   useEffect(() => {
-    return () => {
-      if (photoPreview) {
-        URL.revokeObjectURL(photoPreview);
+    if (!id) return;
+    let cancelled = false;
+
+    const loadIntern = async () => {
+      try {
+        const res = await axios.get(`${BASE_URL}/getIntern/${id}`, {
+          withCredentials: true,
+        });
+        if (cancelled) return;
+
+        const intern = res.data.intern;
+        const personal = intern.personalDetails ?? {};
+        const education = intern.educationDetails ?? {};
+        const internship = intern.internshipDetails ?? {};
+
+        const degree = splitOther(education.degree ?? "", DEGREES);
+        const department = splitOther(
+          education.department ?? "",
+          DEPARTMENTS.map((item) => item.value),
+        );
+        const toDateInput = (value?: string | null) =>
+          value?.slice(0, 10) ?? "";
+
+        setForm({
+          ...initialForm,
+          fullName: personal.fullName ?? intern.fullName ?? "",
+          email: intern.email ?? personal.email ?? "",
+          phone: personal.phone ?? "",
+          internId: personal.internId ?? "",
+          collegeName: education.collegeName ?? "",
+          degree: degree.selected,
+          otherDegree: degree.other,
+          department: department.selected,
+          otherDepartment: department.other,
+          currentYear: education.currentYear ?? "",
+          graduationYear: education.graduationYear
+            ? String(education.graduationYear)
+            : "",
+          joiningDate: toDateInput(internship.joiningDate),
+          endDate: toDateInput(internship.endDate),
+          domain: internship.domain ?? "",
+          // An old role or duration that no longer exists must be chosen again.
+          internshipRole: DOMAINS.some(
+            (item) => item.role === internship.internshipRole,
+          )
+            ? internship.internshipRole
+            : "",
+          duration: normalizeDuration(internship.duration),
+          status: internship.status ?? "Active",
+        });
+      } catch (error) {
+        if (cancelled) return;
+        console.error("LOAD INTERN ERROR:", error);
+        setLoadFailed(true);
+        setError(
+          (axios.isAxiosError(error) && error.response?.data?.message) ||
+            "Unable to load this intern.",
+        );
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
-  }, [photoPreview]);
+
+    loadIntern();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   // ======================================
   // HANDLE INPUT CHANGES
@@ -142,17 +232,20 @@ export default function AddIntern() {
   ) => {
     const { name, value } = e.target;
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+
+      // Each domain has one role, so choosing the domain fills it in.
+      if (name === "domain") {
+        next.internshipRole =
+          DOMAINS.find((item) => item.code === value)?.role ?? "";
+      }
+
+      return next;
+    });
 
     setError("");
   };
-
-  // ======================================
-  // PROFILE PHOTO
-  // ======================================
 
   // ======================================
   // FORM VALIDATION
@@ -179,10 +272,6 @@ export default function AddIntern() {
       return "Please enter a valid 10-digit phone number.";
     }
 
-    if (!form.role) {
-      return "Please select account role.";
-    }
-
     if (!form.collegeName.trim()) {
       return "Please enter college name.";
     }
@@ -191,12 +280,24 @@ export default function AddIntern() {
       return "Please select degree.";
     }
 
+    if (form.degree === OTHERS && !form.otherDegree.trim()) {
+      return "Please enter the degree name.";
+    }
+
     if (!form.department) {
       return "Please select department.";
     }
 
+    if (form.department === OTHERS && !form.otherDepartment.trim()) {
+      return "Please enter the department name.";
+    }
+
     if (!form.currentYear) {
       return "Please select current year.";
+    }
+
+    if (!form.graduationYear) {
+      return "Please select passed out year.";
     }
 
     if (!form.internId.trim()) {
@@ -205,6 +306,10 @@ export default function AddIntern() {
 
     if (!form.joiningDate) {
       return "Please select joining date.";
+    }
+
+    if (!form.domain) {
+      return "Please select domain.";
     }
 
     if (!form.internshipRole) {
@@ -255,13 +360,22 @@ export default function AddIntern() {
       formData.append("fullName", form.fullName.trim());
       formData.append("email", form.email.trim().toLowerCase());
       formData.append("phone", form.phone.trim());
-      formData.append("role", form.role);
+      formData.append("role", "intern");
 
       // ACADEMIC DETAILS
       formData.append("collegeName", form.collegeName.trim());
-      formData.append("degree", form.degree);
-      formData.append("department", form.department);
+      formData.append(
+        "degree",
+        form.degree === OTHERS ? form.otherDegree.trim() : form.degree,
+      );
+      formData.append(
+        "department",
+        form.department === OTHERS
+          ? form.otherDepartment.trim()
+          : form.department,
+      );
       formData.append("currentYear", form.currentYear);
+      formData.append("graduationYear", form.graduationYear);
 
       if (form.collegeEmail.trim()) {
         formData.append("collegeEmail", form.collegeEmail.trim());
@@ -270,11 +384,13 @@ export default function AddIntern() {
       // INTERNSHIP DETAILS
       formData.append("internId", form.internId.trim());
       formData.append("joiningDate", form.joiningDate);
+      formData.append("domain", form.domain);
       formData.append("internshipRole", form.internshipRole);
       formData.append("duration", form.duration);
       formData.append("status", form.status);
 
-      if (form.endDate) {
+      // When editing, an empty end date clears the saved one.
+      if (form.endDate || isEdit) {
         formData.append("endDate", form.endDate);
       }
 
@@ -288,34 +404,37 @@ export default function AddIntern() {
       }
 
       // API REQUEST
-      const res = await axios.post(`${BASE_URL}/add-intern`, formData, {
-        withCredentials: true,
-      });
+      const res = isEdit
+        ? await axios.put(`${BASE_URL}/editIntern/${id}`, formData, {
+            withCredentials: true,
+          })
+        : await axios.post(`${BASE_URL}/add-intern`, formData, {
+            withCredentials: true,
+          });
 
       if (res.data?.success) {
-        toast.success(res.data.message || "Intern added successfully!");
+        toast.success(res.data.message || "Intern saved successfully!");
 
-        setForm(initialForm);
-        setPhotoPreview(null);
+        if (!isEdit) setForm(initialForm);
 
         setTimeout(() => {
           navigate("/manage-interns");
         }, 1200);
       } else {
-        const message = res.data?.message || "Failed to add intern.";
+        const message = res.data?.message || "Failed to save intern.";
 
         setError(message);
         toast.error(message);
       }
     } catch (error: unknown) {
-      console.error("ADD INTERN ERROR:", error);
+      console.error("SAVE INTERN ERROR:", error);
 
-      let message = "Unable to add intern. Please try again.";
+      let message = "Unable to save intern. Please try again.";
 
       if (axios.isAxiosError(error)) {
         message =
           error.response?.data?.message ||
-          "Unable to add intern. Please try again.";
+          "Unable to save intern. Please try again.";
       }
 
       setError(message);
@@ -338,46 +457,28 @@ export default function AddIntern() {
   // UI
   // ======================================
 
+  if (loading || loadFailed) {
+    return (
+      <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934]">
+        <BackButton label="Back to Manage Interns" onClick={handleCancel} />
+        <p className="mt-6 rounded-2xl border border-[#EAE6DE] bg-white p-10 text-center text-sm">
+          {loading ? "Loading intern details..." : error}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934] ">
       <div className="max-w-[1500px] mx-auto">
         {/* TOP HEADER */}
-        <div className="flex items-center justify-between mb-5">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-4 mb-5">
+          <BackButton
+            label="Back to Manage Interns"
             onClick={handleCancel}
             disabled={isSubmitting}
-            className="flex items-center gap-2 text-[#777482] hover:text-[#FF5F2E] transition font-medium disabled:opacity-50"
-          >
-            <ArrowLeft size={19} />
-            <span className="text-sm">Back to Manage Interns</span>
-          </button>
-        </div>
-
-        {/* PAGE BANNER */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#1B1934] p-5 md:p-7 mb-6 shadow-[0_8px_25px_rgba(27,25,52,0.12)]">
-          <div className="absolute -right-5 -top-10 w-56 h-56 rounded-full border-[30px] border-white/5" />
-          <div className="absolute right-28 -bottom-20 w-48 h-48 rounded-full bg-[#FF5F2E]/10 blur-2xl" />
-
-          <div className="relative flex items-center gap-4">
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl border border-white/15 bg-white/10 flex items-center justify-center">
-              <UsersRound size={34} className="text-[#FF805A]" />
-            </div>
-
-            <div>
-              <p className="text-[#FF805A] text-xs font-bold uppercase tracking-[2px] mb-1">
-                A² Technologies
-              </p>
-
-              <h1 className="text-2xl md:text-3xl font-bold text-white">
-                Add Intern
-              </h1>
-
-              <p className="text-[#C9C6D8] text-xs md:text-sm mt-1">
-                Register a new intern to the portal
-              </p>
-            </div>
-          </div>
+          />
+          {isEdit && <h1 className="text-xl font-bold">Edit Intern</h1>}
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -389,75 +490,43 @@ export default function AddIntern() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <FieldLabel title="Full Name" required />
-                  <div className="relative">
-                    <UserRound
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="fullName"
-                      value={form.fullName}
-                      onChange={handleChange}
-                      placeholder="Enter full name"
-                      className={`${inputClass} pl-10`}
-                      required
-                    />
-                  </div>
+                  <input
+                    name="fullName"
+                    value={form.fullName}
+                    onChange={handleChange}
+                    placeholder="Enter full name"
+                    className={inputClass}
+                    required
+                  />
                 </div>
 
                 <div>
                   <FieldLabel title="Email Address" required />
-                  <div className="relative">
-                    <Mail
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="email"
-                      type="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="Enter email address"
-                      className={`${inputClass} pl-10`}
-                      required
-                    />
-                  </div>
+                  <input
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="Enter email address"
+                    className={inputClass}
+                    required
+                  />
                 </div>
 
                 <div>
                   <FieldLabel title="Phone Number" required />
-                  <div className="relative">
-                    <Phone
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="phone"
-                      type="tel"
-                      maxLength={10}
-                      value={form.phone}
-                      onChange={handleChange}
-                      placeholder="Enter 10-digit phone number"
-                      className={`${inputClass} pl-10`}
-                      required
-                    />
-                  </div>
+                  <input
+                    name="phone"
+                    type="tel"
+                    maxLength={10}
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="Enter 10-digit phone number"
+                    className={inputClass}
+                    required
+                  />
                 </div>
 
-                <div>
-                  <FieldLabel title="Account Role" required />
-                  <select
-                    name="role"
-                    value={form.role}
-                    onChange={handleChange}
-                    className={selectClass}
-                    required
-                  >
-                    <option value="intern">Intern</option>
-                    <option value="employee">employee</option>
-                    <option value="hr">HR</option>
-                  </select>
-                </div>
               </div>
             </div>
 
@@ -468,20 +537,14 @@ export default function AddIntern() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <FieldLabel title="College Name" required />
-                  <div className="relative">
-                    <Building2
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="collegeName"
-                      value={form.collegeName}
-                      onChange={handleChange}
-                      placeholder="Enter college name"
-                      className={`${inputClass} pl-10`}
-                      required
-                    />
-                  </div>
+                  <input
+                    name="collegeName"
+                    value={form.collegeName}
+                    onChange={handleChange}
+                    placeholder="Enter college name"
+                    className={inputClass}
+                    required
+                  />
                 </div>
 
                 <div>
@@ -494,14 +557,24 @@ export default function AddIntern() {
                     required
                   >
                     <option value="">Select degree</option>
-                    <option value="B.E">B.E</option>
-                    <option value="B.Tech">B.Tech</option>
-                    <option value="B.Sc">B.Sc</option>
-                    <option value="BCA">BCA</option>
-                    <option value="M.E">M.E</option>
-                    <option value="M.Tech">M.Tech</option>
-                    <option value="MCA">MCA</option>
+                    {DEGREES.map((degree) => (
+                      <option key={degree} value={degree}>
+                        {degree}
+                      </option>
+                    ))}
+                    <option value={OTHERS}>{OTHERS}</option>
                   </select>
+                  {form.degree === OTHERS && (
+                    <input
+                      name="otherDegree"
+                      value={form.otherDegree}
+                      onChange={handleChange}
+                      placeholder="Enter degree name"
+                      aria-label="Degree name"
+                      className={`${inputClass} mt-2`}
+                      required
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -514,13 +587,24 @@ export default function AddIntern() {
                     required
                   >
                     <option value="">Select department</option>
-                    <option value="CSE">Computer Science</option>
-                    <option value="IT">Information Technology</option>
-                    <option value="ECE">Electronics</option>
-                    <option value="EEE">Electrical</option>
-                    <option value="MECH">Mechanical</option>
-                    <option value="AI&DS">AI & Data Science</option>
+                    {DEPARTMENTS.map((department) => (
+                      <option key={department.value} value={department.value}>
+                        {department.label}
+                      </option>
+                    ))}
+                    <option value={OTHERS}>{OTHERS}</option>
                   </select>
+                  {form.department === OTHERS && (
+                    <input
+                      name="otherDepartment"
+                      value={form.otherDepartment}
+                      onChange={handleChange}
+                      placeholder="Enter department name"
+                      aria-label="Department name"
+                      className={`${inputClass} mt-2`}
+                      required
+                    />
+                  )}
                 </div>
 
                 <div>
@@ -540,6 +624,30 @@ export default function AddIntern() {
                     <option value="Graduated">Graduated</option>
                   </select>
                 </div>
+
+                <div>
+                  <FieldLabel title="Passed Out Year (Batch)" required />
+                  <select
+                    name="graduationYear"
+                    value={form.graduationYear}
+                    onChange={handleChange}
+                    className={selectClass}
+                    required
+                  >
+                    <option value="">Select passed out year</option>
+                    {form.graduationYear &&
+                      !BATCH_YEARS.includes(form.graduationYear) && (
+                        <option value={form.graduationYear}>
+                          {form.graduationYear}
+                        </option>
+                      )}
+                    {BATCH_YEARS.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -552,53 +660,49 @@ export default function AddIntern() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <div>
-                  <FieldLabel
-                    title={form.role == "intern" ? "Intern ID" : "Employee ID"}
+                  <FieldLabel title="Intern ID" required />
+                  <input
+                    name="internId"
+                    value={form.internId}
+                    onChange={handleChange}
+                    placeholder="Enter intern ID"
+                    className={inputClass}
                     required
                   />
-                  <div className="relative">
-                    <IdCard
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="internId"
-                      value={form.internId}
-                      onChange={handleChange}
-                      placeholder="Enter intern ID"
-                      className={`${inputClass} pl-10`}
-                      required
-                    />
-                  </div>
                 </div>
 
                 <div>
                   <FieldLabel title="Joining Date" required />
-                  <div className="relative">
-                    <CalendarDays
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="joiningDate"
-                      type="date"
-                      value={form.joiningDate}
-                      onChange={handleChange}
-                      className={`${inputClass} pl-10`}
-                      required
-                    />
-                  </div>
+                  <input
+                    name="joiningDate"
+                    type="date"
+                    value={form.joiningDate}
+                    onChange={handleChange}
+                    className={inputClass}
+                    required
+                  />
                 </div>
 
                 <div>
-                  <FieldLabel
-                    title={
-                      form.role === "intern"
-                        ? "Internship Role"
-                        : "Employee Role"
-                    }
+                  <FieldLabel title="Domain" required />
+                  <select
+                    name="domain"
+                    value={form.domain}
+                    onChange={handleChange}
+                    className={selectClass}
                     required
-                  />
+                  >
+                    <option value="">Select domain</option>
+                    {DOMAINS.map((domain) => (
+                      <option key={domain.code} value={domain.code}>
+                        {domain.name} ({domain.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <FieldLabel title="Internship Role" required />
                   <select
                     name="internshipRole"
                     value={form.internshipRole}
@@ -607,18 +711,11 @@ export default function AddIntern() {
                     required
                   >
                     <option value="">Select internship role</option>
-                    <option value="Full Stack Developer">
-                      Full Stack Developer
-                    </option>
-                    <option value="Frontend Developer">
-                      Frontend Developer
-                    </option>
-                    <option value="Backend Developer">Backend Developer</option>
-                    <option value="AI Full Stack Developer">
-                      AI Full Stack Developer
-                    </option>
-                    <option value="Data Analyst">Data Analyst</option>
-                    <option value="UI/UX Designer">UI/UX Designer</option>
+                    {DOMAINS.map((domain) => (
+                      <option key={domain.code} value={domain.role}>
+                        {domain.role}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -631,50 +728,25 @@ export default function AddIntern() {
                     className={selectClass}
                     required
                   >
-                    <option>Select duration</option>
-                    {form.role === "employee" && (
-                      <option value="full-time employee">
-                        full-time employee
+                    <option value="">Select duration</option>
+                    {DURATIONS.map((duration) => (
+                      <option key={duration.value} value={duration.value}>
+                        {duration.label}
                       </option>
-                    )}
-
-                    {form.role === "intern" && (
-                      <option value="full-time intern">full-time intern</option>
-                    )}
-                    {form.role === "intern" && (
-                      <option value="45 Days Internship">
-                        45 Days Internship
-                      </option>
-                    )}
-                    {form.role === "intern" && (
-                      <option value="15 Days Internship">
-                        15 Days Internship
-                      </option>
-                    )}
-                    {form.role === "intern" && (
-                      <option value="4 Days Internship">
-                        4 Days Internship
-                      </option>
-                    )}
+                    ))}
                   </select>
                 </div>
 
                 <div>
                   <FieldLabel title="End Date (Optional)" />
-                  <div className="relative">
-                    <CalendarDays
-                      className="absolute left-3 top-3 text-[#858291]"
-                      size={17}
-                    />
-                    <input
-                      name="endDate"
-                      type="date"
-                      min={form.joiningDate || undefined}
-                      value={form.endDate}
-                      onChange={handleChange}
-                      className={`${inputClass} pl-10`}
-                    />
-                  </div>
+                  <input
+                    name="endDate"
+                    type="date"
+                    min={form.joiningDate || undefined}
+                    value={form.endDate}
+                    onChange={handleChange}
+                    className={inputClass}
+                  />
                 </div>
               </div>
             </div>
@@ -694,7 +766,7 @@ export default function AddIntern() {
               type="button"
               onClick={handleCancel}
               disabled={isSubmitting}
-              className="btn bg-white border border-[#DCD7CE] text-[#555267] hover:bg-[#F6F3EC] hover:border-[#1B1934] rounded-xl px-7"
+              className="btn bg-white border border-[#DCD7CE] text-[#5F5C72] hover:bg-[#F6F3EC] hover:border-[#1B1934] rounded-xl px-7"
             >
               <X size={18} />
               Cancel
@@ -708,12 +780,12 @@ export default function AddIntern() {
               {isSubmitting ? (
                 <>
                   <span className="loading loading-spinner loading-sm" />
-                  Adding Intern...
+                  {isEdit ? "Saving..." : "Adding Intern..."}
                 </>
               ) : (
                 <>
                   <Check size={19} />
-                  Add Intern
+                  {isEdit ? "Save Changes" : "Add Intern"}
                 </>
               )}
             </button>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type ElementType } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -43,6 +44,80 @@ const initialData: EducationFormData = {
   cgpa: "",
   collegeEmail: "",
 };
+
+// COMMON COLORS
+
+const inputStyle =
+  "w-full rounded-xl border border-[#1B1934]/10 bg-[#F6F3EC]/60 px-4 py-3 text-xs font-medium text-[#1B1934] outline-none placeholder:text-[#5F5C72]/70 focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC]/80 disabled:text-[#5F5C72] transition-all duration-300";
+
+const labelStyle =
+  "mb-2 flex items-center gap-2 text-[11px] font-bold text-[#5F5C72]";
+
+// FormField and SelectField must stay outside EducationDetails: a component
+// defined inside it would be rebuilt on every key press and lose the cursor.
+interface FieldProps {
+  label: string;
+  name: keyof EducationFormData;
+  icon: ElementType;
+  placeholder?: string;
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  disabled: boolean;
+}
+
+const FormField = ({
+  label,
+  name,
+  icon: Icon,
+  ...inputProps
+}: FieldProps & {
+  type?: string;
+  required?: boolean;
+  min?: string;
+  max?: string;
+  step?: string;
+}) => (
+  <label className="group block min-w-0">
+    <span className={labelStyle}>
+      <Icon size={14} className="text-[#1B1934]" />
+      {label}
+    </span>
+
+    <input name={name} className={inputStyle} {...inputProps} />
+  </label>
+);
+
+const SelectField = ({
+  label,
+  name,
+  icon: Icon,
+  options,
+  placeholder,
+  value,
+  ...selectProps
+}: FieldProps & { options: string[] }) => (
+  <label className="block min-w-0">
+    <span className={labelStyle}>
+      <Icon size={14} className="text-[#1B1934]" />
+      {label}
+    </span>
+
+    <select name={name} value={value} className={inputStyle} {...selectProps}>
+      <option value="">{placeholder}</option>
+
+      {/* A value typed by the admin under "Others" */}
+      {value && !options.includes(value) && (
+        <option value={value}>{value}</option>
+      )}
+
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  </label>
+);
 
 export default function EducationDetails() {
   const dispatch = useDispatch<AppDispatch>();
@@ -124,17 +199,17 @@ export default function EducationDetails() {
       setSavedData({ ...formData });
       setIsEditing(false);
 
-      alert("Education details updated successfully!");
+      toast.success("Education details updated successfully!");
     } catch (error) {
       console.error("Education details update failed:", error);
 
       if (axios.isAxiosError(error)) {
-        alert(
+        toast.error(
           error.response?.data?.message ||
             "Unable to update education details!",
         );
       } else {
-        alert("Something went wrong!");
+        toast.error("Something went wrong!");
       }
     } finally {
       setLoading(false);
@@ -149,107 +224,11 @@ export default function EducationDetails() {
     }
   };
 
-  // COMMON COLORS
-
-  const inputStyle =
-    "w-full rounded-xl border border-[#1B1934]/10 bg-[#F6F3EC]/60 px-4 py-3 text-xs font-medium text-[#1B1934] outline-none placeholder:text-[#AAA6B5] focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC]/80 disabled:text-[#777482] transition-all duration-300";
-
-  const selectStyle =
-    "w-full rounded-xl border border-[#1B1934]/10 bg-[#F6F3EC]/60 px-4 py-3 text-xs font-medium text-[#1B1934] outline-none focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC]/80 disabled:text-[#777482] transition-all duration-300";
-
-  const labelStyle =
-    "mb-2 flex items-center gap-2 text-[11px] font-bold text-[#625F73]";
-
-  // FORM FIELD
-
-  const FormField = ({
-    label,
-    name,
-    icon: Icon,
-    placeholder,
-    type = "text",
-    required = false,
-    min,
-    max,
-    step,
-  }: {
-    label: string;
-    name: keyof EducationFormData;
-    icon: ElementType;
-    placeholder?: string;
-    type?: string;
-    required?: boolean;
-    min?: string;
-    max?: string;
-    step?: string;
-  }) => (
-    <div className="group min-w-0">
-      <label className={labelStyle}>
-        <Icon size={14} className="text-[#1B1934]" />
-        {label}
-      </label>
-
-      <input
-        type={type}
-        name={name}
-        value={formData[name]}
-        onChange={handleChange}
-        disabled={!isEditing}
-        placeholder={placeholder}
-        required={required}
-        min={min}
-        max={max}
-        step={step}
-        className={inputStyle}
-      />
-    </div>
-  );
-
-  // SELECT FIELD
-
-  const SelectField = ({
-    label,
-    name,
-    icon: Icon,
-    options,
-    placeholder,
-  }: {
-    label: string;
-    name: keyof EducationFormData;
-    icon: ElementType;
-    options: string[];
-    placeholder: string;
-  }) => (
-    <div className="min-w-0">
-      <label className={labelStyle}>
-        <Icon size={14} className="text-[#1B1934]" />
-        {label}
-      </label>
-
-      <select
-        name={name}
-        value={formData[name]}
-        onChange={handleChange}
-        disabled={!isEditing}
-        required
-        className={selectStyle}
-      >
-        <option value="">{placeholder}</option>
-
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-
   if (!user) {
     return (
       <div className="flex min-h-60 flex-col items-center justify-center gap-3">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1B1934]/20 border-t-[#1B1934]" />
-        <p className="text-sm font-medium text-[#8D899D]">
+        <p className="text-sm font-medium text-[#5F5C72]">
           Loading education details...
         </p>
       </div>
@@ -278,7 +257,7 @@ export default function EducationDetails() {
                 Educational Details
               </h2>
 
-              <p className="mt-1 text-[11px] text-[#9995A8]">
+              <p className="mt-1 text-[11px] text-[#5F5C72]">
                 Manage your academic information and qualifications.
               </p>
             </div>
@@ -291,8 +270,8 @@ export default function EducationDetails() {
             title={isEditing ? "Lock details" : "Edit details"}
             className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-all duration-300 disabled:opacity-50 ${
               isEditing
-                ? "border-[#1B1934]/10 bg-[#1B1934] text-white hover:bg-[#292644]"
-                : "border-[#FF5F2E]/20 bg-[#FF5F2E]/[0.07] text-[#E94E22] hover:border-[#FF5F2E]/40 hover:bg-[#FF5F2E]/10"
+                ? "border-[#1B1934]/10 bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
+                : "border-[#FF5F2E]/20 bg-[#FF5F2E]/[0.07] text-[#E94F22] hover:border-[#FF5F2E]/40 hover:bg-[#FF5F2E]/10"
             }`}
           >
             {isEditing ? (
@@ -326,7 +305,7 @@ export default function EducationDetails() {
                 {formData.collegeName || "College Name Not Provided"}
               </h3>
 
-              <p className="mt-1 text-[11px] font-medium text-[#858291]">
+              <p className="mt-1 text-[11px] font-medium text-[#5F5C72]">
                 {[formData.degree, formData.department]
                   .filter(Boolean)
                   .join(" • ") || "Academic Information"}
@@ -364,6 +343,9 @@ export default function EducationDetails() {
               <FormField
                 label="College Name"
                 name="collegeName"
+                value={formData.collegeName}
+                onChange={handleChange}
+                disabled={!isEditing}
                 icon={Building2}
                 placeholder="Enter college name"
                 required
@@ -375,6 +357,9 @@ export default function EducationDetails() {
             <SelectField
               label="Degree"
               name="degree"
+              value={formData.degree}
+              onChange={handleChange}
+              disabled={!isEditing}
               icon={GraduationCap}
               placeholder="Select Degree"
               options={["B.E", "B.Tech", "B.Sc", "BCA", "M.E", "M.Tech", "MCA"]}
@@ -385,6 +370,9 @@ export default function EducationDetails() {
             <FormField
               label="Department"
               name="department"
+              value={formData.department}
+              onChange={handleChange}
+              disabled={!isEditing}
               icon={BookOpen}
               placeholder="Enter department"
               required
@@ -395,9 +383,18 @@ export default function EducationDetails() {
             <SelectField
               label="Current Year"
               name="currentYear"
+              value={formData.currentYear}
+              onChange={handleChange}
+              disabled={!isEditing}
               icon={CalendarDays}
               placeholder="Select Year"
-              options={["1st Year", "2nd Year", "3rd Year", "4th Year"]}
+              options={[
+                "1st Year",
+                "2nd Year",
+                "3rd Year",
+                "4th Year",
+                "Graduated",
+              ]}
             />
 
             {/* CURRENT SEMESTER */}
@@ -405,6 +402,9 @@ export default function EducationDetails() {
             <SelectField
               label="Current Semester"
               name="currentSemester"
+              value={formData.currentSemester}
+              onChange={handleChange}
+              disabled={!isEditing}
               icon={Layers3}
               placeholder="Select Semester"
               options={[
@@ -424,11 +424,14 @@ export default function EducationDetails() {
             <FormField
               label="Graduation Year"
               name="graduationYear"
+              value={formData.graduationYear}
+              onChange={handleChange}
+              disabled={!isEditing}
               icon={CalendarDays}
               type="number"
               placeholder="e.g. 2028"
-              min="2020"
-              max="2040"
+              min="1990"
+              max="2100"
               required
             />
 
@@ -437,6 +440,9 @@ export default function EducationDetails() {
             <FormField
               label="CGPA"
               name="cgpa"
+              value={formData.cgpa}
+              onChange={handleChange}
+              disabled={!isEditing}
               icon={Award}
               type="number"
               placeholder="Enter CGPA"
@@ -452,6 +458,9 @@ export default function EducationDetails() {
               <FormField
                 label="College Email ID"
                 name="collegeEmail"
+                value={formData.collegeEmail}
+                onChange={handleChange}
+                disabled={!isEditing}
                 icon={Mail}
                 type="email"
                 placeholder="Enter college email"
@@ -468,7 +477,7 @@ export default function EducationDetails() {
                 <Lock size={14} className="text-white" />
               </div>
 
-              <p className="text-[11px] font-medium text-[#777482]">
+              <p className="text-[11px] font-medium text-[#5F5C72]">
                 Your academic information is currently in read-only mode. Click
                 Edit Details to make changes.
               </p>
@@ -483,7 +492,7 @@ export default function EducationDetails() {
                 type="button"
                 onClick={handleCancel}
                 disabled={loading}
-                className="flex items-center gap-2 rounded-xl border border-[#1B1934]/10 bg-white px-5 py-2.5 text-xs font-bold text-[#625F73] transition-all hover:bg-[#F6F3EC] disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl border border-[#1B1934]/10 bg-white px-5 py-2.5 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F6F3EC] disabled:opacity-40"
               >
                 <X size={14} />
                 Cancel
@@ -492,7 +501,7 @@ export default function EducationDetails() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 rounded-xl bg-[#FF5F2E] px-6 py-2.5 text-xs font-bold text-white shadow-[0_5px_18px_rgba(255,95,46,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#E94E22] hover:shadow-[0_8px_22px_rgba(255,95,46,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-[#FF5F2E] px-6 py-2.5 text-xs font-bold text-white shadow-[0_5px_18px_rgba(255,95,46,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#E94F22] hover:shadow-[0_8px_22px_rgba(255,95,46,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? (
                   <>

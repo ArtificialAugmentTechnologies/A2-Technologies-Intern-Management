@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -61,6 +62,36 @@ const formatDate = (date?: string) => {
   return parsedDate.toISOString().split("T")[0];
 };
 
+const Field = ({
+  label,
+  value,
+  icon: Icon,
+  children,
+}: {
+  label: string;
+  value?: string;
+  icon?: ElementType;
+  children?: ReactNode;
+}) => (
+  <div className="min-w-0">
+    <p className="mb-2 block text-xs font-bold text-[#5F5C72]">{label}</p>
+
+    {children ?? (
+      <div className="flex h-11 items-center gap-3 rounded-xl border border-[#E8E5DE] bg-[#F6F3EC]/70 px-3 transition-all hover:border-[#1B1934]/20">
+        {Icon && (
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white shadow-[0_3px_8px_rgba(27,25,52,0.15)]">
+            <Icon size={15} strokeWidth={2} />
+          </div>
+        )}
+
+        <span className="truncate text-sm font-semibold text-[#1B1934]">
+          {value || "Not provided"}
+        </span>
+      </div>
+    )}
+  </div>
+);
+
 export default function InternshipDetails() {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -86,8 +117,8 @@ export default function InternshipDetails() {
     const data: InternshipFormData = {
       internshipId: user.personalDetails?.internId || "",
       department: internship.department || "",
-      role: internship.role || "",
-      type: internship.type || "",
+      role: internship.internshipRole || "",
+      type: internship.internshipType || "",
       joiningDate: formatDate(internship.joiningDate),
       endDate: formatDate(internship.endDate),
       duration: internship.duration || "",
@@ -140,10 +171,7 @@ export default function InternshipDetails() {
 
       const response = await axios.put(
         BASE_URL + "/profile/internship-details",
-        {
-          department: formData.department,
-          status: formData.status,
-        },
+        { status: formData.status },
         {
           withCredentials: true,
         },
@@ -154,17 +182,17 @@ export default function InternshipDetails() {
       setSavedData({ ...formData });
       setIsEditing(false);
 
-      alert("Internship details updated successfully!");
+      toast.success("Internship details updated successfully!");
     } catch (error) {
       console.error("Internship update failed:", error);
 
       if (axios.isAxiosError(error)) {
-        alert(
+        toast.error(
           error.response?.data?.message ||
             "Unable to update internship details!",
         );
       } else {
-        alert("Something went wrong!");
+        toast.error("Something went wrong!");
       }
     } finally {
       setLoading(false);
@@ -174,12 +202,10 @@ export default function InternshipDetails() {
   // COMMON STYLES
 
   const inputStyle =
-    "input input-sm h-10 min-h-0 w-full rounded-xl border border-[#E8E5DE] bg-[#F6F3EC] px-3 text-sm font-medium text-[#1B1934] placeholder:text-[#A7A4B0] outline-none transition-all focus:border-[#FF5F2E] focus:bg-white focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:text-[#777482]";
+    "input input-sm h-10 min-h-0 w-full rounded-xl border border-[#E8E5DE] bg-[#F6F3EC] px-3 text-sm font-medium text-[#1B1934] placeholder:text-[#5F5C72]/70 outline-none transition-all focus:border-[#FF5F2E] focus:bg-white focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:text-[#5F5C72]";
 
   const selectStyle =
-    "select select-sm h-10 min-h-0 w-full rounded-xl border border-[#E8E5DE] bg-[#F6F3EC] px-3 text-sm font-medium text-[#1B1934] outline-none transition-all focus:border-[#FF5F2E] focus:bg-white focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:text-[#777482]";
-
-  const labelStyle = "mb-2 block text-xs font-bold text-[#565365]";
+    "select select-sm h-10 min-h-0 w-full rounded-xl border border-[#E8E5DE] bg-[#F6F3EC] px-3 text-sm font-medium text-[#1B1934] outline-none transition-all focus:border-[#FF5F2E] focus:bg-white focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:text-[#5F5C72]";
 
   // STATUS COLORS
 
@@ -200,40 +226,6 @@ export default function InternshipDetails() {
         : formData.status === "Terminated"
           ? "border-red-200 bg-red-50 text-red-700"
           : "border-amber-200 bg-amber-50 text-amber-700";
-
-  // COMMON FIELD COMPONENT
-
-  const Field = ({
-    label,
-    value,
-    icon: Icon,
-    children,
-  }: {
-    label: string;
-    value?: string;
-    icon?: ElementType;
-    children?: ReactNode;
-  }) => (
-    <div className="min-w-0">
-      <label className={labelStyle}>{label}</label>
-
-      {children ? (
-        children
-      ) : (
-        <div className="flex h-11 items-center gap-3 rounded-xl border border-[#E8E5DE] bg-[#F6F3EC]/70 px-3 transition-all hover:border-[#1B1934]/20">
-          {Icon && (
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white shadow-[0_3px_8px_rgba(27,25,52,0.15)]">
-              <Icon size={15} strokeWidth={2} />
-            </div>
-          )}
-
-          <span className="truncate text-sm font-semibold text-[#1B1934]">
-            {value || "Not provided"}
-          </span>
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <div className="relative w-full overflow-hidden rounded-2xl border border-[#EAE6DE] bg-white shadow-[0_4px_20px_rgba(27,25,52,0.05)]">
@@ -256,7 +248,7 @@ export default function InternshipDetails() {
               Internship Details
             </h2>
 
-            <p className="mt-1 text-[11px] text-[#858291]">
+            <p className="mt-1 text-[11px] text-[#5F5C72]">
               View and manage your internship information.
             </p>
           </div>
@@ -279,7 +271,7 @@ export default function InternshipDetails() {
             title={isEditing ? "Lock details" : "Edit details"}
             className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all disabled:opacity-50 ${
               isEditing
-                ? "border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#292644]"
+                ? "border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
                 : "border-[#FF5F2E]/20 bg-[#FFF1EB] text-[#FF5F2E] hover:border-[#FF5F2E]/50 hover:bg-[#FFE7DC]"
             }`}
           >
@@ -300,7 +292,7 @@ export default function InternshipDetails() {
             Internship Information
           </h3>
 
-          <span className="ml-auto text-[10px] font-medium text-[#858291]">
+          <span className="ml-auto text-[10px] font-medium text-[#5F5C72]">
             * Editable fields
           </span>
         </div>
@@ -410,14 +402,14 @@ export default function InternshipDetails() {
         {/* EDIT MODE INFO */}
 
         {isEditing && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#1B1934]/10 bg-[#F0F0FA] p-4">
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#1B1934]/10 bg-[#F0EFF4] p-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white">
               <ShieldCheck size={16} />
             </div>
 
-            <p className="text-xs leading-5 text-[#625F73]">
-              You can update your department and internship status. Other
-              internship information is managed by the administrator.
+            <p className="text-xs leading-5 text-[#5F5C72]">
+              You can update your internship status. Other internship
+              information is managed by the administrator.
             </p>
           </div>
         )}
@@ -430,7 +422,7 @@ export default function InternshipDetails() {
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#E5E2DB] bg-white px-6 text-xs font-bold text-[#565365] transition-all hover:bg-[#F6F3EC] disabled:opacity-50"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#E5E2DB] bg-white px-6 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F6F3EC] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -460,7 +452,7 @@ export default function InternshipDetails() {
               <Lock size={12} />
             </div>
 
-            <p className="text-[11px] font-medium text-[#858291]">
+            <p className="text-[11px] font-medium text-[#5F5C72]">
               Your internship information is protected.
             </p>
           </div>

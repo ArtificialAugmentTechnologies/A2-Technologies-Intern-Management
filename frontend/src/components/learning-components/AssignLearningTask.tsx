@@ -638,8 +638,6 @@ export default function AssignLearningTask() {
     0,
   );
 
-  const isUploading = false;
-
   const inputClass =
     "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#1B1934] outline-none transition placeholder:text-gray-400 focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100";
 
@@ -749,7 +747,7 @@ export default function AssignLearningTask() {
               <div className="relative flex-1">
                 <Search
                   size={18}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                 />
 
                 <input

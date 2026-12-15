@@ -16,7 +16,6 @@ import axios from "axios";
 import { useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import { addUser } from "./store/userSlice";
-import type { AppDispatch } from "./store/store";
 import BASE_URL from "./constant";
 
 export default function Login() {
@@ -48,7 +47,7 @@ export default function Login() {
 
       if (res.data.success && res.data.user) {
         dispatch(addUser(res.data.user));
-        navigate("/profile", { replace: true });
+        navigate("/", { replace: true });
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -188,7 +187,7 @@ export default function Login() {
           {/* Gradient Border */}
 
           <div className="relative p-[1px] rounded-[26px] bg-gradient-to-br from-gray-500 via-orange-500/50 to-orange-600 shadow-[0_0_30px_rgba(255,87,34,0.15)]">
-            <div className="bg-[#111124]/95 backdrop-blur-xl rounded-[25px] px-5 py-5 md:px-7 md:py-5">
+            <div className="bg-[#1B1934]/95 backdrop-blur-xl rounded-[25px] px-5 py-5 md:px-7 md:py-5">
               {/* Logo */}
 
               <div className="flex flex-col items-center mb-3">
@@ -211,7 +210,7 @@ export default function Login() {
                   </h1>
                 </div>
 
-                <p className="text-gray-400 text-sm md:text-base mt-1">
+                <p className="text-gray-300 text-sm md:text-base mt-1">
                   Intern Management Portal
                 </p>
               </div>
@@ -240,7 +239,7 @@ export default function Login() {
                   <input
                     type="email"
                     placeholder="Enter your email address"
-                    className="input input-bordered w-full h-12 min-h-12 bg-transparent border-gray-600 rounded-xl text-sm text-white placeholder:text-gray-500 focus:border-orange-500 focus:outline-none"
+                    className="input input-bordered w-full h-12 min-h-12 bg-transparent border-gray-600 rounded-xl text-sm text-white placeholder:text-gray-300/70 focus:border-orange-500 focus:outline-none"
                     required
                   />
                 </div>
@@ -257,14 +256,14 @@ export default function Login() {
                     <input
                       type={showPassword ? "text" : "password"}
                       placeholder="Enter your password"
-                      className="input input-bordered w-full h-12 min-h-12 bg-transparent border-gray-600 rounded-xl text-sm text-white placeholder:text-gray-500 focus:border-orange-500 focus:outline-none pr-12"
+                      className="input input-bordered w-full h-12 min-h-12 bg-transparent border-gray-600 rounded-xl text-sm text-white placeholder:text-gray-300/70 focus:border-orange-500 focus:outline-none pr-12"
                       required
                     />
 
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition-colors"
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
@@ -305,7 +304,7 @@ export default function Login() {
               <div className="flex items-center gap-4 my-4">
                 <div className="h-px bg-gray-600 flex-1" />
 
-                <span className="text-gray-400 text-sm">or</span>
+                <span className="text-gray-300 text-sm">or</span>
 
                 <div className="h-px bg-gray-600 flex-1" />
               </div>
@@ -316,7 +315,7 @@ export default function Login() {
 
               {/* Register */}
 
-              <div className="text-center mt-5 text-gray-400 text-sm">
+              <div className="text-center mt-5 text-gray-300 text-sm">
                 New intern?{" "}
                 <button
                   type="button"

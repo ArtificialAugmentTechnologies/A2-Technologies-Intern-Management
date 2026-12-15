@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 
 import {
-  ArrowLeft,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -23,11 +22,8 @@ import {
   ClipboardCheck,
   Award,
   Code2,
-  Database,
-  Coffee,
-  GraduationCap,
-  MoveLeft,
 } from "lucide-react";
+import BackButton from "../BackButton";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 
@@ -225,69 +221,26 @@ const CourseDetails = () => {
     (lesson) => lesson.completed,
   ).length;
 
-  const handleBack = () => {
-    navigate("/learning");
-  };
-
   const toggleDay = (day: number) => {
     setExpandedDay((previous) => (previous === day ? null : day));
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0A18] p-4 text-[#F8F7FF] md:p-6">
+    <div className="min-h-screen bg-[#1B1934] p-4 text-[#F6F3EC] md:p-6">
       {/* HEADER */}
       <div className="mb-6 flex items-center justify-between">
-        <button
+        <BackButton
+          label="Back to Learning"
           onClick={() => navigate("/learning")}
-          className="group relative flex items-center gap-3 rounded-xl
-      border border-white/[0.08] bg-white/[0.03]
-      px-4 py-3 text-gray-300
-      backdrop-blur-xl transition-all duration-300
-      hover:border-orange-500/40
-      hover:bg-orange-500/[0.07]
-      hover:text-white"
-        >
-          <span
-            className="flex h-9 w-9 items-center justify-center
-        rounded-lg bg-white/[0.06] text-gray-400
-        transition-all duration-300
-        group-hover:bg-orange-500 group-hover:text-white"
-          >
-            <ArrowLeft
-              size={19}
-              className="transition-transform duration-300
-          group-hover:-translate-x-1"
-            />
-          </span>
+        />
 
-          <span className="flex flex-col items-start gap-0.5">
-            <span className="text-sm font-semibold tracking-wide">
-              Back to Learning
-            </span>
-            <span
-              className="text-[10px] text-gray-500
-          group-hover:text-orange-400"
-            >
-              Explore all courses
-            </span>
-          </span>
-
-          <MoveLeft
-            size={16}
-            className="ml-2 text-gray-600 opacity-0
-        transition-all duration-300
-        group-hover:translate-x-1 group-hover:text-orange-400
-        group-hover:opacity-100"
-          />
-        </button>
-
-        <div className="hidden text-xs text-[#81758F] sm:block">
+        <div className="hidden text-xs text-[#C9C6D8] sm:block">
           Learning / {course.title}
         </div>
       </div>
 
       {/* COURSE BANNER */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#6C2790]/30 bg-gradient-to-br from-[#35105F] via-[#521078] to-[#8A2D18] p-6 shadow-lg shadow-purple-950/20 md:p-8">
+      <div className="relative overflow-hidden rounded-2xl border border-[#C9C6D8]/30 bg-gradient-to-br from-[#1B1934] via-[#252340] to-[#8A2D18] p-6 shadow-lg shadow-black/20 md:p-8">
         <div className="absolute -right-12 -top-12 h-64 w-64 rounded-full border border-white/10" />
         <div className="absolute -right-5 -top-5 h-44 w-44 rounded-full border border-white/10" />
 
@@ -308,7 +261,7 @@ const CourseDetails = () => {
             </div>
 
             <div className="mb-4 flex items-center gap-3">
-              <div className="rounded-xl border border-orange-400/20 bg-orange-500/15 p-3 text-[#FF8A32]">
+              <div className="rounded-xl border border-orange-400/20 bg-orange-500/15 p-3 text-[#FF5F2E]">
                 <Code2 size={32} />
               </div>
 
@@ -323,35 +276,35 @@ const CourseDetails = () => {
 
             <div className="mt-6 flex flex-wrap gap-5 text-sm text-white/80">
               <div className="flex items-center gap-2">
-                <Clock3 size={16} className="text-[#FF9A45]" />
+                <Clock3 size={16} className="text-[#FF5F2E]" />
                 {course.duration} Days
               </div>
 
               <div className="flex items-center gap-2">
-                <Layers3 size={16} className="text-[#FF9A45]" />
+                <Layers3 size={16} className="text-[#FF5F2E]" />
                 {course.sprints} Sprints
               </div>
 
               <div className="flex items-center gap-2">
-                <BookOpen size={16} className="text-[#FF9A45]" />
+                <BookOpen size={16} className="text-[#FF5F2E]" />
                 Learning Program
               </div>
             </div>
           </div>
 
           {/* PROGRESS CARD */}
-          <div className="w-full rounded-xl border border-white/10 bg-[#160D27]/50 p-5 backdrop-blur-md lg:max-w-64">
+          <div className="w-full rounded-xl border border-white/10 bg-[#252340]/50 p-5 backdrop-blur-md lg:max-w-64">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm text-white/70">Course Progress</span>
 
-              <span className="text-xl font-bold text-[#FF8A32]">
+              <span className="text-xl font-bold text-[#FF5F2E]">
                 {course.progress}%
               </span>
             </div>
 
             <div className="h-2 overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF9A45]"
+                className="h-full rounded-full bg-gradient-to-r from-[#FF5F2E] to-[#FF5F2E]"
                 style={{
                   width: `${course.progress}%`,
                 }}
@@ -360,7 +313,7 @@ const CourseDetails = () => {
 
             <div className="mt-4 flex justify-between text-xs text-white/60">
               <span>Overall Progress</span>
-              <span className="text-[#FF9A45]">{course.status}</span>
+              <span className="text-[#FF5F2E]">{course.status}</span>
             </div>
           </div>
         </div>
@@ -372,8 +325,8 @@ const CourseDetails = () => {
           icon={<CalendarDays size={22} />}
           label="Total Duration"
           value={`${course.duration} Days`}
-          color="text-[#B56CFF]"
-          background="bg-[#8B5CF6]/10"
+          color="text-[#C9C6D8]"
+          background="bg-[#C9C6D8]/10"
         />
 
         <StatCard
@@ -396,13 +349,13 @@ const CourseDetails = () => {
           icon={<BarChart3 size={22} />}
           label="Course Progress"
           value={`${course.progress}%`}
-          color="text-[#FF8A32]"
-          background="bg-[#FF6B00]/10"
+          color="text-[#FF5F2E]"
+          background="bg-[#FF5F2E]/10"
         />
       </div>
 
       {/* TABS */}
-      <div className="mt-8 overflow-x-auto rounded-xl border border-[#332442] bg-[#191426] p-2">
+      <div className="mt-8 overflow-x-auto rounded-xl border border-[#36344F] bg-[#252340] p-2">
         <div className="flex min-w-max gap-2">
           {tabs.map((tab) => {
             const TabIcon = tab.icon;
@@ -414,8 +367,8 @@ const CourseDetails = () => {
                 onClick={() => setActiveTab(tab.name)}
                 className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition ${
                   isActive
-                    ? "bg-[#FF6B00] text-white shadow-lg shadow-orange-950/30"
-                    : "text-[#A79BBE] hover:bg-[#2A2039] hover:text-white"
+                    ? "bg-[#FF5F2E] text-white shadow-lg shadow-orange-950/30"
+                    : "text-[#C9C6D8] hover:bg-[#252340] hover:text-white"
                 }`}
               >
                 <TabIcon size={16} />
@@ -430,20 +383,20 @@ const CourseDetails = () => {
       {activeTab === "Overview" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <div className="rounded-xl border border-[#332442] bg-[#191426] p-5">
+            <div className="rounded-xl border border-[#36344F] bg-[#252340] p-5">
               <h2 className="mb-4 flex items-center gap-2 font-bold">
-                <BookOpen size={19} className="text-[#FF8A32]" />
+                <BookOpen size={19} className="text-[#FF5F2E]" />
                 About This Course
               </h2>
 
-              <p className="text-sm leading-7 text-[#B5A9C9]">
+              <p className="text-sm leading-7 text-[#C9C6D8]">
                 {course.description}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#332442] bg-[#191426] p-5">
+            <div className="rounded-xl border border-[#36344F] bg-[#252340] p-5">
               <h2 className="mb-5 flex items-center gap-2 font-bold">
-                <Target size={19} className="text-[#FF8A32]" />
+                <Target size={19} className="text-[#FF5F2E]" />
                 Learning Objectives
               </h2>
 
@@ -458,7 +411,7 @@ const CourseDetails = () => {
                 ].map((item, index) => (
                   <div
                     key={index}
-                    className="flex items-start gap-3 text-sm text-[#B5A9C9]"
+                    className="flex items-start gap-3 text-sm text-[#C9C6D8]"
                   >
                     <CheckCircle2
                       size={17}
@@ -470,13 +423,13 @@ const CourseDetails = () => {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#332442] bg-[#191426] p-5">
+            <div className="rounded-xl border border-[#36344F] bg-[#252340] p-5">
               <h2 className="mb-4 flex items-center gap-2 font-bold">
-                <Trophy size={19} className="text-[#FF8A32]" />
+                <Trophy size={19} className="text-[#FF5F2E]" />
                 Course Outcome
               </h2>
 
-              <p className="text-sm leading-7 text-[#B5A9C9]">
+              <p className="text-sm leading-7 text-[#C9C6D8]">
                 After completing this course, you will be able to develop
                 full-stack applications using MongoDB, Express.js, React and
                 Node.js.
@@ -485,7 +438,7 @@ const CourseDetails = () => {
           </div>
 
           {/* COURSE INFORMATION */}
-          <div className="h-fit rounded-xl border border-[#332442] bg-[#191426] p-5">
+          <div className="h-fit rounded-xl border border-[#36344F] bg-[#252340] p-5">
             <h2 className="mb-5 font-bold">Course Information</h2>
 
             <div className="space-y-5">
@@ -507,7 +460,7 @@ const CourseDetails = () => {
             <div>
               <h2 className="text-lg font-bold">Daily Learning Plan</h2>
 
-              <p className="mt-1 text-sm text-[#81758F]">
+              <p className="mt-1 text-sm text-[#C9C6D8]">
                 Follow your daily lessons and track your progress.
               </p>
             </div>
@@ -521,11 +474,11 @@ const CourseDetails = () => {
             {dailyLessons.map((lesson) => (
               <div
                 key={lesson.day}
-                className="overflow-hidden rounded-xl border border-[#332442] bg-[#191426]"
+                className="overflow-hidden rounded-xl border border-[#36344F] bg-[#252340]"
               >
                 <button
                   onClick={() => toggleDay(lesson.day)}
-                  className="flex w-full items-center justify-between gap-4 p-4 text-left transition hover:bg-[#241B32]"
+                  className="flex w-full items-center justify-between gap-4 p-4 text-left transition hover:bg-[#252340]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     {lesson.completed ? (
@@ -534,36 +487,36 @@ const CourseDetails = () => {
                         className="shrink-0 text-[#00C99A]"
                       />
                     ) : (
-                      <Circle size={22} className="shrink-0 text-[#81758F]" />
+                      <Circle size={22} className="shrink-0 text-[#C9C6D8]" />
                     )}
 
                     <div className="min-w-0">
-                      <p className="text-xs text-[#81758F]">
+                      <p className="text-xs text-[#C9C6D8]">
                         DAY {String(lesson.day).padStart(2, "0")}
                       </p>
 
-                      <h3 className="truncate font-semibold text-[#F8F7FF]">
+                      <h3 className="truncate font-semibold text-[#F6F3EC]">
                         {lesson.title}
                       </h3>
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="hidden text-xs text-[#81758F] sm:block">
+                    <span className="hidden text-xs text-[#C9C6D8] sm:block">
                       {lesson.duration}
                     </span>
 
                     {expandedDay === lesson.day ? (
-                      <ChevronUp size={18} className="text-[#FF8A32]" />
+                      <ChevronUp size={18} className="text-[#FF5F2E]" />
                     ) : (
-                      <ChevronDown size={18} className="text-[#81758F]" />
+                      <ChevronDown size={18} className="text-[#C9C6D8]" />
                     )}
                   </div>
                 </button>
 
                 {expandedDay === lesson.day && (
-                  <div className="border-t border-[#332442] p-4">
-                    <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#81758F]">
+                  <div className="border-t border-[#36344F] p-4">
+                    <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#C9C6D8]">
                       Topics Covered
                     </p>
 
@@ -571,14 +524,14 @@ const CourseDetails = () => {
                       {lesson.topics.map((topic, index) => (
                         <div
                           key={index}
-                          className="flex items-center gap-3 text-sm text-[#B5A9C9]"
+                          className="flex items-center gap-3 text-sm text-[#C9C6D8]"
                         >
                           <CheckCircle2
                             size={16}
                             className={
                               lesson.completed
                                 ? "text-[#00C99A]"
-                                : "text-[#81758F]"
+                                : "text-[#C9C6D8]"
                             }
                           />
                           {topic}
@@ -587,12 +540,12 @@ const CourseDetails = () => {
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <button className="flex items-center gap-2 rounded-lg bg-[#FF6B00] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#E85D00]">
+                      <button className="flex items-center gap-2 rounded-lg bg-[#FF5F2E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#E94F22]">
                         <Play size={14} />
                         {lesson.completed ? "Review Lesson" : "Start Learning"}
                       </button>
 
-                      <span className="text-xs text-[#81758F]">
+                      <span className="text-xs text-[#C9C6D8]">
                         <Clock3 size={13} className="mr-1 inline" />
                         {lesson.duration}
                       </span>
@@ -613,8 +566,8 @@ const CourseDetails = () => {
               icon={<CalendarDays size={22} />}
               label="Total Sessions"
               value="20"
-              color="text-[#B56CFF]"
-              background="bg-[#8B5CF6]/10"
+              color="text-[#C9C6D8]"
+              background="bg-[#C9C6D8]/10"
             />
 
             <StatCard
@@ -629,18 +582,18 @@ const CourseDetails = () => {
               icon={<ClipboardCheck size={22} />}
               label="Attendance"
               value="90%"
-              color="text-[#FF8A32]"
-              background="bg-[#FF6B00]/10"
+              color="text-[#FF5F2E]"
+              background="bg-[#FF5F2E]/10"
             />
           </div>
 
-          <div className="rounded-xl border border-[#332442] bg-[#191426] p-5">
+          <div className="rounded-xl border border-[#36344F] bg-[#252340] p-5">
             <h2 className="mb-5 font-bold">Attendance History</h2>
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[550px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#332442] text-xs text-[#81758F]">
+                  <tr className="border-b border-[#36344F] text-xs text-[#C9C6D8]">
                     <th className="px-4 py-3 font-medium">Date</th>
                     <th className="px-4 py-3 font-medium">Session</th>
                     <th className="px-4 py-3 font-medium">Duration</th>
@@ -652,17 +605,17 @@ const CourseDetails = () => {
                   {attendanceRecords.map((record, index) => (
                     <tr
                       key={index}
-                      className="border-b border-[#332442]/60 last:border-0"
+                      className="border-b border-[#36344F]/60 last:border-0"
                     >
-                      <td className="px-4 py-4 text-[#B5A9C9]">
+                      <td className="px-4 py-4 text-[#C9C6D8]">
                         {record.date}
                       </td>
 
-                      <td className="px-4 py-4 text-[#F8F7FF]">
+                      <td className="px-4 py-4 text-[#F6F3EC]">
                         {record.session}
                       </td>
 
-                      <td className="px-4 py-4 text-[#B5A9C9]">
+                      <td className="px-4 py-4 text-[#C9C6D8]">
                         {record.duration}
                       </td>
 
@@ -692,7 +645,7 @@ const CourseDetails = () => {
           <div className="mb-5">
             <h2 className="text-lg font-bold">Course Resources</h2>
 
-            <p className="mt-1 text-sm text-[#81758F]">
+            <p className="mt-1 text-sm text-[#C9C6D8]">
               Access your learning materials and references.
             </p>
           </div>
@@ -704,10 +657,10 @@ const CourseDetails = () => {
               return (
                 <div
                   key={index}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-[#332442] bg-[#191426] p-5 transition hover:border-[#FF6B00]/40"
+                  className="flex items-center justify-between gap-4 rounded-xl border border-[#36344F] bg-[#252340] p-5 transition hover:border-[#FF5F2E]/40"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="rounded-lg border border-[#FF6B00]/20 bg-[#FF6B00]/10 p-3 text-[#FF8A32]">
+                    <div className="rounded-lg border border-[#FF5F2E]/20 bg-[#FF5F2E]/10 p-3 text-[#FF5F2E]">
                       <ResourceIcon size={22} />
                     </div>
 
@@ -716,18 +669,18 @@ const CourseDetails = () => {
                         {resource.title}
                       </h3>
 
-                      <p className="mt-1 text-xs text-[#81758F]">
+                      <p className="mt-1 text-xs text-[#C9C6D8]">
                         {resource.description}
                       </p>
 
-                      <span className="mt-2 inline-block text-xs text-[#FF8A32]">
+                      <span className="mt-2 inline-block text-xs text-[#FF5F2E]">
                         {resource.type}
                       </span>
                     </div>
                   </div>
 
                   <button
-                    className="rounded-lg p-2 text-[#A79BBE] transition hover:bg-[#2A2039] hover:text-[#FF8A32]"
+                    className="rounded-lg p-2 text-[#C9C6D8] transition hover:bg-[#252340] hover:text-[#FF5F2E]"
                     title="Open resource"
                   >
                     {resource.type === "LINK" ? (
@@ -745,7 +698,7 @@ const CourseDetails = () => {
 
       {/* CERTIFICATE */}
       {activeTab === "Certificate" && (
-        <div className="mt-6 flex min-h-80 items-center justify-center rounded-xl border border-[#332442] bg-[#191426] p-6">
+        <div className="mt-6 flex min-h-80 items-center justify-center rounded-xl border border-[#36344F] bg-[#252340] p-6">
           {course.progress === 100 ? (
             <div className="max-w-md text-center">
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#00C99A]/20 bg-[#00C99A]/10 text-[#00C99A]">
@@ -754,37 +707,37 @@ const CourseDetails = () => {
 
               <h2 className="text-xl font-bold">Congratulations!</h2>
 
-              <p className="mt-2 text-sm text-[#81758F]">
+              <p className="mt-2 text-sm text-[#C9C6D8]">
                 You have successfully completed this course. Your certificate is
                 ready.
               </p>
 
-              <button className="mt-6 flex items-center gap-2 rounded-lg bg-[#FF6B00] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#E85D00]">
+              <button className="mt-6 flex items-center gap-2 rounded-lg bg-[#FF5F2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#E94F22]">
                 <Download size={17} />
                 Download Certificate
               </button>
             </div>
           ) : (
             <div className="max-w-md text-center">
-              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#81758F]/20 bg-[#81758F]/10 text-[#81758F]">
+              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#C9C6D8]/20 bg-[#C9C6D8]/10 text-[#C9C6D8]">
                 <Lock size={34} />
               </div>
 
               <h2 className="text-xl font-bold">Certificate Locked</h2>
 
-              <p className="mt-2 text-sm leading-6 text-[#81758F]">
+              <p className="mt-2 text-sm leading-6 text-[#C9C6D8]">
                 Complete your course to unlock and download your certificate.
               </p>
 
               <div className="mx-auto mt-5 max-w-xs">
-                <div className="mb-2 flex justify-between text-xs text-[#A79BBE]">
+                <div className="mb-2 flex justify-between text-xs text-[#C9C6D8]">
                   <span>Course Progress</span>
                   <span>{course.progress}%</span>
                 </div>
 
-                <div className="h-2 overflow-hidden rounded-full bg-[#332442]">
+                <div className="h-2 overflow-hidden rounded-full bg-[#36344F]">
                   <div
-                    className="h-full rounded-full bg-[#FF6B00]"
+                    className="h-full rounded-full bg-[#FF5F2E]"
                     style={{
                       width: `${course.progress}%`,
                     }}
@@ -814,16 +767,16 @@ const StatCard = ({
   background: string;
 }) => {
   return (
-    <div className="rounded-xl border border-[#332442] bg-[#191426] p-4 transition hover:border-[#FF6B00]/30">
+    <div className="rounded-xl border border-[#36344F] bg-[#252340] p-4 transition hover:border-[#FF5F2E]/30">
       <div
         className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg ${background} ${color}`}
       >
         {icon}
       </div>
 
-      <p className="text-xs text-[#81758F]">{label}</p>
+      <p className="text-xs text-[#C9C6D8]">{label}</p>
 
-      <h3 className="mt-1 text-xl font-bold text-[#F8F7FF]">{value}</h3>
+      <h3 className="mt-1 text-xl font-bold text-[#F6F3EC]">{value}</h3>
     </div>
   );
 };
@@ -831,10 +784,10 @@ const StatCard = ({
 // INFORMATION ROW
 const InfoRow = ({ label, value }: { label: string; value: string }) => {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#332442] pb-3 last:border-0 last:pb-0">
-      <span className="text-sm text-[#81758F]">{label}</span>
+    <div className="flex items-center justify-between gap-3 border-b border-[#36344F] pb-3 last:border-0 last:pb-0">
+      <span className="text-sm text-[#C9C6D8]">{label}</span>
 
-      <span className="text-right text-sm font-medium text-[#F8F7FF]">
+      <span className="text-right text-sm font-medium text-[#F6F3EC]">
         {value}
       </span>
     </div>

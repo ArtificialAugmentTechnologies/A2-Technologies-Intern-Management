@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -22,9 +23,9 @@ import BASE_URL from "../constant";
 
 interface SkillsData {
   programmingLanguages: string[];
-  frameworksLibraries: string[];
+  frameworks: string[];
   databases: string[];
-  toolsTechnologies: string[];
+  toolsAndTechnologies: string[];
   softSkills: string[];
 }
 
@@ -32,9 +33,9 @@ type SkillCategory = keyof SkillsData;
 
 const initialData: SkillsData = {
   programmingLanguages: [],
-  frameworksLibraries: [],
+  frameworks: [],
   databases: [],
-  toolsTechnologies: [],
+  toolsAndTechnologies: [],
   softSkills: [],
 };
 
@@ -51,7 +52,7 @@ const categories: {
     icon: Code2,
   },
   {
-    key: "frameworksLibraries",
+    key: "frameworks",
     title: "Frameworks & Libraries",
     description: "Frameworks and libraries you work with",
     icon: Layers3,
@@ -63,7 +64,7 @@ const categories: {
     icon: Database,
   },
   {
-    key: "toolsTechnologies",
+    key: "toolsAndTechnologies",
     title: "Tools & Technologies",
     description: "Development tools and platforms",
     icon: Wrench,
@@ -89,9 +90,9 @@ export default function SkillsDetails() {
 
   const [newSkills, setNewSkills] = useState<Record<SkillCategory, string>>({
     programmingLanguages: "",
-    frameworksLibraries: "",
+    frameworks: "",
     databases: "",
-    toolsTechnologies: "",
+    toolsAndTechnologies: "",
     softSkills: "",
   });
 
@@ -102,9 +103,9 @@ export default function SkillsDetails() {
 
     const data: SkillsData = {
       programmingLanguages: user.skills?.programmingLanguages || [],
-      frameworksLibraries: user.skills?.frameworksLibraries || [],
+      frameworks: user.skills?.frameworks || [],
       databases: user.skills?.databases || [],
-      toolsTechnologies: user.skills?.toolsTechnologies || [],
+      toolsAndTechnologies: user.skills?.toolsAndTechnologies || [],
       softSkills: user.skills?.softSkills || [],
     };
 
@@ -124,7 +125,7 @@ export default function SkillsDetails() {
     );
 
     if (alreadyExists) {
-      alert("This skill already exists!");
+      toast.error("This skill already exists!");
       return;
     }
 
@@ -153,17 +154,17 @@ export default function SkillsDetails() {
   const handleCancel = () => {
     setFormData({
       programmingLanguages: [...savedData.programmingLanguages],
-      frameworksLibraries: [...savedData.frameworksLibraries],
+      frameworks: [...savedData.frameworks],
       databases: [...savedData.databases],
-      toolsTechnologies: [...savedData.toolsTechnologies],
+      toolsAndTechnologies: [...savedData.toolsAndTechnologies],
       softSkills: [...savedData.softSkills],
     });
 
     setNewSkills({
       programmingLanguages: "",
-      frameworksLibraries: "",
+      frameworks: "",
       databases: "",
-      toolsTechnologies: "",
+      toolsAndTechnologies: "",
       softSkills: "",
     });
 
@@ -184,22 +185,22 @@ export default function SkillsDetails() {
 
       setSavedData({
         programmingLanguages: [...formData.programmingLanguages],
-        frameworksLibraries: [...formData.frameworksLibraries],
+        frameworks: [...formData.frameworks],
         databases: [...formData.databases],
-        toolsTechnologies: [...formData.toolsTechnologies],
+        toolsAndTechnologies: [...formData.toolsAndTechnologies],
         softSkills: [...formData.softSkills],
       });
 
       setIsEditing(false);
 
-      alert("Skills updated successfully!");
+      toast.success("Skills updated successfully!");
     } catch (error) {
       console.error("Skills update failed:", error);
 
       if (axios.isAxiosError(error)) {
-        alert(error.response?.data?.message || "Unable to update skills!");
+        toast.error(error.response?.data?.message || "Unable to update skills!");
       } else {
-        alert("Something went wrong!");
+        toast.error("Something went wrong!");
       }
     } finally {
       setLoading(false);
@@ -246,7 +247,7 @@ export default function SkillsDetails() {
               Skills & Technologies
             </h2>
 
-            <p className="mt-1 text-[11px] text-[#858291]">
+            <p className="mt-1 text-[11px] text-[#5F5C72]">
               Manage your technical and professional skills.
             </p>
           </div>
@@ -254,7 +255,7 @@ export default function SkillsDetails() {
 
         <div className="flex items-center gap-3">
           <div className="rounded-xl border border-[#FF5F2E]/15 bg-[#FFF1EB] px-4 py-2">
-            <p className="text-[10px] font-semibold text-[#858291]">
+            <p className="text-[10px] font-semibold text-[#5F5C72]">
               Total Skills
             </p>
 
@@ -270,7 +271,7 @@ export default function SkillsDetails() {
             title={isEditing ? "Lock details" : "Edit details"}
             className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-300 disabled:opacity-50 ${
               isEditing
-                ? "border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#292644]"
+                ? "border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
                 : "border-[#FF5F2E]/20 bg-[#FFF1EB] text-[#FF5F2E] hover:border-[#FF5F2E]/50 hover:bg-[#FFE7DC]"
             }`}
           >
@@ -306,7 +307,7 @@ export default function SkillsDetails() {
                       {category.title}
                     </h3>
 
-                    <p className="mt-1 text-[10px] text-[#858291]">
+                    <p className="mt-1 text-[10px] text-[#5F5C72]">
                       {category.description}
                     </p>
                   </div>
@@ -323,7 +324,7 @@ export default function SkillsDetails() {
                 {skills.map((skill, skillIndex) => (
                   <span
                     key={`${skill}-${skillIndex}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#1B1934]/10 bg-[#F0F0FA] px-3 py-2 text-xs font-semibold text-[#1B1934] transition-all hover:border-[#1B1934]/25"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#1B1934]/10 bg-[#F0EFF4] px-3 py-2 text-xs font-semibold text-[#1B1934] transition-all hover:border-[#1B1934]/25"
                   >
                     <CheckCircle2
                       size={12}
@@ -339,7 +340,7 @@ export default function SkillsDetails() {
                         onClick={() =>
                           handleRemoveSkill(category.key, skillIndex)
                         }
-                        className="ml-1 text-[#777482] transition hover:text-red-500 disabled:opacity-40"
+                        className="ml-1 text-[#5F5C72] transition hover:text-red-500 disabled:opacity-40"
                         title="Remove skill"
                       >
                         <X size={13} />
@@ -350,7 +351,7 @@ export default function SkillsDetails() {
 
                 {skills.length === 0 && (
                   <div className="flex w-full items-center justify-center rounded-xl border border-dashed border-[#DEDAD1] bg-[#F6F3EC]/50 py-5">
-                    <p className="text-xs font-medium text-[#A7A4B0]">
+                    <p className="text-xs font-medium text-[#5F5C72]">
                       No skills added yet
                     </p>
                   </div>
@@ -361,7 +362,7 @@ export default function SkillsDetails() {
 
               {isEditing && (
                 <div className="mt-4 border-t border-[#EAE6DE] pt-4">
-                  <label className="mb-2 block text-[11px] font-bold text-[#565365]">
+                  <label className="mb-2 block text-[11px] font-bold text-[#5F5C72]">
                     Add New Skill
                   </label>
 
@@ -383,7 +384,7 @@ export default function SkillsDetails() {
                         }
                       }}
                       placeholder={`Enter ${category.title.toLowerCase()}...`}
-                      className="h-11 min-w-0 flex-1 rounded-xl border border-[#E8E5DE] bg-[#F6F3EC]/70 px-4 text-xs font-medium text-[#1B1934] outline-none transition-all placeholder:text-[#A7A4B0] focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:opacity-50"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-[#E8E5DE] bg-[#F6F3EC]/70 px-4 text-xs font-medium text-[#1B1934] outline-none transition-all placeholder:text-[#5F5C72]/70 focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:opacity-50"
                     />
 
                     {/* ADD BUTTON - NAVY */}
@@ -392,7 +393,7 @@ export default function SkillsDetails() {
                       type="button"
                       disabled={loading || !newSkills[category.key].trim()}
                       onClick={() => handleAddSkill(category.key)}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-[0_3px_10px_rgba(27,25,52,0.15)] transition-all hover:-translate-y-0.5 hover:bg-[#292644] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-[0_3px_10px_rgba(27,25,52,0.15)] transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-40"
                       title="Add skill"
                     >
                       <Plus size={18} />
@@ -408,12 +409,12 @@ export default function SkillsDetails() {
       {/* EDIT MODE INFO */}
 
       {isEditing && (
-        <div className="relative mx-5 mb-5 flex items-start gap-3 rounded-xl border border-[#1B1934]/10 bg-[#F0F0FA] p-4 sm:mx-6">
+        <div className="relative mx-5 mb-5 flex items-start gap-3 rounded-xl border border-[#1B1934]/10 bg-[#F0EFF4] p-4 sm:mx-6">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white">
             <Sparkles size={15} />
           </div>
 
-          <p className="text-xs leading-5 text-[#625F73]">
+          <p className="text-xs leading-5 text-[#5F5C72]">
             Add or remove skills from each category. Your changes will be saved
             to your profile once you click Save Changes.
           </p>
@@ -428,7 +429,7 @@ export default function SkillsDetails() {
             type="button"
             onClick={handleCancel}
             disabled={loading}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#E5E2DB] bg-white px-6 text-xs font-bold text-[#565365] transition-all hover:bg-[#F6F3EC] disabled:opacity-50"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#E5E2DB] bg-white px-6 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F6F3EC] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -459,7 +460,7 @@ export default function SkillsDetails() {
             <Lock size={12} />
           </div>
 
-          <p className="text-[11px] font-medium text-[#858291]">
+          <p className="text-[11px] font-medium text-[#5F5C72]">
             Your skills are displayed on your professional profile.
           </p>
         </div>

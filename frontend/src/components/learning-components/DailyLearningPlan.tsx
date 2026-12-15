@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import {
   BookOpen,
   CalendarDays,
@@ -15,7 +16,6 @@ import {
   ListChecks,
   Loader2,
   AlertCircle,
-  UploadCloud,
   Send,
   GraduationCap,
   RefreshCw,
@@ -60,6 +60,7 @@ type TaskSubmission = {
   _id?: string;
   repositoryUrl: string;
   status: SubmissionStatus;
+  progress: number; // 0-95, set by the intern until the work is handed in
   adminFeedback?: string;
   score?: number | null;
   submittedAt?: string;
@@ -93,6 +94,7 @@ type LearningAssignment = {
 
 type LearningDay = {
   id: string;
+  taskId: string;
   assignmentId: string;
   assignmentName: string;
   assignmentType: string;
@@ -127,12 +129,6 @@ const BRAND = {
 const inputClass =
   "w-full rounded-xl border border-[#e8e4dc] bg-white px-4 py-3 text-sm text-[#1B1934] outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100";
 
-const statusStyles: Record<DayStatus, string> = {
-  Completed: "bg-green-100 text-green-700",
-  Pending: "bg-orange-100 text-orange-700",
-  Upcoming: "bg-gray-100 text-gray-500",
-};
-
 const submissionStatusStyles: Record<SubmissionStatus, string> = {
   "Not Submitted": "bg-orange-100 text-orange-700",
   Submitted: "bg-blue-100 text-blue-700",
@@ -140,10 +136,16 @@ const submissionStatusStyles: Record<SubmissionStatus, string> = {
   Verified: "bg-green-100 text-green-700",
 };
 
-const submissionDisplayStatus = (status: SubmissionStatus) => {
-  if (status === "Not Submitted") return "Pending";
+const submissionDisplayStatus = ({ status, progress }: TaskSubmission) => {
+  if (status === "Not Submitted") {
+    return progress > 0 ? `In Progress ${progress}%` : "Pending";
+  }
   return status;
 };
+
+// Same rule as backend/src/utils/learningProgress.js
+const getProgress = ({ status, progress }: TaskSubmission) =>
+  status === "Verified" ? 100 : status === "Submitted" ? 90 : progress;
 
 const formatDate = (date: string) => {
   if (!date) return "Date not available";
@@ -167,9 +169,13 @@ const getResourceType = (fileType?: string) => {
   return "Documentation";
 };
 
+// 5, 10 ... 95; only verified work is 100%.
+const PROGRESS_STEPS = Array.from({ length: 20 }, (_, index) => index * 5);
+
 const defaultSubmission: TaskSubmission = {
   repositoryUrl: "",
   status: "Not Submitted",
+  progress: 0,
   adminFeedback: "",
   score: null,
   attempts: [],
@@ -192,6 +198,7 @@ const mapAssignmentsToDays = (
 
       return {
         id: `${assignment._id}_${item._id || number}`,
+        taskId: item._id || "",
         assignmentId: assignment._id,
         assignmentName: assignment.courseName,
         assignmentType: assignment.assignmentType,
@@ -255,10 +262,6 @@ export default function DailyLearningPlan() {
   const [interviewStatus] = useState<
     "Not Scheduled" | "Scheduled" | "Completed"
   >("Not Scheduled");
-
-  const [attendance] = useState<"Not Marked" | "Attended" | "Not Attended">(
-    "Not Marked",
-  );
 
   const [interviewMessage] = useState("");
 
@@ -336,7 +339,14 @@ export default function DailyLearningPlan() {
   ).length;
 
   const progressPercentage =
-    totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+    totalDays > 0
+      ? Math.round(
+          learningDays.reduce(
+            (sum, day) => sum + getProgress(day.mySubmission),
+            0,
+          ) / totalDays,
+        )
+      : 0;
 
   const assignmentCount = assignments.length;
 
@@ -364,6 +374,26 @@ export default function DailyLearningPlan() {
     );
   };
 
+  const saveProgress = async (
+    day: LearningDay,
+    submission: TaskSubmission,
+    progress: number,
+  ) => {
+    updateSubmission(day.id, { ...submission, progress });
+
+    try {
+      await axios.put(
+        `${BASE_URL}/updateLearningProgress`,
+        { taskId: day.taskId, progress },
+        { withCredentials: true },
+      );
+      toast.success("Progress saved.");
+    } catch (err: any) {
+      updateSubmission(day.id, submission);
+      toast.error(err.response?.data?.message || "Unable to save progress.");
+    }
+  };
+
   // =====================================
   // SUBMISSION
   // =====================================
@@ -375,7 +405,7 @@ export default function DailyLearningPlan() {
       submissions[day.id] || day.mySubmission || defaultSubmission;
 
     if (!repositoryUrl) {
-      alert("Please enter your GitHub repository URL.");
+      toast.error("Please enter your GitHub repository URL.");
       return;
     }
 
@@ -384,7 +414,7 @@ export default function DailyLearningPlan() {
         repositoryUrl,
       )
     ) {
-      alert("Please enter a valid GitHub repository URL.");
+      toast.error("Please enter a valid GitHub repository URL.");
       return;
     }
 
@@ -393,7 +423,7 @@ export default function DailyLearningPlan() {
       currentSubmission.status === "Submitted" ||
       currentSubmission.status === "Verified"
     ) {
-      alert(
+      toast.error(
         currentSubmission.status === "Verified"
           ? "This submission has already been verified."
           : "Your submission is waiting for admin review. You cannot change the URL.",
@@ -450,7 +480,7 @@ export default function DailyLearningPlan() {
     } catch (err: any) {
       console.error("Submission error:", err);
 
-      alert(err.response?.data?.message || "Unable to submit your repository.");
+      toast.error(err.response?.data?.message || "Unable to submit your repository.");
 
       if (err.response?.status === 409) {
         await fetchAssignments(false);
@@ -472,7 +502,7 @@ export default function DailyLearningPlan() {
           size={38}
           style={{ color: BRAND.orange }}
         />
-        <p className="text-sm font-medium text-[#777386]">
+        <p className="text-sm font-medium text-[#5F5C72]">
           Loading your learning plan...
         </p>
       </div>
@@ -560,7 +590,7 @@ export default function DailyLearningPlan() {
               My Learning Plan
             </h1>
 
-            <p className="mt-2 text-sm text-[#777386]">
+            <p className="mt-2 text-sm text-[#5F5C72]">
               Track your assigned learning modules and complete your tasks.
             </p>
           </div>
@@ -569,7 +599,7 @@ export default function DailyLearningPlan() {
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border-[#EAE5DA] bg-white p-3">
                 <CalendarDays size={19} className="text-[#FF5F2E] mb-2" />
-                <p className="text-[10px] font-semibold tracking-wide text-[#99938B]">
+                <p className="text-[10px] font-semibold tracking-wide text-[#5F5C72]">
                   INTERNSHIP DURATION
                 </p>
                 <p className="mt-1 text-sm font-bold text-[#1B1934]">
@@ -578,7 +608,7 @@ export default function DailyLearningPlan() {
               </div>
               <div className="rounded-xl border-[#EAE5DA] bg-white p-3">
                 <Code2 size={19} className="text-[#FF5F2E] mb-2" />
-                <p className="text-[10px] font-semibold tracking-wide text-[#99938B]">
+                <p className="text-[10px] font-semibold tracking-wide text-[#5F5C72]">
                   INTERNSHIP DOMAIN
                 </p>
                 <p className="mt-1 text-sm font-bold text-[#1B1934]">
@@ -729,7 +759,7 @@ export default function DailyLearningPlan() {
 
                         <div>
                           <h3 className="font-bold text-[#1B1934]">
-                            {day.title}
+                            {day.title}: {day.tasks[0].title}
                           </h3>
                           <p className="mt-1 text-xs text-gray-500">
                             {day.assignmentName} · {formatDate(day.date)}
@@ -741,7 +771,7 @@ export default function DailyLearningPlan() {
                         <span
                           className={`rounded-full px-3 py-1.5 text-xs font-semibold ${submissionStatusStyles[submissionStatus]}`}
                         >
-                          {submissionDisplayStatus(submissionStatus)}
+                          {submissionDisplayStatus(submission)}
                         </span>
 
                         {isExpanded ? (
@@ -807,7 +837,7 @@ export default function DailyLearningPlan() {
                               {day.topics.map((topic, index) => (
                                 <span
                                   key={index}
-                                  className="rounded-lg border border-[#eee9df] bg-white px-3 py-2 text-xs font-medium text-[#55516b]"
+                                  className="rounded-lg border border-[#eee9df] bg-white px-3 py-2 text-xs font-medium text-[#5F5C72]"
                                 >
                                   {topic}
                                 </span>
@@ -904,7 +934,7 @@ export default function DailyLearningPlan() {
                             <span
                               className={`rounded-full px-3 py-1.5 text-xs font-semibold ${submissionStatusStyles[submissionStatus]}`}
                             >
-                              {submissionDisplayStatus(submissionStatus)}
+                              {submissionDisplayStatus(submission)}
                             </span>
                           </div>
 
@@ -992,6 +1022,27 @@ export default function DailyLearningPlan() {
 
                           {!isLocked && (
                             <div>
+                              <label className="mb-5 block max-w-xs text-xs font-semibold text-gray-600">
+                                How much have you finished?
+                                <select
+                                  value={submission.progress}
+                                  onChange={(event) =>
+                                    saveProgress(
+                                      day,
+                                      submission,
+                                      Number(event.target.value),
+                                    )
+                                  }
+                                  className={`${inputClass} mt-2 font-normal`}
+                                >
+                                  {PROGRESS_STEPS.map((step) => (
+                                    <option key={step} value={step}>
+                                      {step === 0 ? "Not started" : `${step}%`}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+
                               {needsChanges && (
                                 <div className="mb-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
                                   <p className="flex items-center gap-2 text-sm font-semibold text-orange-800">
@@ -1031,7 +1082,7 @@ export default function DailyLearningPlan() {
                               <div className="relative">
                                 <Code2
                                   size={17}
-                                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                                 />
 
                                 <input

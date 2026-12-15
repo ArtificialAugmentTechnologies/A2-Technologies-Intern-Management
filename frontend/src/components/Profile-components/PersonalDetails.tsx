@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -21,6 +22,7 @@ import {
 import type { RootState, AppDispatch } from "../store/store";
 import { updateUser } from "../store/userSlice";
 import BASE_URL from "../constant";
+import ProfilePhoto from "../ProfilePhoto";
 
 interface PersonalForm {
   fullName: string;
@@ -42,6 +44,62 @@ const emptyForm: PersonalForm = {
   address: "",
 };
 
+// NAVY + LIGHT BLUE THEME
+
+const inputClass =
+  "w-full rounded-xl border border-[#1B1934]/15 bg-[#F0EFF4] px-4 py-3 text-xs font-medium text-[#1B1934] outline-none placeholder:text-[#5F5C72] transition-all duration-300 focus:border-[#1B1934] focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F0EFF4] disabled:text-[#5F5C72]";
+
+const labelClass =
+  "mb-2 flex items-center gap-2 text-[11px] font-bold text-[#5F5C72]";
+
+// Must stay outside PersonalDetails: a component defined inside it would be
+// rebuilt on every key press and the input would lose the cursor.
+const FormField = ({
+  label,
+  name,
+  icon: Icon,
+  type = "text",
+  placeholder,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  name: keyof PersonalForm;
+  icon: React.ElementType;
+  type?: string;
+  placeholder?: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  disabled: boolean;
+}) => (
+  <label className="group block min-w-0">
+    <span className={labelClass}>
+      <Icon size={14} className="text-[#1B1934]" />
+      {label}
+    </span>
+
+    <span className="relative block">
+      <input
+        type={type}
+        name={name}
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        placeholder={placeholder}
+        className={`${inputClass} ${name === "internId" ? "pr-10" : ""}`}
+      />
+
+      {name === "internId" && (
+        <Lock
+          size={13}
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1B1934]/50"
+        />
+      )}
+    </span>
+  </label>
+);
+
 const PersonalDetails = () => {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -54,6 +112,7 @@ const PersonalDetails = () => {
   const [savedData, setSavedData] = useState<PersonalForm>(emptyForm);
 
   const [photo, setPhoto] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -72,7 +131,8 @@ const PersonalDetails = () => {
         : "",
       gender: personal.gender || "",
       phone: personal.phone || "",
-      email: personal.personalEmail || "",
+      // Until a personal email is saved, suggest the login email.
+      email: personal.personalEmail || user.email || "",
       address: personal.address || "",
     };
 
@@ -113,19 +173,25 @@ const PersonalDetails = () => {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image!");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Please select a JPG, PNG or WEBP image!");
       e.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Please select an image smaller than 5MB!");
+      toast.error("Please select an image smaller than 5MB!");
       e.target.value = "";
       return;
     }
 
     setPhoto(URL.createObjectURL(file));
+    setPhotoFile(file);
+  };
+
+  const clearPhotoFile = () => {
+    setPhotoFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   // CANCEL EDITING
@@ -134,10 +200,7 @@ const PersonalDetails = () => {
     setFormData(savedData);
     setPhoto(user?.personalDetails?.profilePhoto || null);
     setIsEditing(false);
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    clearPhotoFile();
   };
 
   // SAVE PERSONAL DETAILS
@@ -146,16 +209,18 @@ const PersonalDetails = () => {
     try {
       setLoading(true);
 
+      const body = new FormData();
+      body.append("fullName", formData.fullName);
+      body.append("dateOfBirth", formData.dob);
+      body.append("gender", formData.gender);
+      body.append("phone", formData.phone);
+      body.append("personalEmail", formData.email);
+      body.append("address", formData.address);
+      if (photoFile) body.append("profilePhoto", photoFile);
+
       const response = await axios.put(
         BASE_URL + "/profile/personal-details",
-        {
-          fullName: formData.fullName,
-          dateOfBirth: formData.dob,
-          gender: formData.gender,
-          phone: formData.phone,
-          personalEmail: formData.email,
-          address: formData.address,
-        },
+        body,
         {
           withCredentials: true,
         },
@@ -165,83 +230,30 @@ const PersonalDetails = () => {
 
       setSavedData(formData);
       setIsEditing(false);
+      clearPhotoFile();
 
-      alert("Personal details updated successfully!");
+      toast.success("Personal details updated successfully!");
     } catch (error) {
       console.error("Personal details update failed:", error);
 
       if (axios.isAxiosError(error)) {
-        alert(
+        toast.error(
           error.response?.data?.message || "Unable to update personal details!",
         );
       } else {
-        alert("Something went wrong!");
+        toast.error("Something went wrong!");
       }
     } finally {
       setLoading(false);
     }
   };
 
-  // NAVY + LIGHT BLUE THEME
-
-  const inputClass =
-    "w-full rounded-xl border border-[#1B1934]/15 bg-[#EEF0FA] px-4 py-3 text-xs font-medium text-[#1B1934] outline-none placeholder:text-[#9995A8] transition-all duration-300 focus:border-[#1B1934] focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F0F1F7] disabled:text-[#777386]";
-
-  const labelClass =
-    "mb-2 flex items-center gap-2 text-[11px] font-bold text-[#625F73]";
-
-  // INPUT FIELD COMPONENT
-
-  const FormField = ({
-    label,
-    name,
-    icon: Icon,
-    type = "text",
-    placeholder,
-    value,
-    disabled = !isEditing,
-  }: {
-    label: string;
-    name: string;
-    icon: React.ElementType;
-    type?: string;
-    placeholder?: string;
-    value: string;
-    disabled?: boolean;
-  }) => (
-    <div className="group min-w-0">
-      <label className={labelClass}>
-        <Icon size={14} className="text-[#1B1934]" />
-        {label}
-      </label>
-
-      <div className="relative">
-        <input
-          type={type}
-          name={name}
-          value={value}
-          onChange={handleChange}
-          disabled={disabled}
-          placeholder={placeholder}
-          className={`${inputClass} ${name === "internId" ? "pr-10" : ""}`}
-        />
-
-        {name === "internId" && (
-          <Lock
-            size={13}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1B1934]/50"
-          />
-        )}
-      </div>
-    </div>
-  );
-
   if (!user) {
     return (
       <div className="flex min-h-60 flex-col items-center justify-center gap-3">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1B1934]/20 border-t-[#1B1934]" />
 
-        <p className="text-sm font-medium text-[#8D899D]">
+        <p className="text-sm font-medium text-[#5F5C72]">
           Loading personal details...
         </p>
       </div>
@@ -254,7 +266,7 @@ const PersonalDetails = () => {
 
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#1B1934]/[0.045] blur-[90px]" />
 
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#EEF0FA] blur-[90px]" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#F0EFF4] blur-[90px]" />
 
       <div className="relative">
         {/* HEADER */}
@@ -272,7 +284,7 @@ const PersonalDetails = () => {
                 Personal Information
               </h2>
 
-              <p className="mt-1 text-[11px] text-[#9995A8]">
+              <p className="mt-1 text-[11px] text-[#5F5C72]">
                 Manage your personal details and profile.
               </p>
             </div>
@@ -280,11 +292,12 @@ const PersonalDetails = () => {
 
           <button
             type="button"
-            onClick={() => setIsEditing(!isEditing)}
+            onClick={() => (isEditing ? handleCancel() : setIsEditing(true))}
+            disabled={loading}
             className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-all duration-300 ${
               isEditing
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                : "border-[#1B1934]/20 bg-[#EEF0FA] text-[#1B1934] hover:border-[#1B1934]/40 hover:bg-[#E3E6F5]"
+                : "border-[#1B1934]/20 bg-[#F0EFF4] text-[#1B1934] hover:border-[#1B1934]/40 hover:bg-[#F0EFF4]"
             }`}
           >
             {isEditing ? (
@@ -303,22 +316,21 @@ const PersonalDetails = () => {
 
         {/* PROFILE PHOTO SECTION */}
 
-        <div className="mb-7 rounded-2xl border border-[#1B1934]/10 bg-gradient-to-r from-[#EEF0FA] to-[#F6F3EC] p-5">
+        <div className="mb-7 rounded-2xl border border-[#1B1934]/10 bg-gradient-to-r from-[#F0EFF4] to-[#F6F3EC] p-5">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             {/* AVATAR */}
 
             <div className="relative mx-auto shrink-0 sm:mx-0">
-              <div className="h-24 w-24 rounded-full bg-gradient-to-br from-[#1B1934] via-[#39345F] to-[#8585AE] p-[3px] shadow-[0_0_25px_rgba(27,25,52,0.16)]">
+              <div className="h-24 w-24 rounded-full bg-gradient-to-br from-[#1B1934] via-[#2E2B4A] to-[#C9C6D8] p-[3px] shadow-[0_0_25px_rgba(27,25,52,0.16)]">
                 <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#1B1934] text-3xl font-extrabold text-white">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt="Profile"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    formData.fullName?.charAt(0)?.toUpperCase() || "U"
-                  )}
+                  <ProfilePhoto
+                    src={photo}
+                    alt="Profile"
+                    className="h-full w-full object-cover"
+                    fallback={
+                      formData.fullName?.charAt(0)?.toUpperCase() || "U"
+                    }
+                  />
                 </div>
               </div>
 
@@ -342,13 +354,13 @@ const PersonalDetails = () => {
                 </span>
               </div>
 
-              <p className="mt-1 text-[11px] text-[#8D899D]">
-                Upload a professional picture for your intern profile.
+              <p className="mt-1 text-[11px] text-[#5F5C72]">
+                Upload a professional picture for your profile.
               </p>
 
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 ref={fileInputRef}
                 onChange={handlePhotoChange}
                 className="hidden"
@@ -360,13 +372,13 @@ const PersonalDetails = () => {
                 type="button"
                 disabled={!isEditing}
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#1B1934]/20 bg-[#1B1934] px-4 py-2.5 text-xs font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#302B50] disabled:cursor-not-allowed disabled:opacity-40"
+                className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#1B1934]/20 bg-[#1B1934] px-4 py-2.5 text-xs font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Upload size={14} />
                 Upload Photo
               </button>
 
-              <p className="mt-2 text-[10px] text-[#AAA6B5]">
+              <p className="mt-2 text-[10px] text-[#5F5C72]">
                 JPG, PNG or WEBP · Maximum 5MB
               </p>
             </div>
@@ -376,7 +388,7 @@ const PersonalDetails = () => {
             <div className="hidden shrink-0 text-right sm:block">
               <ShieldCheck size={27} className="ml-auto text-[#1B1934]/70" />
 
-              <p className="mt-2 text-[10px] font-medium text-[#9995A8]">
+              <p className="mt-2 text-[10px] font-medium text-[#5F5C72]">
                 Secure Profile
               </p>
             </div>
@@ -407,18 +419,23 @@ const PersonalDetails = () => {
             name="fullName"
             icon={UserRound}
             value={formData.fullName}
+            onChange={handleChange}
+            disabled={!isEditing}
             placeholder="Enter your full name"
           />
 
           {/* INTERN ID */}
 
-          <FormField
-            label="Intern ID"
-            name="internId"
-            icon={IdCard}
-            value={formData.internId}
-            disabled={true}
-          />
+          {user.role === "intern" && (
+            <FormField
+              label="Intern ID"
+              name="internId"
+              icon={IdCard}
+              value={formData.internId}
+              onChange={handleChange}
+              disabled
+            />
+          )}
 
           {/* DATE OF BIRTH */}
 
@@ -428,6 +445,8 @@ const PersonalDetails = () => {
             icon={CalendarDays}
             type="date"
             value={formData.dob}
+            onChange={handleChange}
+            disabled={!isEditing}
           />
 
           {/* GENDER */}
@@ -460,6 +479,8 @@ const PersonalDetails = () => {
             icon={Phone}
             type="tel"
             value={formData.phone}
+            onChange={handleChange}
+            disabled={!isEditing}
             placeholder="Enter phone number"
           />
 
@@ -471,6 +492,8 @@ const PersonalDetails = () => {
             icon={Mail}
             type="email"
             value={formData.email}
+            onChange={handleChange}
+            disabled={!isEditing}
             placeholder="Enter personal email"
           />
 
@@ -497,10 +520,10 @@ const PersonalDetails = () => {
         {/* EDIT MODE INDICATOR */}
 
         {!isEditing && (
-          <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#1B1934]/[0.07] bg-[#EEF0FA] px-4 py-3">
+          <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#1B1934]/[0.07] bg-[#F0EFF4] px-4 py-3">
             <Lock size={14} className="shrink-0 text-[#1B1934]" />
 
-            <p className="text-[11px] text-[#625F73]">
+            <p className="text-[11px] text-[#5F5C72]">
               Your profile is currently in read-only mode. Click Edit Profile to
               make changes.
             </p>
@@ -517,7 +540,7 @@ const PersonalDetails = () => {
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="flex items-center gap-2 rounded-xl border border-[#1B1934]/10 bg-white px-5 py-2.5 text-xs font-bold text-[#625F73] transition-all hover:bg-[#EEF0FA] disabled:opacity-40"
+              className="flex items-center gap-2 rounded-xl border border-[#1B1934]/10 bg-white px-5 py-2.5 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F0EFF4] disabled:opacity-40"
             >
               <X size={14} />
               Cancel
@@ -529,7 +552,7 @@ const PersonalDetails = () => {
               type="button"
               onClick={handleSave}
               disabled={loading}
-              className="flex items-center gap-2 rounded-xl bg-[#1B1934] px-6 py-2.5 text-xs font-bold text-white shadow-[0_5px_18px_rgba(27,25,52,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#302B50] hover:shadow-[0_8px_22px_rgba(27,25,52,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-2 rounded-xl bg-[#1B1934] px-6 py-2.5 text-xs font-bold text-white shadow-[0_5px_18px_rgba(27,25,52,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] hover:shadow-[0_8px_22px_rgba(27,25,52,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <>
