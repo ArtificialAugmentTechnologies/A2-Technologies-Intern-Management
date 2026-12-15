@@ -1,8 +1,14 @@
 import Login from "./components/Login";
-import { Provider } from "react-redux";
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
+import { Provider, useSelector } from "react-redux";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+} from "react-router";
 
 import { store } from "./components/store/store";
+import type { RootState } from "./components/store/store";
 import DashboardLayout from "./components/DashboardLayout";
 import Profile from "./components/Profile";
 import ScrollToTop from "./components/ScrollToTop";
@@ -21,6 +27,8 @@ import AssignProject from "./components/projects/AssignProject";
 import GenerateAttendanceOTP from "./components/GenerateAttendanceOTP";
 import MyAttendance from "./components/MyAttendance";
 import AdminDashboard from "./components/AdminDashboard";
+import ProgressReports from "./components/progress-report/ProgressReports";
+import MyReports from "./components/progress-report/MyReports";
 
 const RootLayout = () => {
   return (
@@ -29,6 +37,20 @@ const RootLayout = () => {
       <ScrollToTop />
       <Outlet />
     </>
+  );
+};
+
+// Opening the site ("/") sends each user to their own start page.
+const HomeRedirect = () => {
+  const user = useSelector((state: RootState) => state.user.user);
+
+  if (!user) return <Navigate to="/login" replace />;
+
+  return (
+    <Navigate
+      to={user.role === "admin" ? "/admin-dashboard" : "/profile"}
+      replace
+    />
   );
 };
 
@@ -45,7 +67,8 @@ const router = createBrowserRouter([
         element: <DashboardLayout />,
         children: [
           {
-            element: <Profile />,
+            index: true,
+            element: <HomeRedirect />,
           },
           {
             path: "profile",
@@ -69,7 +92,11 @@ const router = createBrowserRouter([
           },
           {
             path: "add-intern",
-            element: <AddIntern />,
+            element: <AddIntern key="add" />,
+          },
+          {
+            path: "edit-intern/:id",
+            element: <AddIntern key="edit" />,
           },
           {
             path: "manage-learning",
@@ -106,6 +133,14 @@ const router = createBrowserRouter([
           {
             path: "/admin-dashboard",
             element: <AdminDashboard />,
+          },
+          {
+            path: "progress-reports",
+            element: <ProgressReports />,
+          },
+          {
+            path: "my-report",
+            element: <MyReports />,
           },
         ],
       },

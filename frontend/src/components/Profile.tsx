@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Mail,
   Phone,
@@ -16,6 +17,9 @@ import {
 } from "lucide-react";
 
 import type { RootState } from "./store/store";
+import { updateUser } from "./store/userSlice";
+import BASE_URL from "./constant";
+import ProfilePhoto from "./ProfilePhoto";
 
 import Overview from "./Profile-components/Overview";
 import PersonalDetails from "./Profile-components/PersonalDetails";
@@ -51,6 +55,7 @@ const formatDate = (date?: string) => {
 export default function Profile() {
   const [activeTab, setActiveTab] = useState("Overview");
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const user = useSelector((state: RootState) => state?.user?.user);
 
@@ -59,6 +64,25 @@ export default function Profile() {
       navigate("/login", { replace: true });
     }
   }, [user, navigate]);
+
+  // The stored user is a copy from login; load what is saved now.
+  const userId = user?._id;
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+
+    axios
+      .get(`${BASE_URL}/getprofile`, { withCredentials: true })
+      .then((res) => {
+        if (!cancelled) dispatch(updateUser(res.data.data));
+      })
+      .catch((error) => console.error("LOAD PROFILE ERROR:", error));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, dispatch]);
 
   if (user === null) {
     return null;
@@ -69,7 +93,7 @@ export default function Profile() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1B1934]/10 border-t-[#1B1934]" />
-          <p className="text-sm font-semibold text-[#777482]">
+          <p className="text-sm font-semibold text-[#5F5C72]">
             Loading profile...
           </p>
         </div>
@@ -92,20 +116,26 @@ export default function Profile() {
     .join("")
     .toUpperCase();
 
+  const isIntern = user.role === "intern";
+
   const profileInformation = [
-    {
-      icon: IdCard,
-      value: personal.internId || "ID unavailable",
-    },
-    {
-      icon: CalendarDays,
-      value: internship.joiningDate
-        ? `Joined ${formatDate(internship.joiningDate)}`
-        : "Joining date unavailable",
-    },
+    ...(isIntern
+      ? [
+          {
+            icon: IdCard,
+            value: personal.internId || "ID unavailable",
+          },
+          {
+            icon: CalendarDays,
+            value: internship.joiningDate
+              ? `Joined ${formatDate(internship.joiningDate)}`
+              : "Joining date unavailable",
+          },
+        ]
+      : []),
     {
       icon: Mail,
-      value: user.email || personal.personalEmail || "Email unavailable",
+      value: personal.personalEmail || user.email || "Email unavailable",
     },
     {
       icon: Phone,
@@ -118,7 +148,11 @@ export default function Profile() {
   ];
 
   const internshipStatus = internship.status || "Status unavailable";
-  const role = user?.internshipDetails?.internshipRole || "Intern";
+  const role = isIntern
+    ? internship.internshipRole || "Intern"
+    : user.role === "hr"
+      ? "HR"
+      : "Admin";
   const isActive = user.isActive;
 
   return (
@@ -141,15 +175,12 @@ export default function Profile() {
             <div className="relative mx-auto shrink-0 lg:mx-0">
               <div className="h-28 w-28 rounded-full bg-[#1B1934] p-[3px] shadow-[0_8px_25px_rgba(27,25,52,0.15)] sm:h-36 sm:w-36">
                 <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#1B1934] text-4xl font-extrabold tracking-wide text-white">
-                  {profilePhoto ? (
-                    <img
-                      src={profilePhoto}
-                      alt={fullName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    initials
-                  )}
+                  <ProfilePhoto
+                    src={profilePhoto}
+                    alt={fullName}
+                    className="h-full w-full object-cover"
+                    fallback={initials}
+                  />
                 </div>
               </div>
 
@@ -171,7 +202,7 @@ export default function Profile() {
                 <Sparkles size={18} className="text-[#FF5F2E]" />
               </div>
 
-              <p className="mt-1 text-sm font-medium text-[#777482]">{role}</p>
+              <p className="mt-1 text-sm font-medium text-[#5F5C72]">{role}</p>
 
               {/* STATUS BADGES */}
 
@@ -181,7 +212,7 @@ export default function Profile() {
                   {internshipStatus}
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#1B1934]/[0.09] bg-[#F4F3F6] px-4 py-1.5 text-xs font-semibold text-[#454252]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#1B1934]/[0.09] bg-[#F4F3F6] px-4 py-1.5 text-xs font-semibold text-[#5F5C72]">
                   <BriefcaseBusiness size={13} />
                   {role}
                 </span>
@@ -200,7 +231,7 @@ export default function Profile() {
                   return (
                     <div
                       key={index}
-                      className="flex max-w-full items-center gap-2 rounded-xl border border-[#1B1934]/[0.07] bg-[#F6F5F2] px-3 py-2 text-xs text-[#555365] transition-all duration-300 hover:border-[#1B1934]/20 hover:bg-[#EFEEF2]"
+                      className="flex max-w-full items-center gap-2 rounded-xl border border-[#1B1934]/[0.07] bg-[#F6F5F2] px-3 py-2 text-xs text-[#5F5C72] transition-all duration-300 hover:border-[#1B1934]/20 hover:bg-[#EFEEF2]"
                     >
                       <Icon size={14} className="shrink-0 text-[#1B1934]/70" />
 
@@ -242,7 +273,7 @@ export default function Profile() {
                   className={`group relative flex shrink-0 items-center gap-2.5 whitespace-nowrap px-4 py-5 text-xs font-semibold transition-all duration-300 sm:px-5 ${
                     isSelected
                       ? "text-[#1B1934]"
-                      : "text-[#898796] hover:text-[#1B1934]"
+                      : "text-[#5F5C72] hover:text-[#1B1934]"
                   }`}
                 >
                   <Icon
@@ -250,7 +281,7 @@ export default function Profile() {
                     className={`transition-all duration-300 ${
                       isSelected
                         ? "text-[#1B1934]"
-                        : "text-[#A5A3B0] group-hover:text-[#1B1934]"
+                        : "text-[#5F5C72] group-hover:text-[#1B1934]"
                     }`}
                   />
 

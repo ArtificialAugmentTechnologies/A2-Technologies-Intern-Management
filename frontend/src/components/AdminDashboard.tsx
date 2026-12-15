@@ -1,5 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import BackButton from "./BackButton";
+import { getDomainName } from "./internOptions";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
+import BASE_URL from "./constant";
+import { logoutUser } from "./store/userSlice";
 
 import {
   Users,
@@ -25,23 +32,24 @@ import {
   BookOpen,
   Clock3,
   ExternalLink,
-  Target,
   ListTodo,
   MessageSquare,
+  RefreshCw,
 } from "lucide-react";
 
 // ==========================================
 // TYPES
 // ==========================================
 
-type Category = "fulltime" | "45days" | "15days" | "employee";
+type Category = "fulltime" | "45days" | "15days" | "4days";
 
 type TaskStatus = "Completed" | "Pending" | "Rejected";
 
 interface Task {
   title: string;
   status: TaskStatus;
-  submittedAt: string;
+  submittedAt: string | null;
+  submissionStatus?: string;
   feedback: string;
 }
 
@@ -65,12 +73,15 @@ interface Intern {
   email: string;
   phone: string;
   profilePhoto: string;
-  category: Category;
+  category: Category | null;
   status: string;
+  isActive: boolean;
   joiningDate: string;
   college: string;
   degree: string;
   department: string;
+  graduationYear: number | null;
+  domain: string;
   cgpa: string;
   dateOfBirth: string;
   gender: string;
@@ -90,6 +101,8 @@ interface Intern {
     completed: number;
     total: number;
     percentage: number;
+    status: string;
+    submittedAll: boolean;
   };
   learningDays: {
     day: number;
@@ -102,536 +115,76 @@ interface Intern {
 }
 
 // ==========================================
-// MOCK DATA
+// DASHBOARD API TYPES (GET /getDashboardStats)
 // ==========================================
 
-const mockInterns: Intern[] = [
-  {
-    _id: "1",
-    name: "Naveen Kumar",
-    internId: "INT-2026-001",
-    email: "naveen@example.com",
-    phone: "+91 98765 43210",
-    profilePhoto: "",
-    category: "fulltime",
-    status: "Active",
-    joiningDate: "01 Dec 2026",
-    college: "Bannari Amman Institute of Technology",
-    degree: "B.E",
-    department: "Computer Science",
-    cgpa: "8.2",
-    dateOfBirth: "15 May 2004",
-    gender: "Male",
-    address: "Salem, Tamil Nadu",
-    internshipStart: "01 Dec 2026",
-    internshipEnd: "01 Jun 2027",
-    duration: "6 Months",
-    mentor: "Arun Kumar",
-    skills: ["React", "Node.js", "MongoDB", "TypeScript", "Tailwind CSS"],
-    projects: ["E-Commerce Website", "Admin Dashboard"],
-    attendance: { present: 10, absent: 1, percentage: 91 },
-    learning: { completed: 12, total: 15, percentage: 80 },
-    learningDays: [
-      { day: 1, topic: "HTML & CSS Fundamentals", status: "Completed" },
-      { day: 2, topic: "JavaScript Fundamentals", status: "Completed" },
-      { day: 3, topic: "ES6 Concepts", status: "Completed" },
-      { day: 4, topic: "React Introduction", status: "Completed" },
-      { day: 5, topic: "React Hooks", status: "Completed" },
-      { day: 6, topic: "React Router", status: "Completed" },
-      { day: 7, topic: "Tailwind CSS", status: "Completed" },
-      { day: 8, topic: "Redux Toolkit", status: "Completed" },
-      { day: 9, topic: "Node.js", status: "Completed" },
-      { day: 10, topic: "Express.js", status: "Completed" },
-      { day: 11, topic: "MongoDB", status: "Completed" },
-      { day: 12, topic: "REST APIs", status: "Completed" },
-      { day: 13, topic: "Authentication", status: "Pending" },
-      { day: 14, topic: "Deployment", status: "Pending" },
-      { day: 15, topic: "Final Revision", status: "Pending" },
-    ],
-    tasks: [
-      {
-        title: "Build Responsive Navbar",
-        status: "Completed",
-        submittedAt: "02 Dec 2026",
-        feedback: "Good implementation and responsive design.",
-      },
-      {
-        title: "Create Login Page",
-        status: "Completed",
-        submittedAt: "04 Dec 2026",
-        feedback: "Excellent work.",
-      },
-      {
-        title: "Implement Redux Store",
-        status: "Completed",
-        submittedAt: "06 Dec 2026",
-        feedback: "State management implemented correctly.",
-      },
-      {
-        title: "Build REST API",
-        status: "Pending",
-        submittedAt: "Not submitted",
-        feedback: "Awaiting submission.",
-      },
-      {
-        title: "Implement JWT Authentication",
-        status: "Pending",
-        submittedAt: "Not submitted",
-        feedback: "Not yet submitted.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "E-Commerce Website",
-        description:
-          "Full stack shopping application with product management and authentication.",
-        technologies: [
-          "React",
-          "Node.js",
-          "MongoDB",
-          "Express",
-          "Tailwind CSS",
-        ],
-        githubUrl: "https://github.com/",
-        status: "In Progress",
-        feedback: "Continue backend integration.",
-        tasks: [
-          { title: "Setup & Planning", status: "Completed" },
-          { title: "Frontend Development", status: "Completed" },
-          { title: "Backend Development", status: "Pending" },
-          { title: "Authentication", status: "Pending" },
-          { title: "Final Integration", status: "Pending" },
-        ],
-      },
-      {
-        title: "Admin Dashboard",
-        description: "Admin dashboard with analytics and user management.",
-        technologies: ["React", "TypeScript", "Tailwind CSS", "Redux Toolkit"],
-        githubUrl: "https://github.com/",
-        status: "In Progress",
-        feedback: "Dashboard UI is progressing well.",
-        tasks: [
-          { title: "Dashboard UI Setup", status: "Completed" },
-          { title: "Analytics Components", status: "Completed" },
-          { title: "User Management", status: "Pending" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "College ID.pdf", "Offer Letter.pdf"],
-  },
-  {
-    _id: "2",
-    name: "Priya Sharma",
-    internId: "INT-2026-002",
-    email: "priya@example.com",
-    phone: "+91 98765 12345",
-    profilePhoto: "",
-    category: "fulltime",
-    status: "Active",
-    joiningDate: "02 Dec 2026",
-    college: "PSG College of Technology",
-    degree: "B.Tech",
-    department: "Information Technology",
-    cgpa: "8.7",
-    dateOfBirth: "22 Aug 2004",
-    gender: "Female",
-    address: "Coimbatore, Tamil Nadu",
-    internshipStart: "02 Dec 2026",
-    internshipEnd: "02 Jun 2027",
-    duration: "6 Months",
-    mentor: "Karthik Raj",
-    skills: ["JavaScript", "React", "Figma", "CSS"],
-    projects: ["Portfolio Website", "UI Dashboard"],
-    attendance: { present: 11, absent: 0, percentage: 100 },
-    learning: { completed: 10, total: 15, percentage: 67 },
-    learningDays: Array.from({ length: 15 }, (_, i) => ({
-      day: i + 1,
-      topic: [
-        "HTML Fundamentals",
-        "CSS Styling",
-        "JavaScript Basics",
-        "ES6 Concepts",
-        "React Basics",
-        "Components",
-        "React Hooks",
-        "React Router",
-        "State Management",
-        "API Integration",
-        "Advanced React",
-        "Responsive Design",
-        "Testing",
-        "Deployment",
-        "Final Revision",
-      ][i],
-      status: i < 10 ? "Completed" : "Pending",
-    })),
-    tasks: [
-      {
-        title: "Create Portfolio UI",
-        status: "Completed",
-        submittedAt: "03 Dec 2026",
-        feedback: "Great design.",
-      },
-      {
-        title: "Responsive Design",
-        status: "Completed",
-        submittedAt: "05 Dec 2026",
-        feedback: "Good work.",
-      },
-      {
-        title: "API Integration",
-        status: "Pending",
-        submittedAt: "Not submitted",
-        feedback: "Awaiting submission.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "Portfolio Website",
-        description: "Personal portfolio with responsive UI.",
-        technologies: ["React", "CSS", "JavaScript"],
-        githubUrl: "https://github.com/",
-        status: "In Progress",
-        feedback: "Improve mobile responsiveness.",
-        tasks: [
-          { title: "UI Design", status: "Completed" },
-          { title: "Frontend Development", status: "Completed" },
-          { title: "Deployment", status: "Pending" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "College ID.pdf"],
-  },
-  {
-    _id: "3",
-    name: "Arun Prakash",
-    internId: "INT-2026-003",
-    email: "arun@example.com",
-    phone: "+91 91234 56789",
-    profilePhoto: "",
-    category: "45days",
-    status: "Active",
-    joiningDate: "01 Dec 2026",
-    college: "Kongu Engineering College",
-    degree: "B.E",
-    department: "Computer Science",
-    cgpa: "7.9",
-    dateOfBirth: "12 Jan 2004",
-    gender: "Male",
-    address: "Erode, Tamil Nadu",
-    internshipStart: "01 Dec 2026",
-    internshipEnd: "15 Jan 2027",
-    duration: "45 Days",
-    mentor: "Arun Kumar",
-    skills: ["Python", "React", "HTML", "CSS"],
-    projects: ["Weather Application"],
-    attendance: { present: 9, absent: 2, percentage: 82 },
-    learning: { completed: 8, total: 15, percentage: 53 },
-    learningDays: Array.from({ length: 15 }, (_, i) => ({
-      day: i + 1,
-      topic: `Learning Module ${i + 1}`,
-      status: i < 8 ? "Completed" : "Pending",
-    })),
-    tasks: [
-      {
-        title: "HTML Assignment",
-        status: "Completed",
-        submittedAt: "03 Dec 2026",
-        feedback: "Good.",
-      },
-      {
-        title: "Python Basics",
-        status: "Rejected",
-        submittedAt: "05 Dec 2026",
-        feedback: "Please correct the logic and resubmit.",
-      },
-      {
-        title: "React Components",
-        status: "Pending",
-        submittedAt: "Not submitted",
-        feedback: "Awaiting submission.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "Weather Application",
-        description: "Weather app using API integration.",
-        technologies: ["React", "Python", "CSS"],
-        githubUrl: "https://github.com/",
-        status: "In Progress",
-        feedback: "API integration needs improvement.",
-        tasks: [
-          { title: "UI Setup", status: "Completed" },
-          { title: "API Integration", status: "Pending" },
-          { title: "Final Testing", status: "Pending" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "College ID.pdf"],
-  },
-  {
-    _id: "4",
-    name: "Divya S",
-    internId: "INT-2026-004",
-    email: "divya@example.com",
-    phone: "+91 99887 66554",
-    profilePhoto: "",
-    category: "45days",
-    status: "Active",
-    joiningDate: "03 Dec 2026",
-    college: "Sri Krishna College",
-    degree: "B.Tech",
-    department: "IT",
-    cgpa: "8.5",
-    dateOfBirth: "18 Mar 2004",
-    gender: "Female",
-    address: "Tiruppur, Tamil Nadu",
-    internshipStart: "03 Dec 2026",
-    internshipEnd: "17 Jan 2027",
-    duration: "45 Days",
-    mentor: "Karthik Raj",
-    skills: ["Java", "SQL", "React"],
-    projects: ["Student Management System"],
-    attendance: { present: 8, absent: 1, percentage: 89 },
-    learning: { completed: 9, total: 15, percentage: 60 },
-    learningDays: Array.from({ length: 15 }, (_, i) => ({
-      day: i + 1,
-      topic: `Learning Module ${i + 1}`,
-      status: i < 9 ? "Completed" : "Pending",
-    })),
-    tasks: [
-      {
-        title: "Java Assignment",
-        status: "Completed",
-        submittedAt: "04 Dec 2026",
-        feedback: "Good work.",
-      },
-      {
-        title: "SQL Queries",
-        status: "Completed",
-        submittedAt: "06 Dec 2026",
-        feedback: "Correct.",
-      },
-      {
-        title: "React UI",
-        status: "Pending",
-        submittedAt: "Not submitted",
-        feedback: "Awaiting submission.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "Student Management System",
-        description: "Student records and management application.",
-        technologies: ["Java", "SQL", "React"],
-        githubUrl: "https://github.com/",
-        status: "In Progress",
-        feedback: "Continue frontend work.",
-        tasks: [
-          { title: "Database Design", status: "Completed" },
-          { title: "Backend Development", status: "Pending" },
-          { title: "Frontend Integration", status: "Pending" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "Offer Letter.pdf"],
-  },
-  {
-    _id: "5",
-    name: "Vijay Kumar",
-    internId: "INT-2026-005",
-    email: "vijay@example.com",
-    phone: "+91 98765 11111",
-    profilePhoto: "",
-    category: "15days",
-    status: "Active",
-    joiningDate: "05 Dec 2026",
-    college: "NPR College of Engineering",
-    degree: "B.E",
-    department: "ECE",
-    cgpa: "7.8",
-    dateOfBirth: "10 Feb 2004",
-    gender: "Male",
-    address: "Dindigul, Tamil Nadu",
-    internshipStart: "05 Dec 2026",
-    internshipEnd: "20 Dec 2026",
-    duration: "15 Days",
-    mentor: "Arun Kumar",
-    skills: ["HTML", "CSS", "JavaScript"],
-    projects: ["Landing Page"],
-    attendance: { present: 7, absent: 1, percentage: 88 },
-    learning: { completed: 7, total: 10, percentage: 70 },
-    learningDays: Array.from({ length: 10 }, (_, i) => ({
-      day: i + 1,
-      topic: `Learning Module ${i + 1}`,
-      status: i < 7 ? "Completed" : "Pending",
-    })),
-    tasks: [
-      {
-        title: "HTML Page",
-        status: "Completed",
-        submittedAt: "06 Dec 2026",
-        feedback: "Nice work.",
-      },
-      {
-        title: "CSS Styling",
-        status: "Completed",
-        submittedAt: "07 Dec 2026",
-        feedback: "Good.",
-      },
-      {
-        title: "JavaScript Functionality",
-        status: "Pending",
-        submittedAt: "Not submitted",
-        feedback: "Awaiting submission.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "Landing Page",
-        description: "Responsive landing page.",
-        technologies: ["HTML", "CSS", "JavaScript"],
-        githubUrl: "https://github.com/",
-        status: "In Progress",
-        feedback: "Improve responsive layout.",
-        tasks: [
-          { title: "HTML Structure", status: "Completed" },
-          { title: "CSS Styling", status: "Completed" },
-          { title: "JavaScript", status: "Pending" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "College ID.pdf"],
-  },
-  {
-    _id: "6",
-    name: "Karthik M",
-    internId: "INT-2026-006",
-    email: "karthik@example.com",
-    phone: "+91 90000 12345",
-    profilePhoto: "",
-    category: "15days",
-    status: "Active",
-    joiningDate: "05 Dec 2026",
-    college: "BIT",
-    degree: "B.E",
-    department: "CSE",
-    cgpa: "8.1",
-    dateOfBirth: "20 Jun 2004",
-    gender: "Male",
-    address: "Salem, Tamil Nadu",
-    internshipStart: "05 Dec 2026",
-    internshipEnd: "20 Dec 2026",
-    duration: "15 Days",
-    mentor: "Karthik Raj",
-    skills: ["React", "Tailwind CSS", "JavaScript"],
-    projects: ["Personal Portfolio"],
-    attendance: { present: 8, absent: 0, percentage: 100 },
-    learning: { completed: 8, total: 10, percentage: 80 },
-    learningDays: Array.from({ length: 10 }, (_, i) => ({
-      day: i + 1,
-      topic: `Learning Module ${i + 1}`,
-      status: i < 8 ? "Completed" : "Pending",
-    })),
-    tasks: [
-      {
-        title: "React Components",
-        status: "Completed",
-        submittedAt: "06 Dec 2026",
-        feedback: "Excellent.",
-      },
-      {
-        title: "Tailwind UI",
-        status: "Completed",
-        submittedAt: "07 Dec 2026",
-        feedback: "Good work.",
-      },
-      {
-        title: "Portfolio Deployment",
-        status: "Completed",
-        submittedAt: "09 Dec 2026",
-        feedback: "Verified.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "Personal Portfolio",
-        description: "Portfolio website with modern design.",
-        technologies: ["React", "Tailwind CSS", "JavaScript"],
-        githubUrl: "https://github.com/",
-        status: "Completed",
-        feedback: "Project completed successfully.",
-        tasks: [
-          { title: "UI Design", status: "Completed" },
-          { title: "Development", status: "Completed" },
-          { title: "Deployment", status: "Completed" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "College ID.pdf"],
-  },
-  {
-    _id: "7",
-    name: "Suresh Kumar",
-    internId: "EMP-2026-001",
-    email: "suresh@a2technologies.com",
-    phone: "+91 94444 55555",
-    profilePhoto: "",
-    category: "employee",
-    status: "Active",
-    joiningDate: "01 Jan 2025",
-    college: "Anna University",
-    degree: "B.E",
-    department: "Computer Science",
-    cgpa: "8.8",
-    dateOfBirth: "12 Dec 2000",
-    gender: "Male",
-    address: "Coimbatore, Tamil Nadu",
-    internshipStart: "01 Jan 2025",
-    internshipEnd: "Permanent",
-    duration: "Full Time",
-    mentor: "Management",
-    skills: ["Node.js", "React", "AWS", "MongoDB"],
-    projects: ["A2 Intern Portal", "Internal Management System"],
-    attendance: { present: 22, absent: 1, percentage: 96 },
-    learning: { completed: 15, total: 15, percentage: 100 },
-    learningDays: Array.from({ length: 15 }, (_, i) => ({
-      day: i + 1,
-      topic: `Learning Module ${i + 1}`,
-      status: "Completed",
-    })),
-    tasks: [
-      {
-        title: "Backend Development",
-        status: "Completed",
-        submittedAt: "10 Dec 2026",
-        feedback: "Verified.",
-      },
-      {
-        title: "API Integration",
-        status: "Completed",
-        submittedAt: "11 Dec 2026",
-        feedback: "Excellent.",
-      },
-    ],
-    projectDetails: [
-      {
-        title: "A2 Intern Portal",
-        description: "Internal intern management portal.",
-        technologies: ["React", "Node.js", "MongoDB", "TypeScript"],
-        githubUrl: "https://github.com/",
-        status: "Completed",
-        feedback: "Successfully completed.",
-        tasks: [
-          { title: "Frontend", status: "Completed" },
-          { title: "Backend", status: "Completed" },
-          { title: "Integration", status: "Completed" },
-        ],
-      },
-    ],
-    documents: ["Resume.pdf", "Appointment Letter.pdf"],
-  },
-];
+type CategoryFilter = "overall" | Category;
+
+interface TaskBreakdown {
+  total: number;
+  verified?: number;
+  completed?: number;
+  submitted?: number;
+  awaitingReview: number;
+  changesRequested: number;
+  notSubmitted: number;
+}
+
+interface ProjectSummary {
+  _id: string;
+  projectName: string;
+  technologies: string[];
+  startDate: string | null;
+  endDate: string | null;
+  interns: number;
+  totalTasks: number;
+  completedTasks: number;
+  status: string;
+  progress: number;
+}
+
+interface DashboardStats {
+  category: CategoryFilter;
+  categories: { id: Category; title: string; count: number }[];
+  overview: {
+    totalInterns: number;
+    activeInterns: number;
+    inactiveAccounts: number;
+  };
+  learning: {
+    totalInterns: number;
+    enrolled: number;
+    notEnrolled: number;
+    currentlyLearning: number;
+    completed: number;
+    submittedWork: number;
+    yetToSubmit: number;
+    averageProgress: number;
+    tasks: TaskBreakdown;
+  };
+  projects: {
+    totalAssigned: number;
+    inProgress: number;
+    completed: number;
+    submitted: number;
+    awaitingReview: number;
+    pendingSubmission: number;
+    tasks: TaskBreakdown;
+    list: ProjectSummary[];
+  };
+  interns: Intern[];
+}
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 // ==========================================
 // CATEGORY CONFIG
@@ -641,38 +194,30 @@ const categories = [
   {
     id: "fulltime" as Category,
     title: "Full Time Interns",
-    subtitle: "Full-time internship program",
     icon: BriefcaseBusiness,
     color: "text-orange-500",
     bg: "bg-orange-50",
-    number: "01",
   },
   {
     id: "45days" as Category,
     title: "45 Days Internship",
-    subtitle: "45 days internship program",
     icon: CalendarDays,
     color: "text-blue-600",
     bg: "bg-blue-50",
-    number: "02",
   },
   {
     id: "15days" as Category,
     title: "15 Days Internship",
-    subtitle: "15 days internship program",
     icon: CalendarCheck,
-    color: "text-emerald-600",
+    color: "text-emerald-700",
     bg: "bg-emerald-50",
-    number: "03",
   },
   {
-    id: "employee" as Category,
-    title: "Full Time Employees",
-    subtitle: "Permanent employees",
-    icon: Users,
-    color: "text-purple-600",
-    bg: "bg-purple-50",
-    number: "04",
+    id: "4days" as Category,
+    title: "4 Days Internship",
+    icon: Clock3,
+    color: "text-[#1B1934]",
+    bg: "bg-[#F0EFF4]",
   },
 ];
 
@@ -701,13 +246,13 @@ const DetailCard = ({
   value: string | number;
   icon?: LucideIcon;
 }) => (
-  <div className="bg-[#F8F7F3] border border-[#EFEEE9] rounded-xl p-4">
+  <div className="bg-[#F8F7F3] border border-[#E3E1EA] rounded-xl p-4">
     <div className="flex items-center gap-2 mb-2">
       {Icon && <Icon size={15} className="text-orange-500" />}
       <p className="text-xs font-medium text-gray-500">{label}</p>
     </div>
     <p className="text-sm font-bold text-[#1B1934] break-words">
-      {value || "Not provided"}
+      {value === "" || value == null ? "Not provided" : value}
     </p>
   </div>
 );
@@ -729,10 +274,15 @@ const ProgressBar = ({
 
 const StatusBadge = ({ status }: { status: string }) => {
   const styles: Record<string, string> = {
-    Completed: "bg-emerald-50 text-emerald-600 border-emerald-100",
-    Pending: "bg-amber-50 text-amber-600 border-amber-100",
+    Completed: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    Pending: "bg-amber-50 text-amber-700 border-amber-100",
     Rejected: "bg-red-50 text-red-600 border-red-100",
     "In Progress": "bg-blue-50 text-blue-600 border-blue-100",
+    Learning: "bg-blue-50 text-blue-600 border-blue-100",
+    Submitted: "bg-[#F0EFF4] text-[#1B1934] border-[#C9C6D8]",
+    "Awaiting Review": "bg-[#F0EFF4] text-[#1B1934] border-[#C9C6D8]",
+    "Changes Requested": "bg-red-50 text-red-600 border-red-100",
+    Active: "bg-emerald-50 text-emerald-700 border-emerald-100",
   };
 
   return (
@@ -746,11 +296,37 @@ const StatusBadge = ({ status }: { status: string }) => {
   );
 };
 
+const StatTile = ({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  color,
+}: {
+  label: string;
+  value: number;
+  hint: string;
+  icon: LucideIcon;
+  color: string;
+}) => (
+  <div className="bg-[#F8F7F3] border border-[#E3E1EA] rounded-xl p-4">
+    <div className="flex items-center justify-between">
+      <p className="text-xs font-bold text-gray-500">{label}</p>
+      <Icon size={16} className={color} />
+    </div>
+    <p className={`text-2xl font-bold mt-3 ${color}`}>{value}</p>
+    <p className="text-xs text-gray-400 mt-1">{hint}</p>
+  </div>
+);
+
 // ==========================================
 // COMPONENT
 // ==========================================
 
 const AdminDashboard = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null,
   );
@@ -770,13 +346,79 @@ const AdminDashboard = () => {
   >("learning");
 
   // ========================================
+  // DASHBOARD DATA (live from the database)
+  // ========================================
+
+  const [categoryFilter, setCategoryFilter] =
+    useState<CategoryFilter>("overall");
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchStats = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const res = await axios.get(`${BASE_URL}/getDashboardStats`, {
+          params: { category: categoryFilter },
+          withCredentials: true,
+        });
+
+        if (!cancelled) setStats(res.data);
+      } catch (err) {
+        if (cancelled) return;
+        // Session expired: go back to login instead of showing an error.
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          dispatch(logoutUser());
+          navigate("/login", { replace: true });
+          return;
+        }
+        const message = axios.isAxiosError(err)
+          ? err.response?.data?.message || err.message
+          : "Unable to load dashboard data.";
+        setError(message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    fetchStats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryFilter, reloadKey, dispatch, navigate]);
+
+  // Detail screens replace the dashboard in place, so start them at the top.
+  useEffect(() => {
+    if (selectedProgressIntern || selectedIntern || selectedCategory) {
+      window.scrollTo({ top: 0 });
+    }
+  }, [selectedProgressIntern, selectedIntern, selectedCategory]);
+
+  const openCategory = (category: Category) => {
+    setCategoryFilter(category);
+    setSelectedCategory(category);
+    setSearch("");
+    setStatusFilter("All");
+    setDepartmentFilter("All");
+  };
+
+  // ========================================
   // CATEGORY DATA
   // ========================================
 
   const categoryInterns = useMemo(() => {
-    if (!selectedCategory) return [];
-    return mockInterns.filter((intern) => intern.category === selectedCategory);
-  }, [selectedCategory]);
+    if (!selectedCategory || !stats) return [];
+    return stats.interns.filter(
+      (intern) => intern.category === selectedCategory,
+    );
+  }, [selectedCategory, stats]);
 
   const filteredInterns = useMemo(() => {
     return categoryInterns
@@ -813,30 +455,6 @@ const AdminDashboard = () => {
 
     return { completed, pending, rejected, total, percentage };
   };
-
-  const allTaskCount = mockInterns.reduce(
-    (total, intern) => total + intern.tasks.length,
-    0,
-  );
-
-  const allCompletedTasks = mockInterns.reduce(
-    (total, intern) =>
-      total + intern.tasks.filter((task) => task.status === "Completed").length,
-    0,
-  );
-
-  const overallTaskProgress = allTaskCount
-    ? Math.round((allCompletedTasks / allTaskCount) * 100)
-    : 0;
-
-  const overallLearningProgress = mockInterns.length
-    ? Math.round(
-        mockInterns.reduce(
-          (total, intern) => total + intern.learning.percentage,
-          0,
-        ) / mockInterns.length,
-      )
-    : 0;
 
   // ========================================
   // PROFILE DETAILS
@@ -931,7 +549,7 @@ const AdminDashboard = () => {
                 <DetailCard
                   icon={CalendarDays}
                   label="Joining Date"
-                  value={intern.joiningDate}
+                  value={formatDate(intern.joiningDate)}
                 />
                 <DetailCard
                   icon={Clock3}
@@ -1014,11 +632,11 @@ const AdminDashboard = () => {
                   <ProgressBar value={learningPercentage} color="bg-blue-500" />
 
                   <div className="flex flex-wrap items-center gap-4 mt-4">
-                    <span className="text-xs font-semibold text-emerald-600">
+                    <span className="text-xs font-semibold text-emerald-700">
                       <CheckCircle2 size={13} className="inline mr-1" />
                       {completedDays} Completed
                     </span>
-                    <span className="text-xs font-semibold text-amber-600">
+                    <span className="text-xs font-semibold text-amber-700">
                       <Clock3 size={13} className="inline mr-1" />
                       {pendingDays} Pending
                     </span>
@@ -1081,10 +699,10 @@ const AdminDashboard = () => {
                   <ProgressBar value={taskPercentage} color="bg-[#FF5F2E]" />
 
                   <div className="flex flex-wrap items-center gap-4 mt-4">
-                    <span className="text-xs font-semibold text-emerald-600">
+                    <span className="text-xs font-semibold text-emerald-700">
                       {completedTasks} Completed
                     </span>
-                    <span className="text-xs font-semibold text-amber-600">
+                    <span className="text-xs font-semibold text-amber-700">
                       {pendingTasks} Pending
                     </span>
                     <span className="text-xs font-semibold text-red-500">
@@ -1135,7 +753,7 @@ const AdminDashboard = () => {
                     </div>
 
                     <div className="rounded-xl bg-emerald-50/70 p-4">
-                      <p className="text-xs font-semibold text-emerald-600">
+                      <p className="text-xs font-semibold text-emerald-700">
                         Completed Days
                       </p>
                       <p className="text-2xl font-bold text-[#1B1934] mt-2">
@@ -1144,7 +762,7 @@ const AdminDashboard = () => {
                     </div>
 
                     <div className="rounded-xl bg-amber-50/70 p-4">
-                      <p className="text-xs font-semibold text-amber-600">
+                      <p className="text-xs font-semibold text-amber-700">
                         Pending Days
                       </p>
                       <p className="text-2xl font-bold text-[#1B1934] mt-2">
@@ -1241,13 +859,13 @@ const AdminDashboard = () => {
                       </p>
                     </div>
                     <div className="bg-emerald-50 rounded-xl p-4">
-                      <p className="text-xs text-emerald-600">Completed</p>
+                      <p className="text-xs text-emerald-700">Completed</p>
                       <p className="text-2xl font-bold text-[#1B1934] mt-2">
                         {completedTasks}
                       </p>
                     </div>
                     <div className="bg-amber-50 rounded-xl p-4">
-                      <p className="text-xs text-amber-600">Pending</p>
+                      <p className="text-xs text-amber-700">Pending</p>
                       <p className="text-2xl font-bold text-[#1B1934] mt-2">
                         {pendingTasks}
                       </p>
@@ -1277,7 +895,9 @@ const AdminDashboard = () => {
                                   {task.title}
                                 </p>
                                 <p className="text-xs text-gray-500 mt-1">
-                                  Submitted: {task.submittedAt}
+                                  {task.submittedAt
+                                  ? `Submitted: ${formatDate(task.submittedAt)}`
+                                  : "Not submitted yet"}
                                 </p>
                               </div>
                             </div>
@@ -1355,7 +975,7 @@ const AdminDashboard = () => {
           "Full Name": intern.name,
           Email: intern.email,
           Phone: intern.phone,
-          "Date of Birth": intern.dateOfBirth,
+          "Date of Birth": formatDate(intern.dateOfBirth),
           Gender: intern.gender,
           Address: intern.address,
         });
@@ -1365,6 +985,7 @@ const AdminDashboard = () => {
           College: intern.college,
           Degree: intern.degree,
           Department: intern.department,
+          "Passed Out Year": intern.graduationYear ?? "",
           CGPA: intern.cgpa,
           "Student ID": intern.internId,
         });
@@ -1373,11 +994,12 @@ const AdminDashboard = () => {
         return renderGrid({
           "Internship Type":
             categories.find((c) => c.id === intern.category)?.title ||
-            "Employee",
+            "Not provided",
+          Domain: getDomainName(intern.domain),
           Duration: intern.duration,
-          "Joining Date": intern.joiningDate,
-          "Start Date": intern.internshipStart,
-          "End Date": intern.internshipEnd,
+          "Joining Date": formatDate(intern.joiningDate),
+          "Start Date": formatDate(intern.internshipStart),
+          "End Date": formatDate(intern.internshipEnd),
           Mentor: intern.mentor,
           Status: intern.status,
         });
@@ -1402,17 +1024,22 @@ const AdminDashboard = () => {
       case "documents":
         return (
           <div className="space-y-3">
-            {intern.documents.map((doc) => (
+            {intern.documents.length === 0 && (
+              <p className="text-sm text-gray-400 p-4 rounded-xl border border-gray-100 bg-[#F8F7F3]">
+                No documents uploaded yet.
+              </p>
+            )}
+            {intern.documents.map((doc, index) => (
               <div
-                key={doc}
+                key={`${doc}-${index}`}
                 className="flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-[#F8F7F3]"
               >
                 <div className="flex items-center gap-3">
                   <FileText className="text-orange-500" />
                   <p className="text-sm font-bold text-[#1B1934]">{doc}</p>
                 </div>
-                <span className="text-xs text-emerald-600 font-bold">
-                  Sample
+                <span className="text-xs text-emerald-700 font-bold">
+                  Uploaded
                 </span>
               </div>
             ))}
@@ -1501,7 +1128,7 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <span className="bg-emerald-50 text-emerald-600 px-4 py-2 rounded-lg text-xs font-bold">
+        <span className="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-lg text-xs font-bold">
           {intern.status}
         </span>
       </div>
@@ -1519,16 +1146,13 @@ const AdminDashboard = () => {
     return (
       <div className="min-h-screen bg-[#F6F3EC]">
         <div className="max-w-[1450px] mx-auto space-y-6">
-          <button
+          <BackButton
+            label="Back to Dashboard"
             onClick={() => {
               setSelectedProgressIntern(null);
               setProgressTab("learning");
             }}
-            className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-500"
-          >
-            <ArrowLeft size={17} />
-            Back to Dashboard
-          </button>
+          />
 
           <InternHeader intern={intern} />
 
@@ -1568,8 +1192,8 @@ const AdminDashboard = () => {
 
             <div className="bg-white border border-gray-200 rounded-2xl p-5">
               <div className="flex justify-between">
-                <FolderKanban className="text-purple-600" />
-                <span className="text-purple-600 font-bold text-xl">
+                <FolderKanban className="text-[#1B1934]" />
+                <span className="text-[#1B1934] font-bold text-xl">
                   {intern.projectDetails.length}
                 </span>
               </div>
@@ -1581,8 +1205,8 @@ const AdminDashboard = () => {
 
             <div className="bg-white border border-gray-200 rounded-2xl p-5">
               <div className="flex justify-between">
-                <CalendarCheck className="text-emerald-600" />
-                <span className="text-emerald-600 font-bold text-xl">
+                <CalendarCheck className="text-emerald-700" />
+                <span className="text-emerald-700 font-bold text-xl">
                   {intern.attendance.percentage}%
                 </span>
               </div>
@@ -1742,7 +1366,9 @@ const AdminDashboard = () => {
                                 {task.title}
                               </p>
                               <p className="text-xs text-gray-400 mt-1">
-                                Submitted: {task.submittedAt}
+                                {task.submittedAt
+                                  ? `Submitted: ${formatDate(task.submittedAt)}`
+                                  : "Not submitted yet"}
                               </p>
                             </div>
                           </div>
@@ -1917,16 +1543,13 @@ const AdminDashboard = () => {
     return (
       <div className="min-h-screen bg-[#F6F3EC]">
         <div className="max-w-[1450px] mx-auto space-y-6">
-          <button
+          <BackButton
+            label="Back to Intern List"
             onClick={() => {
               setSelectedIntern(null);
               setActiveTab("overview");
             }}
-            className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-500"
-          >
-            <ArrowLeft size={17} />
-            Back to Intern List
-          </button>
+          />
 
           <InternHeader intern={intern} />
 
@@ -1973,18 +1596,15 @@ const AdminDashboard = () => {
     return (
       <div className="min-h-screen bg-[#F6F3EC]">
         <div className="max-w-[1450px] mx-auto space-y-6">
-          <button
+          <BackButton
+            label="Back to Dashboard"
             onClick={() => {
               setSelectedCategory(null);
               setSearch("");
               setStatusFilter("All");
               setDepartmentFilter("All");
             }}
-            className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-500"
-          >
-            <ArrowLeft size={17} />
-            Back to Dashboard
-          </button>
+          />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -2007,7 +1627,7 @@ const AdminDashboard = () => {
           <div className="relative">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
             />
             <input
               value={search}
@@ -2017,7 +1637,7 @@ const AdminDashboard = () => {
             />
           </div>
 
-          <div className="bg-white border border-[#E9E7E0] rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-white border border-[#C9C6D8] rounded-2xl overflow-hidden shadow-sm">
             <div className="flex items-center justify-between p-5 sm:p-6 border-b border-gray-100">
               <div>
                 <h2 className="text-lg font-bold text-[#1B1934]">
@@ -2046,15 +1666,15 @@ const AdminDashboard = () => {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[950px] text-left">
                   <thead>
-                    <tr className="bg-[#F6F3EC] border-y border-[#EFEEE9]">
+                    <tr className="bg-[#F6F3EC] border-y border-[#E3E1EA]">
                       {[
                         "#",
                         "Intern ID",
                         "Name",
+                        "Domain",
                         "College",
                         "Joining Date",
                         "Status",
-                        "Actions",
                       ].map((heading) => (
                         <th
                           key={heading}
@@ -2069,7 +1689,11 @@ const AdminDashboard = () => {
                     {filteredInterns.map((intern, index) => (
                       <tr
                         key={intern._id}
-                        className="border-b border-gray-100 hover:bg-[#FAF9F6] transition"
+                        onClick={() => {
+                          setSelectedIntern(intern);
+                          setActiveTab("overview");
+                        }}
+                        className="group cursor-pointer border-b border-gray-100 hover:bg-[#FAF9F6] transition"
                       >
                         <td className="px-6 py-5 text-sm text-gray-500">
                           {index + 1}
@@ -2083,35 +1707,40 @@ const AdminDashboard = () => {
                               {intern.name.charAt(0).toUpperCase()}
                             </div>
                             <div>
-                              <p className="text-sm font-bold text-[#1B1934]">
+                              {/* A real button, so the keyboard can open it;
+                                  the click bubbles up to the row. */}
+                              <button
+                                type="button"
+                                className="cursor-pointer text-left text-sm font-bold text-[#1B1934] group-hover:text-[#E94F22] group-hover:underline"
+                              >
                                 {intern.name}
-                              </p>
+                              </button>
                               <p className="text-xs text-gray-400 mt-1">
                                 {intern.email}
                               </p>
                             </div>
                           </div>
                         </td>
+                        <td className="px-6 py-5 text-sm">
+                          {intern.domain ? (
+                            <span
+                              title={getDomainName(intern.domain)}
+                              className="inline-flex rounded-lg bg-[#1B1934] px-2.5 py-1 text-xs font-bold text-white"
+                            >
+                              {intern.domain}
+                            </span>
+                          ) : (
+                            "-"
+                          )}
+                        </td>
                         <td className="px-6 py-5 text-sm text-gray-500 max-w-[230px]">
                           {intern.college}
                         </td>
                         <td className="px-6 py-5 text-sm text-gray-500 whitespace-nowrap">
-                          {intern.joiningDate}
+                          {formatDate(intern.joiningDate)}
                         </td>
                         <td className="px-6 py-5">
                           <StatusBadge status={intern.status} />
-                        </td>
-                        <td className="px-6 py-5 text-center">
-                          <button
-                            onClick={() => {
-                              setSelectedIntern(intern);
-                              setActiveTab("overview");
-                            }}
-                            className="inline-flex items-center gap-2 bg-[#1B1934] text-white px-4 py-2.5 rounded-lg text-xs font-bold hover:bg-orange-500 transition"
-                          >
-                            <Eye size={15} />
-                            View
-                          </button>
                         </td>
                       </tr>
                     ))}
@@ -2133,78 +1762,455 @@ const AdminDashboard = () => {
   // MAIN DASHBOARD
   // ==========================================
 
+  const filterLabel =
+    categoryFilter === "overall"
+      ? "All four internship types"
+      : categories.find((item) => item.id === categoryFilter)?.title ?? "";
+
+  const learning = stats?.learning;
+  const projects = stats?.projects;
+
   return (
     <div className="min-h-screen bg-[#F6F3EC]">
       <div className="max-w-[1450px] mx-auto space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-orange-500 text-xs font-bold uppercase tracking-widest mb-2">
-              <Sparkles size={15} />
-              A2 Technologies
+        {error && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-red-50 border border-red-100 text-red-600 rounded-2xl p-5">
+            <div className="flex items-center gap-3">
+              <XCircle size={20} />
+              <p className="text-sm font-bold">{error}</p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#1B1934]">
-              Admin Dashboard
-            </h1>
-            <p className="text-sm text-gray-500 mt-2">
-              Welcome back! Here's your workforce overview.
-            </p>
+            <button
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="bg-white border border-red-200 px-4 py-2 rounded-lg text-xs font-bold hover:bg-red-100 transition"
+            >
+              Retry
+            </button>
           </div>
-        </div>
+        )}
 
-        {/* CATEGORY CARDS */}
+        {!stats && loading && (
+          <div className="bg-white border border-[#C9C6D8] rounded-2xl p-16 text-center text-sm font-semibold text-gray-400">
+            Loading dashboard data...
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          {categories.map((category) => {
-            const Icon = category.icon;
-            const count = mockInterns.filter(
-              (intern) => intern.category === category.id,
-            ).length;
+        {stats && learning && projects && (
+          <div
+            className={`space-y-8 transition-opacity ${loading ? "opacity-60" : ""}`}
+          >
+            {/* CATEGORY CARDS */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              {categories.map((category) => {
+                const Icon = category.icon;
+                const count =
+                  stats.categories.find((item) => item.id === category.id)
+                    ?.count ?? 0;
+                const isSelected = categoryFilter === category.id;
 
-            return (
-              <button
-                key={category.id}
-                onClick={() => {
-                  setSelectedCategory(category.id);
-                  setSearch("");
-                  setStatusFilter("All");
-                  setDepartmentFilter("All");
-                }}
-                className="group bg-white text-left border border-[#E9E7E0] rounded-2xl p-5 hover:border-orange-300 hover:shadow-xl hover:shadow-orange-500/5 transition-all duration-300"
-              >
-                <div className="flex items-start justify-between">
-                  <div
-                    className={`w-12 h-12 rounded-xl ${category.bg} flex items-center justify-center`}
+                return (
+                  <button
+                    key={category.id}
+                    onClick={() => openCategory(category.id)}
+                    className={`group bg-white text-left border rounded-2xl p-4 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 ${
+                      isSelected ? "border-orange-400" : "border-[#C9C6D8]"
+                    }`}
                   >
-                    <Icon size={23} className={category.color} />
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-11 h-11 shrink-0 rounded-xl ${category.bg} flex items-center justify-center`}
+                      >
+                        <Icon size={21} className={category.color} />
+                      </div>
+                      <h3 className="min-w-0 flex-1 text-sm font-bold text-[#1B1934] 2xl:text-base">
+                        {category.title}
+                      </h3>
+                      <p className="text-3xl font-bold text-[#1B1934]">
+                        {count.toString().padStart(2, "0")}
+                      </p>
+                    </div>
+                    <span className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B1934] px-4 py-2.5 text-sm font-bold text-white transition group-hover:bg-[#FF5F2E]">
+                      <Eye size={16} />
+                      View Members
+                      <ChevronRight
+                        size={16}
+                        className="transition group-hover:translate-x-1"
+                      />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* CATEGORY FILTER */}
+            <div className="flex items-center justify-end gap-2">
+              <label className="flex items-center gap-3">
+                <span className="hidden sm:inline text-sm font-bold text-[#1B1934]">
+                  Filter by
+                </span>
+                <select
+                  value={categoryFilter}
+                  onChange={(e) =>
+                    setCategoryFilter(e.target.value as CategoryFilter)
+                  }
+                  className="bg-white border border-[#C9C6D8] rounded-xl px-4 py-3 text-sm font-bold text-[#1B1934] outline-none focus:border-orange-400 min-w-[220px] cursor-pointer"
+                >
+                  <option value="overall">Overall</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                onClick={() => setReloadKey((key) => key + 1)}
+                disabled={loading}
+                title="Refresh"
+                aria-label="Refresh dashboard"
+                className="h-[46px] w-[46px] flex items-center justify-center bg-white border border-[#C9C6D8] rounded-xl text-[#1B1934] hover:text-orange-500 hover:border-orange-300 transition disabled:opacity-50"
+              >
+                <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+              </button>
+            </div>
+
+            {/* TOTAL INTERN OVERVIEW */}
+            <div className="bg-[#1B1934] rounded-2xl p-6 sm:p-7 text-white">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="flex items-center gap-5">
+                  <div className="w-14 h-14 rounded-xl bg-orange-500/15 flex items-center justify-center shrink-0">
+                    <Users size={26} className="text-orange-400" />
                   </div>
-                  <span className="text-xs text-gray-300 font-bold">
-                    {category.number}
-                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-orange-400">
+                      Total Intern Overview
+                    </p>
+                    <p className="text-4xl font-bold mt-1">
+                      {stats.overview.totalInterns.toString().padStart(2, "0")}
+                    </p>
+                    <p className="text-sm text-[#C9C6D8] mt-1">{filterLabel}</p>
+                  </div>
                 </div>
-                <div className="mt-6">
-                  <p className="text-3xl font-bold text-[#1B1934]">
-                    {count.toString().padStart(2, "0")}
-                  </p>
-                  <h3 className="font-bold text-[#1B1934] mt-2">
-                    {category.title}
-                  </h3>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {category.subtitle}
-                  </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 lg:min-w-[560px]">
+                  {[
+                    { label: "Active", value: stats.overview.activeInterns },
+                    {
+                      label: "Inactive Accounts",
+                      value: stats.overview.inactiveAccounts,
+                    },
+                    { label: "Learning Enrolled", value: learning.enrolled },
+                    {
+                      label: "On Projects",
+                      value: stats.interns.filter(
+                        (intern) => intern.projectDetails.length > 0,
+                      ).length,
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="bg-white/10 border border-white/20 rounded-xl p-4"
+                    >
+                      <p className="text-2xl font-bold">{item.value}</p>
+                      <p className="text-sm text-[#C9C6D8] mt-1">{item.label}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex items-center justify-between border-t border-gray-100 mt-5 pt-4">
-                  <span className="text-xs font-semibold text-gray-500">
-                    View Members
-                  </span>
-                  <ChevronRight
-                    size={17}
-                    className="text-gray-400 group-hover:text-orange-500 group-hover:translate-x-1 transition"
+              </div>
+            </div>
+
+            {/* LEARNING TRACKING */}
+            <section className="bg-white border border-[#C9C6D8] rounded-2xl overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 sm:p-6 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center">
+                    <BookOpen size={19} className="text-orange-500" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-[#1B1934]">
+                      Learning Progress
+                    </h2>
+                    <p className="text-sm text-gray-400 mt-0.5">
+                      {filterLabel} · {learning.totalInterns} interns
+                    </p>
+                  </div>
+                </div>
+                <div className="sm:w-64">
+                  <div className="flex justify-between text-xs font-bold mb-2">
+                    <span className="text-gray-500">Average progress</span>
+                    <span className="text-orange-500">
+                      {learning.averageProgress}%
+                    </span>
+                  </div>
+                  <ProgressBar value={learning.averageProgress} />
+                </div>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+                  <StatTile
+                    label="Enrolled"
+                    value={learning.enrolled}
+                    hint={`of ${learning.totalInterns} interns`}
+                    icon={Users}
+                    color="text-[#1B1934]"
+                  />
+                  <StatTile
+                    label="Currently Learning"
+                    value={learning.currentlyLearning}
+                    hint="In progress"
+                    icon={TrendingUp}
+                    color="text-blue-600"
+                  />
+                  <StatTile
+                    label="Completed Learning"
+                    value={learning.completed}
+                    hint="All days verified"
+                    icon={CheckCircle2}
+                    color="text-emerald-700"
+                  />
+                  <StatTile
+                    label="Submitted Work"
+                    value={learning.submittedWork}
+                    hint="All work submitted"
+                    icon={ClipboardCheck}
+                    color="text-[#1B1934]"
+                  />
+                  <StatTile
+                    label="Yet to Submit"
+                    value={learning.yetToSubmit}
+                    hint="Pending submissions"
+                    icon={Clock3}
+                    color="text-amber-700"
+                  />
+                  <StatTile
+                    label="Not Enrolled"
+                    value={learning.notEnrolled}
+                    hint="No learning assigned"
+                    icon={XCircle}
+                    color="text-gray-500"
                   />
                 </div>
-              </button>
-            );
-          })}
-        </div>
+
+                <p className="text-xs text-gray-400">
+                  Learning days: {learning.tasks.total} assigned ·{" "}
+                  {learning.tasks.verified ?? 0} verified ·{" "}
+                  {learning.tasks.awaitingReview} awaiting review ·{" "}
+                  {learning.tasks.changesRequested} changes requested ·{" "}
+                  {learning.tasks.notSubmitted} not submitted
+                </p>
+
+                {stats.interns.some((intern) => intern.learning.total > 0) && (
+                  <div className="overflow-x-auto border border-gray-100 rounded-xl">
+                    <table className="w-full min-w-[720px] text-left">
+                      <thead>
+                        <tr className="bg-[#F6F3EC]">
+                          {["Intern", "Status", "Progress", "Submission"].map(
+                            (heading) => (
+                              <th
+                                key={heading}
+                                className="px-5 py-3.5 text-xs font-bold text-[#1B1934]"
+                              >
+                                {heading}
+                              </th>
+                            ),
+                          )}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {stats.interns
+                          .filter((intern) => intern.learning.total > 0)
+                          .map((intern) => (
+                            <tr
+                              key={intern._id}
+                              onClick={() => {
+                                setSelectedProgressIntern(intern);
+                                setProgressTab("learning");
+                              }}
+                              title={`View ${intern.name}'s progress`}
+                              className="group cursor-pointer border-t border-gray-100 hover:bg-[#FAF9F6]"
+                            >
+                              <td className="px-5 py-3.5">
+                                {/* Real button so the row also works by keyboard;
+                                    its click bubbles up to the row. */}
+                                <button
+                                  type="button"
+                                  className="cursor-pointer text-sm font-bold text-[#1B1934] group-hover:text-[#E94F22] group-hover:underline"
+                                >
+                                  {intern.name}
+                                </button>
+                                <p className="text-xs text-gray-400">
+                                  {intern.internId}
+                                </p>
+                              </td>
+                              <td className="px-5 py-3.5">
+                                <StatusBadge status={intern.learning.status} />
+                              </td>
+                              <td className="px-5 py-3.5 w-56">
+                                <div className="flex items-center gap-3">
+                                  <ProgressBar
+                                    value={intern.learning.percentage}
+                                  />
+                                  <span className="text-xs font-bold text-gray-500 whitespace-nowrap">
+                                    {intern.learning.completed}/
+                                    {intern.learning.total}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-5 py-3.5 text-xs font-bold">
+                                {intern.learning.submittedAll ? (
+                                  <span className="text-emerald-700">
+                                    Submitted
+                                  </span>
+                                ) : (
+                                  <span className="text-amber-700">
+                                    Yet to submit
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* PROJECT TRACKING */}
+            <section className="bg-white border border-[#C9C6D8] rounded-2xl overflow-hidden">
+              <div className="flex items-center gap-3 p-5 sm:p-6 border-b border-gray-100">
+                <div className="w-10 h-10 rounded-xl bg-[#F0EFF4] flex items-center justify-center">
+                  <FolderKanban size={19} className="text-[#1B1934]" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-[#1B1934]">
+                    Project Tracking
+                  </h2>
+                  <p className="text-sm text-gray-400 mt-0.5">
+                    {filterLabel} · {projects.tasks.total} project tasks
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                  <StatTile
+                    label="Total Assigned"
+                    value={projects.totalAssigned}
+                    hint="Projects"
+                    icon={FolderKanban}
+                    color="text-[#1B1934]"
+                  />
+                  <StatTile
+                    label="In Progress"
+                    value={projects.inProgress}
+                    hint="Not yet completed"
+                    icon={TrendingUp}
+                    color="text-blue-600"
+                  />
+                  <StatTile
+                    label="Completed"
+                    value={projects.completed}
+                    hint="All tasks approved"
+                    icon={CheckCircle2}
+                    color="text-emerald-700"
+                  />
+                  <StatTile
+                    label="Submitted"
+                    value={projects.submitted}
+                    hint="All tasks submitted"
+                    icon={ClipboardCheck}
+                    color="text-[#1B1934]"
+                  />
+                  <StatTile
+                    label="Pending Submission"
+                    value={projects.pendingSubmission}
+                    hint="Tasks still open"
+                    icon={Clock3}
+                    color="text-amber-700"
+                  />
+                </div>
+
+                {projects.list.length === 0 ? (
+                  <div className="p-10 text-center border border-dashed border-gray-200 rounded-xl">
+                    <FolderKanban size={32} className="mx-auto text-gray-300" />
+                    <p className="text-sm font-bold text-[#1B1934] mt-3">
+                      No projects assigned
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      No interns in this category have a project yet.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border border-gray-100 rounded-xl">
+                    <table className="w-full min-w-[820px] text-left">
+                      <thead>
+                        <tr className="bg-[#F6F3EC]">
+                          {[
+                            "Project",
+                            "Interns",
+                            "Timeline",
+                            "Tasks",
+                            "Progress",
+                            "Status",
+                          ].map((heading) => (
+                            <th
+                              key={heading}
+                              className="px-5 py-3.5 text-xs font-bold text-[#1B1934]"
+                            >
+                              {heading}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {projects.list.map((project) => (
+                          <tr
+                            key={project._id}
+                            className="border-t border-gray-100 hover:bg-[#FAF9F6]"
+                          >
+                            <td className="px-5 py-3.5">
+                              <p className="text-sm font-bold text-[#1B1934]">
+                                {project.projectName}
+                              </p>
+                              <p className="text-xs text-gray-400 mt-0.5">
+                                {project.technologies.join(", ") || "—"}
+                              </p>
+                            </td>
+                            <td className="px-5 py-3.5 text-sm text-gray-500">
+                              {project.interns}
+                            </td>
+                            <td className="px-5 py-3.5 text-xs text-gray-500 whitespace-nowrap">
+                              {formatDate(project.startDate) || "—"} –{" "}
+                              {formatDate(project.endDate) || "—"}
+                            </td>
+                            <td className="px-5 py-3.5 text-sm text-gray-500">
+                              {project.completedTasks}/{project.totalTasks}
+                            </td>
+                            <td className="px-5 py-3.5 w-48">
+                              <div className="flex items-center gap-3">
+                                <ProgressBar
+                                  value={project.progress}
+                                  color="bg-[#1B1934]"
+                                />
+                                <span className="text-xs font-bold text-gray-500">
+                                  {project.progress}%
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-5 py-3.5">
+                              <StatusBadge status={project.status} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
 
         <p className="text-center text-xs text-gray-400 pb-3">
           A2 Technologies · Admin Management Portal

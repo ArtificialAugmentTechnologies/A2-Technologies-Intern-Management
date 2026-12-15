@@ -1,2 +1,75 @@
 @import "tailwindcss";
-@plugin "daisyui";
+/*
+ * The portal has one fixed brand look. Without this, daisyUI switches its base
+ * text/input colours when the device is in dark mode, which turns text light on
+ * our white cards and inputs.
+ */
+@plugin "daisyui" {
+  themes: light --default;
+}
+
+/*
+ * A² Technologies brand colours (Brand & Organisation Guide, Dec 2026).
+ *   Ink Navy        #1B1934  primary: headings, text, dark backgrounds
+ *   Augment Orange  #FF5F2E  accent: buttons, highlights (use sparingly)
+ *   Cream           #F6F3EC  page backgrounds, text on navy
+ *   Tagline Grey    #5F5C72  captions on light
+ *   Lavender Grey   #C9C6D8  captions on navy
+ *
+ * The Tailwind orange / gray / slate scales are remapped onto these codes so
+ * every existing `orange-*`, `gray-*` and `slate-*` class uses the brand palette.
+ * Status colours (emerald, red, amber, blue) are intentionally left as-is.
+ */
+@theme {
+  --color-brand-navy: #1b1934;
+  --color-brand-orange: #ff5f2e;
+  --color-brand-cream: #f6f3ec;
+  --color-brand-grey: #5f5c72;
+  --color-brand-lavender: #c9c6d8;
+
+  /* Augment Orange scale (500 = brand orange) */
+  --color-orange-50: #fff3ee;
+  --color-orange-100: #ffe4d9;
+  --color-orange-200: #ffc8b3;
+  --color-orange-300: #ffa585;
+  --color-orange-400: #ff8058;
+  --color-orange-500: #ff5f2e;
+  --color-orange-600: #e94f22;
+  --color-orange-700: #bf3d14;
+  --color-orange-800: #992f10;
+  --color-orange-900: #7a270f;
+  --color-orange-950: #421206;
+
+  /* Navy-tinted neutrals (300 = lavender grey, 500 = tagline grey, 900 = ink navy) */
+  --color-gray-50: #faf9f6;
+  --color-gray-100: #efedf2;
+  --color-gray-200: #e3e1ea;
+  --color-gray-300: #c9c6d8;
+  --color-gray-400: #6f6c83;
+  --color-gray-500: #5f5c72;
+  --color-gray-600: #4a4760;
+  --color-gray-700: #37344d;
+  --color-gray-800: #26243f;
+  --color-gray-900: #1b1934;
+  --color-gray-950: #121024;
+
+  --color-slate-50: #faf9f6;
+  --color-slate-100: #efedf2;
+  --color-slate-200: #e3e1ea;
+  --color-slate-300: #c9c6d8;
+  --color-slate-400: #6f6c83;
+  --color-slate-500: #5f5c72;
+  --color-slate-600: #4a4760;
+  --color-slate-700: #37344d;
+  --color-slate-800: #26243f;
+  --color-slate-900: #1b1934;
+  --color-slate-950: #121024;
+}
+
+/* Printing an open attendance summary or progress report prints only that
+   document. */
+@media print {
+  body:has(> :is(.attendance-summary, .report-overlay)) #root {
+    display: none;
+  }
+}

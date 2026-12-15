@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import {
   Search,
   RefreshCw,
@@ -29,7 +30,9 @@ import {
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
+import { SUBMISSION_REVIEWED_EVENT } from "../constant";
+import ProfilePhoto from "../ProfilePhoto";
 
 // ==========================================
 // CONFIG
@@ -266,7 +269,6 @@ const StatusBadge = ({ status }: { status: string }) => {
 // ==========================================
 
 const AdminLearningSubmissions = () => {
-
   const user = useSelector((state: RootState) => state?.user?.user);
 
   const navigate = useNavigate();
@@ -397,6 +399,43 @@ const AdminLearningSubmissions = () => {
   }, [userLoaded, isAdmin, fetchSubmissions]);
 
   // ========================================
+  // OPEN FROM NOTIFICATION (/manage-learning?submission=<id>)
+  // ========================================
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedId = searchParams.get("submission");
+  const refetchedFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!linkedId || loading || refreshing || !isAdmin) return;
+
+    const linked = submissions.find((item) => item.submissionId === linkedId);
+
+    // The list may be older than the notification: reload it once.
+    if (!linked && refetchedFor.current !== linkedId) {
+      refetchedFor.current = linkedId;
+      fetchSubmissions(true);
+      return;
+    }
+
+    if (linked) {
+      setSelectedSubmission(linked);
+      setReviewFeedback("");
+    }
+
+    refetchedFor.current = null;
+    setSearchParams({}, { replace: true });
+  }, [
+    linkedId,
+    loading,
+    refreshing,
+    isAdmin,
+    submissions,
+    fetchSubmissions,
+    setSearchParams,
+  ]);
+
+  // ========================================
   // FILTER SUBMISSIONS
   // ========================================
 
@@ -441,7 +480,7 @@ const AdminLearningSubmissions = () => {
     if (!selectedSubmission || reviewLoading) return;
 
     if (action === "Changes Requested" && !reviewFeedback.trim()) {
-      alert("Please enter feedback before requesting changes.");
+      toast.error("Please enter feedback before requesting changes.");
       return;
     }
 
@@ -477,19 +516,20 @@ const AdminLearningSubmissions = () => {
       }
 
       setReviewFeedback("");
+      window.dispatchEvent(new Event(SUBMISSION_REVIEWED_EVENT));
 
       await fetchSubmissions(true);
 
       setSelectedSubmission(null);
 
-      alert(
+      toast.success(
         action === "Verified"
           ? "Submission verified successfully!"
           : "Changes requested successfully!",
       );
     } catch (err) {
       console.error("Submission Review Error:", err);
-      alert(getErrorMessage(err));
+      toast.error(getErrorMessage(err));
     } finally {
       setReviewLoading(false);
     }
@@ -588,7 +628,7 @@ const AdminLearningSubmissions = () => {
             type="button"
             onClick={() => fetchSubmissions(true)}
             disabled={refreshing}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#1B1934] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#302B50] disabled:cursor-not-allowed disabled:opacity-60 md:self-center"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#1B1934] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-60 md:self-center"
           >
             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
             {refreshing ? "Refreshing..." : "Refresh"}
@@ -630,7 +670,7 @@ const AdminLearningSubmissions = () => {
             title="Total Submissions"
             value={summary.totalSubmissions}
             icon={ClipboardList}
-            iconStyle="bg-[#F1EDFF] text-[#6854A6]"
+            iconStyle="bg-[#F0EFF4] text-[#1B1934]"
             description="All submitted learning tasks"
           />
 
@@ -688,7 +728,7 @@ const AdminLearningSubmissions = () => {
                 <div className="relative">
                   <Search
                     size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                   />
 
                   <input
@@ -792,19 +832,18 @@ const AdminLearningSubmissions = () => {
 
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-3">
-                          {item.intern?.profilePhoto ? (
-                            <img
-                              src={item.intern.profilePhoto}
-                              alt={getInternName(item.intern)}
-                              className="h-10 w-10 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1B1934] text-sm font-bold text-white">
-                              {getInternName(item.intern)
-                                .charAt(0)
-                                .toUpperCase()}
-                            </div>
-                          )}
+                          <ProfilePhoto
+                            src={item.intern?.profilePhoto}
+                            alt={getInternName(item.intern)}
+                            className="h-10 w-10 rounded-full object-cover"
+                            fallback={
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1B1934] text-sm font-bold text-white">
+                                {getInternName(item.intern)
+                                  .charAt(0)
+                                  .toUpperCase()}
+                              </div>
+                            }
+                          />
 
                           <div>
                             <p className="text-sm font-bold text-[#1B1934]">
@@ -831,7 +870,7 @@ const AdminLearningSubmissions = () => {
                           {item.assignmentName || "Untitled Assignment"}
                         </p>
 
-                        <span className="mt-2 inline-flex rounded-md bg-[#F1EDFF] px-2 py-1 text-[10px] font-bold text-[#6854A6]">
+                        <span className="mt-2 inline-flex rounded-md bg-[#F0EFF4] px-2 py-1 text-[10px] font-bold text-[#1B1934]">
                           {item.assignmentType || "Daily"}
                         </span>
                       </td>
@@ -922,7 +961,7 @@ const AdminLearningSubmissions = () => {
 
       {selectedSubmission && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#100E1E]/60 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1B1934]/60 p-3 backdrop-blur-sm sm:p-6"
           onClick={closeModal}
         >
           <div
@@ -933,7 +972,7 @@ const AdminLearningSubmissions = () => {
 
             <div className="sticky top-0 z-10 flex items-center justify-between bg-[#1B1934] px-5 py-5 text-white sm:px-6">
               <div>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#FF9A7C]">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#FF5F2E]">
                   <ClipboardList size={15} />
                   Submission Details
                 </div>
@@ -957,19 +996,18 @@ const AdminLearningSubmissions = () => {
 
               <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                  {selectedSubmission.intern?.profilePhoto ? (
-                    <img
-                      src={selectedSubmission.intern.profilePhoto}
-                      alt={getInternName(selectedSubmission.intern)}
-                      className="h-14 w-14 rounded-2xl object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1B1934] text-xl font-bold text-white">
-                      {getInternName(selectedSubmission.intern)
-                        .charAt(0)
-                        .toUpperCase()}
-                    </div>
-                  )}
+                  <ProfilePhoto
+                    src={selectedSubmission.intern?.profilePhoto}
+                    alt={getInternName(selectedSubmission.intern)}
+                    className="h-14 w-14 rounded-2xl object-cover"
+                    fallback={
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1B1934] text-xl font-bold text-white">
+                        {getInternName(selectedSubmission.intern)
+                          .charAt(0)
+                          .toUpperCase()}
+                      </div>
+                    }
+                  />
 
                   <div className="min-w-0 flex-1">
                     <h3 className="text-lg font-bold text-[#1B1934]">
@@ -1092,7 +1130,7 @@ const AdminLearningSubmissions = () => {
                     href={selectedSubmission.repositoryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FF5F2E] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#E94E20]"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FF5F2E] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#E94F22]"
                   >
                     Open GitHub
                     <ExternalLink size={14} />
@@ -1309,7 +1347,7 @@ const AdminLearningSubmissions = () => {
                   type="button"
                   onClick={closeModal}
                   disabled={reviewLoading}
-                  className="rounded-xl bg-[#1B1934] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#302B50] disabled:opacity-50"
+                  className="rounded-xl bg-[#1B1934] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2E2B4A] disabled:opacity-50"
                 >
                   Close Details
                 </button>

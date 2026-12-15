@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment files (real credentials stay local)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+*.local
+
+# Generated Prisma client
+backend/src/generated/
+
+# Local uploads written by multer
+backend/uploads/
+
+# Database backups and migration reports (contain personal data)
+backups/
+migration-reports/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

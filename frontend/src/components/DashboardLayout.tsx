@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -12,20 +12,40 @@ import {
   FolderPlus,
   X,
   LogOut,
-  Settings,
-  HelpCircle,
   ClipboardCheck,
   ListPlus,
-  GraduationCap,
   ArrowUpRight,
   BookOpenCheck,
   FolderKanban,
+  FileText,
 } from "lucide-react";
 
 import logoVideo from "../assets/A2 logo.mp4";
 import axios from "axios";
-import BASE_URL from "./constant";
+import BASE_URL, { SUBMISSION_REVIEWED_EVENT } from "./constant";
 import { logoutUser } from "./store/userSlice";
+
+interface AdminNotification {
+  id: string;
+  type: "learning" | "project";
+  internName: string;
+  title: string;
+  detail: string;
+  submittedAt: string | null;
+  link: string;
+}
+
+const NOTIFICATION_REFRESH_MS = 60_000;
+
+const formatWhen = (value: string | null) =>
+  value
+    ? new Date(value).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -43,6 +63,40 @@ const DashboardLayout = () => {
   const userRole = user?.role || "intern";
 
   const userEmail = user?.email || "";
+
+  // ADMIN NOTIFICATIONS: interns who handed in learning or project work
+  const isAdmin = userRole === "admin";
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [internCount, setInternCount] = useState(0);
+  const [notificationError, setNotificationError] = useState(false);
+
+  const loadNotifications = useCallback(async () => {
+    if (!isAdmin) return;
+
+    try {
+      const res = await axios.get(`${BASE_URL}/getAdminNotifications`, {
+        withCredentials: true,
+      });
+      setNotifications(res.data.notifications);
+      setInternCount(res.data.internCount);
+      setNotificationError(false);
+    } catch (error) {
+      console.error("Notifications Error:", error);
+      setNotificationError(true);
+    }
+  }, [isAdmin]);
+
+  useEffect(() => {
+    loadNotifications();
+    const timer = setInterval(loadNotifications, NOTIFICATION_REFRESH_MS);
+    // Sent by the review pages after work is approved or sent back.
+    window.addEventListener(SUBMISSION_REVIEWED_EVENT, loadNotifications);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(SUBMISSION_REVIEWED_EVENT, loadNotifications);
+    };
+  }, [loadNotifications]);
 
   const initials = userName
     .split(" ")
@@ -108,6 +162,12 @@ const DashboardLayout = () => {
       roles: ["admin"],
     },
     {
+      title: "Progress Reports",
+      path: "/progress-reports",
+      icon: FileText,
+      roles: ["admin"],
+    },
+    {
       title: "Learning",
       path: "/learning",
       icon: BookOpen,
@@ -123,6 +183,12 @@ const DashboardLayout = () => {
       title: "Attendance",
       path: "attendance",
       icon: ClipboardCheck,
+      roles: ["intern", "employee"],
+    },
+    {
+      title: "My Report",
+      path: "/my-report",
+      icon: FileText,
       roles: ["intern", "employee"],
     },
   ];
@@ -191,7 +257,7 @@ const DashboardLayout = () => {
                 </span>
                 <span className="ml-1">Technologies</span>
               </h1>
-              <p className="text-xs text-start text-slate-400">
+              <p className="text-xs text-start text-[#C9C6D8]">
                 Intern Management Portal
               </p>
             </div>
@@ -207,7 +273,7 @@ const DashboardLayout = () => {
 
         {/* Navigation */}
         <div className="flex-1 overflow-y-auto px-4 py-7">
-          <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[2px] text-white/40">
+          <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[2px] text-[#C9C6D8]">
             Workspace
           </p>
 
@@ -246,26 +312,10 @@ const DashboardLayout = () => {
           </nav>
         </div>
 
-        {/* Sidebar Bottom Card */}
-        <div className="p-4">
-          <div className="relative overflow-hidden rounded-2xl bg-white/10 p-4">
-            <div className="absolute -right-5 -top-5 h-20 w-20 rounded-full bg-[#FF5F2E]/20 blur-xl" />
-
-            <div className="relative">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF5F2E]">
-                <GraduationCap size={19} />
-              </div>
-
-              <p className="text-sm font-semibold text-white">Keep Growing!</p>
-
-              <p className="mt-1 text-xs leading-5 text-white/50">
-                Learn, build and achieve your career goals.
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-5 text-center text-[10px] text-white/30">
-            © 2026 A2 Technologies
+        {/* Sidebar Footer */}
+        <div className="border-t border-white/10 p-4">
+          <p className="text-center text-[10px] text-[#C9C6D8]">
+            © Created by A2 Technologies
           </p>
         </div>
       </aside>
@@ -288,7 +338,7 @@ const DashboardLayout = () => {
                 Welcome back, {userName.split(" ")[0]}!
               </p>
 
-              <p className="hidden text-xs text-[#8D899D] sm:block">
+              <p className="hidden text-xs text-[#5F5C72] sm:block">
                 Here's what's happening in your workspace.
               </p>
             </div>
@@ -300,35 +350,95 @@ const DashboardLayout = () => {
             <div className="relative">
               <button
                 onClick={() => {
+                  if (!notificationOpen) loadNotifications();
                   setNotificationOpen(!notificationOpen);
                   setProfileOpen(false);
                 }}
+                aria-label="Notifications"
                 className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#1B1934]/10 text-[#1B1934] transition hover:bg-[#F6F3EC]"
               >
                 <Bell size={19} />
 
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-[#FF5F2E]" />
+                {isAdmin && internCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#FF5F2E] px-1 text-[10px] font-bold text-white">
+                    {internCount > 99 ? "99+" : internCount}
+                  </span>
+                )}
               </button>
 
               {notificationOpen && (
-                <div className="absolute right-0 top-14 z-50 w-[290px] rounded-2xl border border-[#1B1934]/10 bg-white p-4 shadow-xl">
+                <div className="fixed inset-x-4 top-[84px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[340px] rounded-2xl border border-[#1B1934]/10 bg-white p-4 shadow-xl">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-[#1B1934]">Notifications</h3>
 
-                    <span className="rounded-full bg-[#FF5F2E]/10 px-2 py-1 text-[10px] font-semibold text-[#FF5F2E]">
-                      New
-                    </span>
+                    {isAdmin && internCount > 0 && (
+                      <span className="rounded-full bg-orange-50 px-2 py-1 text-[11px] font-bold text-orange-700">
+                        {internCount} {internCount === 1 ? "intern" : "interns"}{" "}
+                        submitted
+                      </span>
+                    )}
                   </div>
 
-                  <div className="mt-4 rounded-xl bg-[#F6F3EC] p-3">
-                    <p className="text-sm font-semibold text-[#1B1934]">
-                      Welcome to A2 Technologies
+                  {!isAdmin ? (
+                    <div className="mt-4 rounded-xl bg-[#F6F3EC] p-3">
+                      <p className="text-sm font-semibold text-[#1B1934]">
+                        Welcome to A2 Technologies
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-[#5F5C72]">
+                        Your workspace is ready. Start exploring your learning
+                        portal.
+                      </p>
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <p className="mt-4 rounded-xl bg-[#F6F3EC] p-3 text-sm text-[#5F5C72]">
+                      {notificationError
+                        ? "Unable to load notifications."
+                        : "No new submissions to review."}
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-[#8D899D]">
-                      Your workspace is ready. Start exploring your learning
-                      portal.
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="mt-3 max-h-[380px] space-y-2 overflow-y-auto">
+                      {notifications.map((item) => {
+                        const Icon =
+                          item.type === "learning" ? BookOpen : FolderKanban;
+
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => {
+                              setNotificationOpen(false);
+                              navigate(item.link);
+                            }}
+                            className="flex w-full items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-3 text-left transition hover:border-[#FF5F2E]"
+                          >
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white">
+                              <Icon size={15} />
+                            </span>
+
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm text-[#1B1934]">
+                                <b>{item.internName}</b>{" "}
+                                submitted{" "}
+                                {item.type === "learning"
+                                  ? "learning"
+                                  : "a project task"}
+                              </span>
+                              <span className="mt-0.5 block truncate text-xs text-[#5F5C72]">
+                                {item.title} · {item.detail}
+                              </span>
+                              <span className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                                <span className="text-[#5F5C72]">
+                                  {formatWhen(item.submittedAt)}
+                                </span>
+                                <span className="font-bold text-orange-700">
+                                  Needs review
+                                </span>
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -351,14 +461,14 @@ const DashboardLayout = () => {
                     {userName}
                   </p>
 
-                  <p className="text-[11px] capitalize text-[#8D899D]">
+                  <p className="text-[11px] capitalize text-[#5F5C72]">
                     {userRole}
                   </p>
                 </div>
 
                 <ChevronDown
                   size={16}
-                  className="hidden text-[#8D899D] sm:block"
+                  className="hidden text-[#5F5C72] sm:block"
                 />
               </button>
 
@@ -369,7 +479,7 @@ const DashboardLayout = () => {
                       {userName}
                     </p>
 
-                    <p className="mt-1 truncate text-xs text-[#8D899D]">
+                    <p className="mt-1 truncate text-xs text-[#5F5C72]">
                       {userEmail}
                     </p>
                   </div>

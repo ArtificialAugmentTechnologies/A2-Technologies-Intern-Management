@@ -12,18 +12,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import BASE_URL from "./constant";
+import { DURATIONS, getDomainName, normalizeDuration } from "./internOptions";
 import { useSelector } from "react-redux";
 import type { RootState } from "./store/store";
 
 type InternStatus = "Active" | "On Hold" | "Completed";
-
-type InternshipType =
-  | "All Internships"
-  | "Full Time Intern"
-  | "4 Days Internship"
-  | "15 Days Internship"
-  | "45 Days Internship";
 
 interface Intern {
   _id: string;
@@ -38,6 +33,7 @@ interface Intern {
   internshipDuration?: string;
   programType?: string;
   duration?: string;
+  domain?: string;
 
   college?: string;
   collegeName?: string;
@@ -61,52 +57,10 @@ const statusStyles: Record<InternStatus, string> = {
   Completed: "bg-orange-50 text-orange-700 border border-orange-200",
 };
 
-const avatarColors = [
-  "bg-[#1B1934] text-white",
-  "bg-[#FF5F2E]/10 text-[#FF5F2E]",
-  "bg-[#1B1934]/10 text-[#1B1934]",
-  "bg-[#FF5F2E]/15 text-[#E94F22]",
-  "bg-[#C9C6D8]/30 text-[#1B1934]",
-];
-
-const internshipOptions: InternshipType[] = [
-  "All Internships",
-  "Full Time Intern",
-  "4 Days Internship",
-  "15 Days Internship",
-  "45 Days Internship",
-];
-
-const getInternshipType = (intern: Intern): string => {
-  const rawValue =
-    intern.internshipType ||
-    intern.internshipDuration ||
-    intern.programType ||
-    intern.duration ||
-    intern.internship?.type ||
-    intern.internship?.duration ||
-    "";
-
-  const value = String(rawValue).toLowerCase().replace(/[-_]/g, " ").trim();
-
-  if (value.includes("full time") || value.includes("fulltime")) {
-    return "Full Time Intern";
-  }
-
-  if (value.includes("5 day") || value === "5 days" || value === "5") {
-    return "5 Days Internship";
-  }
-
-  if (value.includes("15 day") || value === "15 days" || value === "15") {
-    return "15 Days Internship";
-  }
-
-  if (value.includes("45 day") || value === "45 days" || value === "45") {
-    return "45 Days Internship";
-  }
-
-  return "Unknown";
-};
+const OVERALL = "Overall"; // the four internship types
+// Records whose duration is none of the four types (e.g. "6 Months"). They are
+// not counted, but stay reachable here so they can be edited or deleted.
+const OLD_DURATION = "Old Duration";
 
 const getCollegeName = (intern: Intern): string => {
   return (
@@ -128,13 +82,13 @@ export default function ManageInterns() {
   const [interns, setInterns] = useState<Intern[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
-  const [internshipFilter, setInternshipFilter] =
-    useState<InternshipType>("All Internships");
+  const [internshipFilter, setInternshipFilter] = useState(OVERALL);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [internToDelete, setInternToDelete] = useState<Intern | null>(null);
 
   const itemsPerPage = 5;
 
@@ -196,14 +150,17 @@ export default function ManageInterns() {
           intern.fullName?.toLowerCase().includes(searchValue) ||
           intern.email?.toLowerCase().includes(searchValue) ||
           intern.internId?.toLowerCase().includes(searchValue) ||
-          getCollegeName(intern).toLowerCase().includes(searchValue);
+          getCollegeName(intern).toLowerCase().includes(searchValue) ||
+          intern.domain?.toLowerCase() === searchValue;
 
         const matchesStatus =
           statusFilter === "All Status" || intern.status === statusFilter;
 
+        const type = normalizeDuration(intern.internshipDuration);
         const matchesInternship =
-          internshipFilter === "All Internships" ||
-          getInternshipType(intern) === internshipFilter;
+          internshipFilter === OVERALL
+            ? type !== ""
+            : type === (internshipFilter === OLD_DURATION ? "" : internshipFilter);
 
         return matchesSearch && matchesStatus && matchesInternship;
       })
@@ -215,17 +172,21 @@ export default function ManageInterns() {
   }, [interns, search, statusFilter, internshipFilter]);
 
   // STATISTICS
-  const totalInterns = interns.length;
+  const countedInterns = interns.filter((intern) =>
+    normalizeDuration(intern.internshipDuration),
+  );
+  const totalInterns = countedInterns.length;
+  const oldDurationCount = interns.length - totalInterns;
 
-  const activeInterns = interns.filter(
+  const activeInterns = countedInterns.filter(
     (intern) => intern.status === "Active",
   ).length;
 
-  const pendingInterns = interns.filter(
+  const pendingInterns = countedInterns.filter(
     (intern) => intern.status === "On Hold",
   ).length;
 
-  const completedInterns = interns.filter(
+  const completedInterns = countedInterns.filter(
     (intern) => intern.status === "Completed",
   ).length;
 
@@ -249,12 +210,11 @@ export default function ManageInterns() {
   );
 
   // DELETE INTERN
-  const handleDelete = async (id: string) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this intern?",
-    );
+  // Runs only after "Yes, Delete" in the confirmation pop-up.
+  const handleDelete = async () => {
+    if (!internToDelete || deletingId) return;
 
-    if (!confirmDelete) return;
+    const { _id: id, fullName } = internToDelete;
 
     try {
       setDeletingId(id);
@@ -265,14 +225,15 @@ export default function ManageInterns() {
 
       setInterns((prev) => prev.filter((intern) => intern._id !== id));
 
-      alert("Intern deleted successfully!");
+      setInternToDelete(null);
+      toast.success(`${fullName} was permanently deleted.`);
     } catch (error: any) {
       console.error(
         "DELETE INTERN ERROR:",
         error.response?.data || error.message,
       );
 
-      alert(error.response?.data?.message || "Failed to delete intern.");
+      toast.error(error.response?.data?.message || "Failed to delete intern.");
     } finally {
       setDeletingId(null);
     }
@@ -292,42 +253,12 @@ export default function ManageInterns() {
   const handleResetFilters = () => {
     setSearch("");
     setStatusFilter("All Status");
-    setInternshipFilter("All Internships");
+    setInternshipFilter(OVERALL);
     setCurrentPage(1);
   };
 
   return (
     <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934]">
-      {/* HEADER */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#1B1934] p-6 md:p-8 mb-6 shadow-[0_8px_25px_rgba(27,25,52,0.12)]">
-        <div className="absolute right-8 top-0 opacity-[0.07] text-white">
-          <Users size={170} />
-        </div>
-
-        <div className="absolute -right-10 -bottom-24 w-64 h-64 rounded-full bg-[#FF5F2E]/20 blur-3xl" />
-
-        <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-[#FF5F2E] flex items-center justify-center shadow-lg">
-            <Users size={36} className="text-white" />
-          </div>
-
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white">
-              Manage Interns
-            </h1>
-
-            <p className="text-[#C9C6D8] text-sm mt-2">
-              View and manage all interns in the A2 Technologies portal
-            </p>
-
-            <div className="flex items-center gap-2 mt-3">
-              <span className="w-2 h-2 rounded-full bg-[#FF5F2E]" />
-              <span className="text-xs text-[#C9C6D8]">Intern Management</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* STATISTICS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="bg-white border border-[#EAE6DE] rounded-2xl p-4 shadow-sm">
@@ -335,7 +266,7 @@ export default function ManageInterns() {
             <div className="w-10 h-10 rounded-xl bg-[#1B1934]/10 flex items-center justify-center">
               <Users size={20} className="text-[#1B1934]" />
             </div>
-            <span className="text-lg font-semibold text-[#858291]">
+            <span className="text-lg font-semibold text-[#5F5C72]">
               Total Interns
             </span>
           </div>
@@ -345,9 +276,9 @@ export default function ManageInterns() {
         <div className="bg-white border border-[#EAE6DE] rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-              <Users size={20} className="text-emerald-600" />
+              <Users size={20} className="text-emerald-700" />
             </div>
-            <span className="text-lg font-semibold text-emerald-600">
+            <span className="text-lg font-semibold text-emerald-700">
               Active Interns
             </span>
           </div>
@@ -384,7 +315,7 @@ export default function ManageInterns() {
         <div className="relative flex-1">
           <Search
             size={19}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#858291]"
+            className="pointer-events-none z-10 absolute left-4 top-1/2 -translate-y-1/2 text-[#5F5C72]"
           />
 
           <input
@@ -403,16 +334,22 @@ export default function ManageInterns() {
         <select
           value={internshipFilter}
           onChange={(e) => {
-            setInternshipFilter(e.target.value as InternshipType);
+            setInternshipFilter(e.target.value);
             setCurrentPage(1);
           }}
           className="select w-full xl:w-56 bg-white border border-[#E5E1D9] rounded-xl h-12"
         >
-          {internshipOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
+          <option value={OVERALL}>{OVERALL}</option>
+          {DURATIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
+          {(oldDurationCount > 0 || internshipFilter === OLD_DURATION) && (
+            <option value={OLD_DURATION}>
+              Old Duration ({oldDurationCount})
+            </option>
+          )}
         </select>
 
         {/* STATUS FILTER */}
@@ -465,7 +402,7 @@ export default function ManageInterns() {
             <h2 className="font-bold text-[#1B1934] text-lg">
               Intern Directory
             </h2>
-            <p className="text-xs text-[#858291] mt-1">
+            <p className="text-xs text-[#5F5C72] mt-1">
               Interns are displayed in alphabetical order (A–Z)
             </p>
           </div>
@@ -488,12 +425,13 @@ export default function ManageInterns() {
         )}
 
         <div className="overflow-x-auto">
-          <table className="table w-full min-w-[850px]">
+          <table className="table w-full min-w-[950px]">
             <thead>
               <tr className="bg-[#F6F3EC] text-[#1B1934] border-b border-[#EAE6DE]">
                 <th className="py-5 px-5">#</th>
                 <th className="py-5">Intern ID</th>
                 <th className="py-5">Name</th>
+                <th className="py-5">Domain</th>
                 <th className="py-5">College</th>
                 <th className="py-5">Joining Date</th>
                 <th className="py-5">Status</th>
@@ -504,9 +442,9 @@ export default function ManageInterns() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-14">
+                  <td colSpan={8} className="text-center py-14">
                     <span className="loading loading-spinner loading-lg text-[#FF5F2E]" />
-                    <p className="text-[#858291] mt-3 text-sm">
+                    <p className="text-[#5F5C72] mt-3 text-sm">
                       Loading interns...
                     </p>
                   </td>
@@ -517,7 +455,7 @@ export default function ManageInterns() {
                     key={intern._id}
                     className="border-b border-[#F0EDE7] hover:bg-[#F6F3EC]/60 transition-colors"
                   >
-                    <td className="text-[#858291] px-5">
+                    <td className="text-[#5F5C72] px-5">
                       {startIndex + index + 1}
                     </td>
 
@@ -533,11 +471,24 @@ export default function ManageInterns() {
                       </div>
                     </td>
 
-                    <td className="text-[#777482] text-sm">
+                    <td>
+                      {intern.domain ? (
+                        <span
+                          title={getDomainName(intern.domain)}
+                          className="inline-flex rounded-lg bg-[#1B1934] px-2.5 py-1 text-xs font-bold text-white"
+                        >
+                          {intern.domain}
+                        </span>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+
+                    <td className="text-[#5F5C72] text-sm">
                       {getCollegeName(intern)}
                     </td>
 
-                    <td className="whitespace-nowrap text-[#777482] text-sm">
+                    <td className="whitespace-nowrap text-[#5F5C72] text-sm">
                       {intern.joiningDate
                         ? new Date(intern.joiningDate).toLocaleDateString(
                             "en-IN",
@@ -567,7 +518,7 @@ export default function ManageInterns() {
                         </button>
 
                         <button
-                          onClick={() => handleDelete(intern._id)}
+                          onClick={() => setInternToDelete(intern)}
                           disabled={deletingId === intern._id}
                           title="Delete Intern"
                           className="w-9 h-9 rounded-lg flex items-center justify-center bg-red-50 text-red-500 hover:bg-red-500 hover:text-white disabled:opacity-50 transition-colors"
@@ -584,14 +535,14 @@ export default function ManageInterns() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={7} className="text-center py-14">
+                  <td colSpan={8} className="text-center py-14">
                     <div className="w-16 h-16 rounded-2xl bg-[#F6F3EC] flex items-center justify-center mx-auto mb-3">
                       <GraduationCap size={34} className="text-[#1B1934]" />
                     </div>
 
                     <p className="text-[#1B1934] font-bold">No interns found</p>
 
-                    <p className="text-[#858291] text-sm mt-1">
+                    <p className="text-[#5F5C72] text-sm mt-1">
                       Try changing your search or filters.
                     </p>
                   </td>
@@ -603,7 +554,7 @@ export default function ManageInterns() {
 
         {/* PAGINATION */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-[#EAE6DE]">
-          <p className="text-sm text-[#858291]">
+          <p className="text-sm text-[#5F5C72]">
             Showing{" "}
             <span className="font-semibold text-[#1B1934]">
               {filteredInterns.length === 0 ? 0 : startIndex + 1}
@@ -656,6 +607,58 @@ export default function ManageInterns() {
           </div>
         </div>
       </div>
+
+      {/* DELETE CONFIRMATION */}
+      {internToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-title"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !deletingId) setInternToDelete(null);
+          }}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1B1934]/60 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#1B1934] p-6 text-center text-white shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5F2E]">
+              <Trash2 size={26} />
+            </div>
+
+            <h2 id="delete-title" className="mt-4 text-xl font-bold">
+              Delete intern permanently?
+            </h2>
+
+            <p className="mt-3 text-sm leading-6 text-[#C9C6D8]">
+              Are you sure you want to permanently delete{" "}
+              <b className="text-white">{internToDelete.fullName}</b>
+              {internToDelete.internId && ` (${internToDelete.internId})`}?
+              Their profile, documents, attendance, learning and mock interview
+              records will be removed from the database. This cannot be undone.
+            </p>
+
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setInternToDelete(null)}
+                disabled={Boolean(deletingId)}
+                className="rounded-xl border border-white/30 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-50"
+              >
+                No
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={Boolean(deletingId)}
+                className="rounded-xl bg-[#FF5F2E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#E94F22] disabled:opacity-60"
+              >
+                {deletingId ? "Deleting..." : "Yes, Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import {
   FolderKanban,
   Code2,
   CalendarDays,
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Clock3,
@@ -26,6 +26,7 @@ import {
   Loader2,
   Inbox,
 } from "lucide-react";
+import BackButton from "../BackButton";
 import BASE_URL from "../constant";
 import { useNavigate } from "react-router";
 
@@ -52,6 +53,7 @@ type ProjectTask = {
   description: string;
   assignedTo?: string;
   status: TaskStatus;
+  inProgress?: boolean;
   repositoryUrl?: string;
   submittedAt?: string;
   reviewedAt?: string;
@@ -149,9 +151,10 @@ const getTaskAttempts = (task: ProjectTask): SubmissionAttempt[] => {
 // STATUS BADGE
 // ======================================================
 
-function StatusBadge({ status }: { status: TaskStatus }) {
-  const styles: Record<TaskStatus, string> = {
+function StatusBadge({ status }: { status: TaskStatus | "In Progress" }) {
+  const styles: Record<TaskStatus | "In Progress", string> = {
     Pending: "bg-gray-100 text-gray-600",
+    "In Progress": "bg-amber-50 text-amber-700",
     Submitted: "bg-blue-50 text-blue-700",
     "Changes Requested": "bg-orange-50 text-orange-700",
     Completed: "bg-emerald-50 text-emerald-700",
@@ -164,7 +167,9 @@ function StatusBadge({ status }: { status: TaskStatus }) {
       {status === "Completed" && <CheckCircle2 size={13} />}
       {status === "Submitted" && <Clock3 size={13} />}
       {status === "Changes Requested" && <AlertCircle size={13} />}
-      {status === "Pending" && <Clock3 size={13} />}
+      {(status === "Pending" || status === "In Progress") && (
+        <Clock3 size={13} />
+      )}
       {status}
     </span>
   );
@@ -200,8 +205,8 @@ function SummaryCard({
       </div>
 
       <div>
-        <p className="text-sm text-[#8B8990]">{label}</p>
-        <h2 className="text-2xl font-bold text-[#22233D]">{value}</h2>
+        <p className="text-sm text-[#5F5C72]">{label}</p>
+        <h2 className="text-2xl font-bold text-[#1B1934]">{value}</h2>
       </div>
     </div>
   );
@@ -296,17 +301,30 @@ export default function MyProjects() {
     (project) => project._id === selectedProjectId,
   );
 
+  const setInProgress = async (taskId: string, inProgress: boolean) => {
+    try {
+      await axios.put(
+        `${BASE_URL}/updateProjectTaskProgress`,
+        { taskId, inProgress },
+        { withCredentials: true },
+      );
+      setProjects((previous) =>
+        previous.map((project) => ({
+          ...project,
+          tasks: project.tasks.map((task) =>
+            task._id === taskId ? { ...task, inProgress } : task,
+          ),
+        })),
+      );
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "Unable to update the task.",
+      );
+    }
+  };
+
   const getTaskKey = (projectId: string, taskId: string) =>
     `${projectId}-${taskId}`;
-
-  const getTaskSubmission = (
-    projectId: string,
-    taskId: string,
-  ): ProjectTask | undefined => {
-    const project = projects.find((item) => item._id === projectId);
-
-    return project?.tasks.find((task) => task._id === taskId);
-  };
 
   // ======================================================
   // SUMMARY
@@ -521,7 +539,7 @@ export default function MyProjects() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <Loader2 className="animate-spin text-[#FF5F2E]" size={38} />
-        <p className="text-sm font-medium text-[#777583]">
+        <p className="text-sm font-medium text-[#5F5C72]">
           Loading your assigned projects...
         </p>
       </div>
@@ -539,15 +557,15 @@ export default function MyProjects() {
           <AlertCircle size={30} />
         </div>
 
-        <h2 className="text-xl font-bold text-[#22233D]">
+        <h2 className="text-xl font-bold text-[#1B1934]">
           Unable to Load Projects
         </h2>
 
-        <p className="mt-2 max-w-md text-sm text-[#8B8990]">{fetchError}</p>
+        <p className="mt-2 max-w-md text-sm text-[#5F5C72]">{fetchError}</p>
 
         <button
           onClick={fetchMyProjects}
-          className="mt-5 flex items-center gap-2 rounded-xl bg-[#22233D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#FF5F2E]"
+          className="mt-5 flex items-center gap-2 rounded-xl bg-[#1B1934] px-5 py-3 text-sm font-semibold text-white hover:bg-[#FF5F2E]"
         >
           <RefreshCw size={16} />
           Try Again
@@ -568,11 +586,11 @@ export default function MyProjects() {
             Intern Workspace
           </p>
 
-          <h1 className="text-3xl font-extrabold text-[#22233D] sm:text-4xl">
+          <h1 className="text-3xl font-extrabold text-[#1B1934] sm:text-4xl">
             My Projects
           </h1>
 
-          <p className="mt-2 text-sm text-[#8B8990]">
+          <p className="mt-2 text-sm text-[#5F5C72]">
             Manage your assigned projects and submit completed tasks.
           </p>
         </div>
@@ -582,18 +600,18 @@ export default function MyProjects() {
             <Inbox size={32} />
           </div>
 
-          <h2 className="text-xl font-bold text-[#22233D]">
+          <h2 className="text-xl font-bold text-[#1B1934]">
             No Projects Assigned Yet
           </h2>
 
-          <p className="mt-2 max-w-md text-sm leading-6 text-[#8B8990]">
+          <p className="mt-2 max-w-md text-sm leading-6 text-[#5F5C72]">
             Your assigned projects will appear here once your administrator
             assigns a project to you.
           </p>
 
           <button
             onClick={fetchMyProjects}
-            className="mt-5 flex items-center gap-2 rounded-xl border border-[#EAE9E5] px-4 py-2.5 text-sm font-semibold text-[#777583] hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
+            className="mt-5 flex items-center gap-2 rounded-xl border border-[#EAE9E5] px-4 py-2.5 text-sm font-semibold text-[#5F5C72] hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
           >
             <RefreshCw size={15} />
             Refresh Projects
@@ -619,18 +637,18 @@ export default function MyProjects() {
                 Intern Workspace
               </p>
 
-              <h1 className="text-3xl font-extrabold text-[#22233D] sm:text-4xl">
+              <h1 className="text-3xl font-extrabold text-[#1B1934] sm:text-4xl">
                 My Projects
               </h1>
 
-              <p className="mt-2 text-sm text-[#8B8990]">
+              <p className="mt-2 text-sm text-[#5F5C72]">
                 Manage your assigned projects and submit completed tasks.
               </p>
             </div>
 
             <button
               onClick={fetchMyProjects}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#EAE9E5] bg-white px-4 py-2.5 text-xs font-semibold text-[#777583] hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#EAE9E5] bg-white px-4 py-2.5 text-xs font-semibold text-[#5F5C72] hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
             >
               <RefreshCw size={14} />
               Refresh Projects
@@ -710,11 +728,11 @@ export default function MyProjects() {
                         )}
                       </div>
 
-                      <h2 className="text-lg font-bold text-[#22233D]">
+                      <h2 className="text-lg font-bold text-[#1B1934]">
                         {project.projectName}
                       </h2>
 
-                      <p className="mt-1 text-sm leading-6 text-[#8B8990]">
+                      <p className="mt-1 text-sm leading-6 text-[#5F5C72]">
                         {project.description}
                       </p>
 
@@ -722,14 +740,14 @@ export default function MyProjects() {
                         {(project.technologies || []).map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-lg border border-[#EAE9E5] bg-[#FCFBF9] px-2.5 py-1 text-xs text-[#666477]"
+                            className="rounded-lg border border-[#EAE9E5] bg-[#FCFBF9] px-2.5 py-1 text-xs text-[#5F5C72]"
                           >
                             {tech}
                           </span>
                         ))}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#8B8990]">
+                      <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#5F5C72]">
                         <span className="flex items-center gap-1.5">
                           <CalendarDays size={14} />
                           {formatDate(project.startDate)} -{" "}
@@ -746,8 +764,8 @@ export default function MyProjects() {
                     <div className="flex shrink-0 flex-col gap-3 lg:w-40">
                       <div>
                         <div className="mb-2 flex justify-between text-xs">
-                          <span className="text-[#8B8990]">Progress</span>
-                          <span className="font-bold text-[#22233D]">
+                          <span className="text-[#5F5C72]">Progress</span>
+                          <span className="font-bold text-[#1B1934]">
                             {progress}%
                           </span>
                         </div>
@@ -765,7 +783,7 @@ export default function MyProjects() {
                           setSelectedProjectId(project._id);
                           setExpandedTask(project.tasks[0]?._id || null);
                         }}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-[#22233D] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
+                        className="flex items-center justify-center gap-2 rounded-xl bg-[#1B1934] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
                       >
                         View Project
                         <ArrowRight size={16} />
@@ -781,18 +799,17 @@ export default function MyProjects() {
         <>
           {/* BACK BUTTON */}
 
-          <button
-            onClick={() => {
-              setSelectedProjectId(null);
-              setExpandedTask(null);
-              setErrors({});
-              setMessages({});
-            }}
-            className="mb-6 flex items-center gap-2 text-sm font-semibold text-[#777583] transition hover:text-[#FF5F2E]"
-          >
-            <ArrowLeft size={18} />
-            Back to My Projects
-          </button>
+          <div className="mb-6">
+            <BackButton
+              label="Back to My Projects"
+              onClick={() => {
+                setSelectedProjectId(null);
+                setExpandedTask(null);
+                setErrors({});
+                setMessages({});
+              }}
+            />
+          </div>
 
           {/* PROJECT HEADER */}
 
@@ -803,15 +820,15 @@ export default function MyProjects() {
                   Assigned Project
                 </span>
 
-                <h1 className="text-2xl font-extrabold text-[#22233D] sm:text-3xl">
+                <h1 className="text-2xl font-extrabold text-[#1B1934] sm:text-3xl">
                   {selectedProject.projectName}
                 </h1>
 
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#8B8990]">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F5C72]">
                   {selectedProject.description}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#8B8990]">
+                <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#5F5C72]">
                   <span className="flex items-center gap-2">
                     <CalendarDays size={15} className="text-[#FF5F2E]" />
                     {formatDate(selectedProject.startDate)} -{" "}
@@ -830,7 +847,7 @@ export default function MyProjects() {
                   {projectProgress}%
                 </span>
 
-                <span className="mt-1 text-xs text-[#8B8990]">Approved</span>
+                <span className="mt-1 text-xs text-[#5F5C72]">Approved</span>
               </div>
             </div>
 
@@ -838,11 +855,11 @@ export default function MyProjects() {
 
             <div className="mt-6">
               <div className="mb-2 flex justify-between text-xs">
-                <span className="font-medium text-[#777583]">
+                <span className="font-medium text-[#5F5C72]">
                   Overall Project Progress
                 </span>
 
-                <span className="font-bold text-[#22233D]">
+                <span className="font-bold text-[#1B1934]">
                   {completedTasks} of {totalTasks} tasks approved
                 </span>
               </div>
@@ -859,7 +876,7 @@ export default function MyProjects() {
               {(selectedProject.technologies || []).map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-lg border border-[#EAE9E5] bg-[#FCFBF9] px-3 py-1.5 text-xs font-medium text-[#666477]"
+                  className="rounded-lg border border-[#EAE9E5] bg-[#FCFBF9] px-3 py-1.5 text-xs font-medium text-[#5F5C72]"
                 >
                   {tech}
                 </span>
@@ -871,11 +888,11 @@ export default function MyProjects() {
 
           <div>
             <div className="mb-5">
-              <h2 className="text-xl font-bold text-[#22233D]">
+              <h2 className="text-xl font-bold text-[#1B1934]">
                 Project Tasks
               </h2>
 
-              <p className="mt-1 text-sm text-[#8B8990]">
+              <p className="mt-1 text-sm text-[#5F5C72]">
                 Complete your tasks and submit the GitHub repository for Admin
                 verification.
               </p>
@@ -886,13 +903,14 @@ export default function MyProjects() {
                 const key = getTaskKey(selectedProject._id, task._id);
 
                 const status = getTaskStatus(task);
+                const badge =
+                  status === "Pending" && task.inProgress
+                    ? "In Progress"
+                    : status;
 
                 const isExpanded = expandedTask === task._id;
                 const isEditing = editingTasks[key] || false;
                 const canEdit = status === "Changes Requested";
-
-                const isLocked =
-                  status === "Submitted" || status === "Completed";
 
                 const showSubmissionForm =
                   status === "Pending" || (canEdit && isEditing);
@@ -941,28 +959,30 @@ export default function MyProjects() {
                           TASK {selectedProject.tasks.indexOf(task) + 1}
                         </p>
 
-                        <h3 className="mt-1 font-bold text-[#22233D]">
+                        <h3 className="mt-1 font-bold text-[#1B1934]">
                           {task.title}
                         </h3>
 
-                        <p className="mt-1 text-xs text-[#8B8990]">
+                        <p className="mt-1 text-xs text-[#5F5C72]">
                           {status === "Completed"
                             ? "Approved by Admin"
                             : status === "Submitted"
                               ? "Waiting for Admin review"
                               : status === "Changes Requested"
                                 ? "Admin requested changes"
-                                : "Task pending"}
+                                : task.inProgress
+                                  ? "You are working on this task"
+                                  : "Task pending"}
                         </p>
                       </div>
 
                       <div className="hidden sm:block">
-                        <StatusBadge status={status} />
+                        <StatusBadge status={badge} />
                       </div>
 
                       <ArrowRight
                         size={18}
-                        className={`shrink-0 text-[#A5A2AE] transition ${
+                        className={`shrink-0 text-[#5F5C72] transition ${
                           isExpanded ? "rotate-90" : ""
                         }`}
                       />
@@ -972,11 +992,11 @@ export default function MyProjects() {
 
                     {isExpanded && (
                       <div className="border-t border-[#F0EFEC] bg-[#FCFBF9] p-5 sm:p-6">
-                        <h4 className="mb-2 text-sm font-bold text-[#22233D]">
+                        <h4 className="mb-2 text-sm font-bold text-[#1B1934]">
                           Task Description
                         </h4>
 
-                        <p className="text-sm leading-6 text-[#777583]">
+                        <p className="text-sm leading-6 text-[#5F5C72]">
                           {task.description || "No description provided."}
                         </p>
 
@@ -984,7 +1004,7 @@ export default function MyProjects() {
 
                         {!!task.requirements?.length && (
                           <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4">
-                            <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#22233D]">
+                            <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#1B1934]">
                               <ClipboardList
                                 size={17}
                                 className="text-[#FF5F2E]"
@@ -996,7 +1016,7 @@ export default function MyProjects() {
                               {task.requirements.map((requirement, index) => (
                                 <div
                                   key={index}
-                                  className="flex items-start gap-2 text-sm text-[#666477]"
+                                  className="flex items-start gap-2 text-sm text-[#5F5C72]"
                                 >
                                   <Check
                                     size={15}
@@ -1010,8 +1030,22 @@ export default function MyProjects() {
                         )}
 
                         <div className="mt-4 sm:hidden">
-                          <StatusBadge status={status} />
+                          <StatusBadge status={badge} />
                         </div>
+
+                        {status === "Pending" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setInProgress(task._id, !task.inProgress)
+                            }
+                            className="mt-4 rounded-xl bg-[#1B1934] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
+                          >
+                            {task.inProgress
+                              ? "Mark as Not Started"
+                              : "Start Task"}
+                          </button>
+                        )}
 
                         {/* ADMIN FEEDBACK */}
 
@@ -1048,7 +1082,7 @@ export default function MyProjects() {
                                   </p>
                                 </div>
 
-                                <p className="whitespace-pre-wrap text-sm leading-7 text-[#444354]">
+                                <p className="whitespace-pre-wrap text-sm leading-7 text-[#5F5C72]">
                                   {adminFeedback ||
                                     "Admin requested changes. Please contact your supervisor for details."}
                                 </p>
@@ -1080,7 +1114,7 @@ export default function MyProjects() {
                                         repoUrl,
                                       )
                                     }
-                                    className="flex items-center justify-center gap-2 rounded-xl bg-[#FF5F2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#ed5123]"
+                                    className="flex items-center justify-center gap-2 rounded-xl bg-[#FF5F2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#E94F22]"
                                   >
                                     <Pencil size={16} />
                                     Edit & Resubmit
@@ -1096,7 +1130,7 @@ export default function MyProjects() {
                         {repoUrl && (
                           <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                              <h4 className="flex items-center gap-2 text-sm font-bold text-[#22233D]">
+                              <h4 className="flex items-center gap-2 text-sm font-bold text-[#1B1934]">
                                 <Code2 size={18} className="text-[#FF5F2E]" />
                                 Latest Submission
                               </h4>
@@ -1104,7 +1138,7 @@ export default function MyProjects() {
                               <StatusBadge status={status} />
                             </div>
 
-                            <p className="mt-3 text-xs text-[#8B8990]">
+                            <p className="mt-3 text-xs text-[#5F5C72]">
                               Submitted on: {formatDateTime(task.submittedAt)}
                             </p>
 
@@ -1124,7 +1158,7 @@ export default function MyProjects() {
 
                         {attempts.length > 0 && (
                           <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
-                            <h4 className="flex items-center gap-2 text-sm font-bold text-[#22233D]">
+                            <h4 className="flex items-center gap-2 text-sm font-bold text-[#1B1934]">
                               <History size={18} className="text-[#FF5F2E]" />
                               Submission History
                             </h4>
@@ -1136,7 +1170,7 @@ export default function MyProjects() {
                                   className="rounded-xl border border-[#F0EFEC] bg-[#FCFBF9] p-3"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="text-sm font-bold text-[#22233D]">
+                                    <p className="text-sm font-bold text-[#1B1934]">
                                       Attempt {attempt.attempt}
                                     </p>
 
@@ -1152,13 +1186,13 @@ export default function MyProjects() {
                                     {attempt.repoUrl}
                                   </a>
 
-                                  <p className="mt-2 text-xs text-[#8B8990]">
+                                  <p className="mt-2 text-xs text-[#5F5C72]">
                                     Submitted:{" "}
                                     {formatDateTime(attempt.submittedAt)}
                                   </p>
 
                                   {attempt.reviewedAt && (
-                                    <p className="mt-1 text-xs text-[#8B8990]">
+                                    <p className="mt-1 text-xs text-[#5F5C72]">
                                       Reviewed:{" "}
                                       {formatDateTime(attempt.reviewedAt)}
                                     </p>
@@ -1166,7 +1200,7 @@ export default function MyProjects() {
 
                                   {attempt.score !== undefined &&
                                     attempt.score !== null && (
-                                      <p className="mt-2 text-xs font-semibold text-[#22233D]">
+                                      <p className="mt-2 text-xs font-semibold text-[#1B1934]">
                                         Score: {attempt.score}/20
                                       </p>
                                     )}
@@ -1225,7 +1259,7 @@ export default function MyProjects() {
                         {showSubmissionForm && (
                           <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
                             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                              <label className="flex items-center gap-2 text-sm font-bold text-[#22233D]">
+                              <label className="flex items-center gap-2 text-sm font-bold text-[#1B1934]">
                                 <GitBranch
                                   size={18}
                                   className="text-[#FF5F2E]"
@@ -1243,7 +1277,7 @@ export default function MyProjects() {
                             <div className="relative">
                               <Link2
                                 size={17}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A5A2AE]"
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5F5C72]"
                               />
 
                               <input
@@ -1266,7 +1300,7 @@ export default function MyProjects() {
                                   }));
                                 }}
                                 placeholder="https://github.com/username/repository"
-                                className="w-full rounded-xl border border-[#EAE9E5] bg-[#FCFBF9] py-3 pl-10 pr-4 text-sm text-[#22233D] outline-none transition focus:border-[#FF5F2E]"
+                                className="w-full rounded-xl border border-[#EAE9E5] bg-[#FCFBF9] py-3 pl-10 pr-4 text-sm text-[#1B1934] outline-none transition focus:border-[#FF5F2E]"
                               />
                             </div>
 
@@ -1284,7 +1318,7 @@ export default function MyProjects() {
                               </p>
                             )}
 
-                            <p className="mt-2 text-xs text-[#A5A2AE]">
+                            <p className="mt-2 text-xs text-[#5F5C72]">
                               {canEdit
                                 ? "Update your repository URL after completing the requested changes."
                                 : "Submit your GitHub repository link after completing this task."}
@@ -1296,7 +1330,7 @@ export default function MyProjects() {
                                 onClick={() => {
                                   submitTask(selectedProject, task);
                                 }}
-                                className="flex items-center justify-center gap-2 rounded-xl bg-[#FF5F2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#ed5123] disabled:cursor-not-allowed disabled:opacity-60"
+                                className="flex items-center justify-center gap-2 rounded-xl bg-[#FF5F2E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#E94F22] disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 {submittingTasks[key] ? (
                                   <Loader2 size={16} className="animate-spin" />
@@ -1318,7 +1352,7 @@ export default function MyProjects() {
                                   onClick={() =>
                                     cancelEditing(selectedProject._id, task._id)
                                   }
-                                  className="flex items-center justify-center gap-2 rounded-xl border border-[#EAE9E5] px-5 py-3 text-sm font-semibold text-[#777583] transition hover:bg-gray-50"
+                                  className="flex items-center justify-center gap-2 rounded-xl border border-[#EAE9E5] px-5 py-3 text-sm font-semibold text-[#5F5C72] transition hover:bg-gray-50"
                                 >
                                   <X size={16} />
                                   Cancel
