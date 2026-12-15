@@ -639,16 +639,16 @@ export default function AssignLearningTask() {
   );
 
   const inputClass =
-    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#1B1934] outline-none transition placeholder:text-gray-400 focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100";
+    "w-full rounded-xl border border-gray-200 bg-surface px-4 py-3 text-sm text-ink outline-none transition placeholder:text-gray-400 focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100";
 
-  const labelClass = "mb-2 block text-sm font-semibold text-[#1B1934]";
+  const labelClass = "mb-2 block text-sm font-semibold text-ink";
 
   // ==========================================
   // UI
   // ==========================================
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] p-4 md:p-7">
+    <div className="min-h-screen bg-surface p-4 md:p-7">
       <div className="mx-auto max-w-7xl space-y-7">
         {/* HEADER */}
 
@@ -659,7 +659,7 @@ export default function AssignLearningTask() {
               Learning Management
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#1B1934] md:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
               Assign Learning Plan
             </h1>
 
@@ -668,14 +668,14 @@ export default function AssignLearningTask() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
+          <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-card px-4 py-3 shadow-sm">
             <div className="rounded-xl bg-orange-50 p-2.5 text-[#FF5F2E]">
               <ClipboardList size={21} />
             </div>
 
             <div>
               <p className="text-xs text-gray-500">Total Tasks</p>
-              <p className="text-lg font-bold text-[#1B1934]">{days.length}</p>
+              <p className="text-lg font-bold text-ink">{days.length}</p>
             </div>
           </div>
         </div>
@@ -712,15 +712,15 @@ export default function AssignLearningTask() {
 
         {/* INTERN SELECTION */}
 
-        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-3 border-b border-gray-100 p-5 md:flex-row md:items-center">
+        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-card shadow-sm">
+          <div className="flex flex-col justify-between gap-3 border-b border-gray-200 p-5 md:flex-row md:items-center">
             <div className="flex items-center gap-3">
               <div className="rounded-xl bg-orange-50 p-3 text-[#FF5F2E]">
                 <Users size={21} />
               </div>
 
               <div>
-                <h2 className="font-bold text-[#1B1934]">Select Interns</h2>
+                <h2 className="font-bold text-ink">Select Interns</h2>
                 <p className="mt-1 text-xs text-gray-500">
                   Choose interns who should receive this learning plan.
                 </p>
@@ -762,7 +762,7 @@ export default function AssignLearningTask() {
                 type="button"
                 onClick={toggleSelectAll}
                 disabled={filteredInterns.length === 0}
-                className="rounded-xl border border-[#1B1934] px-5 py-3 text-sm font-semibold text-[#1B1934] transition hover:bg-[#1B1934] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-ink px-5 py-3 text-sm font-semibold text-ink transition hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {allFilteredSelected ? "Deselect All" : "Select All"}
               </button>
@@ -796,21 +796,21 @@ export default function AssignLearningTask() {
                       className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
                         selected
                           ? "border-[#FF5F2E] bg-orange-50"
-                          : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+                          : "border-gray-200 bg-surface hover:border-gray-300 hover:bg-gray-50"
                       }`}
                     >
                       <div
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
                           selected
                             ? "bg-[#FF5F2E] text-white"
-                            : "bg-gray-100 text-[#1B1934]"
+                            : "bg-gray-100 text-ink"
                         }`}
                       >
                         {getInternName(intern).charAt(0).toUpperCase()}
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-[#1B1934]">
+                        <p className="truncate text-sm font-bold text-ink">
                           {getInternName(intern)}
                         </p>
 
@@ -840,7 +840,7 @@ export default function AssignLearningTask() {
             )}
 
             {selectedInternDetails.length > 0 && (
-              <div className="border-t border-gray-100 pt-4">
+              <div className="border-t border-gray-200 pt-4">
                 <p className="mb-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                   Selected Interns
                 </p>
@@ -849,7 +849,7 @@ export default function AssignLearningTask() {
                   {selectedInternDetails.map((intern) => (
                     <span
                       key={intern._id}
-                      className="inline-flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-[#1B1934]"
+                      className="inline-flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-ink"
                     >
                       <UserCheck size={14} className="text-[#FF5F2E]" />
                       {getInternName(intern)}
@@ -871,14 +871,14 @@ export default function AssignLearningTask() {
 
         {/* COURSE DETAILS */}
 
-        <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center gap-3 border-b border-gray-100 p-5">
+        <section className="rounded-2xl border border-gray-200 bg-card shadow-sm">
+          <div className="flex items-center gap-3 border-b border-gray-200 p-5">
             <div className="rounded-xl bg-orange-50 p-3 text-[#FF5F2E]">
               <BookOpen size={21} />
             </div>
 
             <div>
-              <h2 className="font-bold text-[#1B1934]">Course Details</h2>
+              <h2 className="font-bold text-ink">Course Details</h2>
               <p className="mt-1 text-xs text-gray-500">
                 Provide basic information about this assignment.
               </p>
@@ -947,7 +947,7 @@ export default function AssignLearningTask() {
                           </div>
 
                           <div>
-                            <p className="font-bold text-[#1B1934]">
+                            <p className="font-bold text-ink">
                               {type === "Daily" ? "Daily Tasks" : "Modules"}
                             </p>
 
@@ -1003,8 +1003,8 @@ export default function AssignLearningTask() {
 
         {/* LEARNING PLAN */}
 
-        <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-4 border-b border-gray-100 p-5 md:flex-row md:items-center">
+        <section className="rounded-2xl border border-gray-200 bg-card shadow-sm">
+          <div className="flex flex-col justify-between gap-4 border-b border-gray-200 p-5 md:flex-row md:items-center">
             <div className="flex items-center gap-3">
               <div className="rounded-xl bg-orange-50 p-3 text-[#FF5F2E]">
                 {course.assignmentType === "Daily" ? (
@@ -1015,7 +1015,7 @@ export default function AssignLearningTask() {
               </div>
 
               <div>
-                <h2 className="font-bold text-[#1B1934]">
+                <h2 className="font-bold text-ink">
                   {course.assignmentType === "Daily"
                     ? "Daily Learning Plan"
                     : "Module Learning Plan"}
@@ -1048,7 +1048,7 @@ export default function AssignLearningTask() {
                 >
                   <div
                     className={`flex items-center justify-between gap-3 p-4 transition ${
-                      expanded ? "bg-[#FAF9F6]" : "bg-white"
+                      expanded ? "bg-surface" : "bg-card"
                     }`}
                   >
                     <button
@@ -1056,13 +1056,13 @@ export default function AssignLearningTask() {
                       onClick={() => toggleTask(task.id)}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-sm font-bold text-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-sm font-bold text-white">
                         {index + 1}
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-[#1B1934]">
+                          <span className="text-sm font-bold text-ink">
                             {taskLabel(index)}
                           </span>
 
@@ -1102,7 +1102,7 @@ export default function AssignLearningTask() {
                   </div>
 
                   {expanded && (
-                    <div className="space-y-5 border-t border-gray-100 p-5">
+                    <div className="space-y-5 border-t border-gray-200 p-5">
                       <div>
                         <label className={labelClass}>
                           Task Title <span className="text-red-500">*</span>
@@ -1193,7 +1193,7 @@ export default function AssignLearningTask() {
 
                       {/* LEARNING RESOURCES */}
 
-                      <div className="rounded-xl border border-gray-200 bg-[#FAF9F6] p-4">
+                      <div className="rounded-xl border border-gray-200 bg-surface p-4">
                         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                           <div className="flex items-center gap-2">
                             <div className="rounded-lg bg-orange-50 p-2 text-[#FF5F2E]">
@@ -1201,7 +1201,7 @@ export default function AssignLearningTask() {
                             </div>
 
                             <div>
-                              <h3 className="text-sm font-bold text-[#1B1934]">
+                              <h3 className="text-sm font-bold text-ink">
                                 Learning Resources
                               </h3>
 
@@ -1223,7 +1223,7 @@ export default function AssignLearningTask() {
                         </div>
 
                         {task.resources.length === 0 ? (
-                          <div className="rounded-lg border border-dashed border-gray-300 bg-white py-7 text-center">
+                          <div className="rounded-lg border border-dashed border-gray-300 bg-card py-7 text-center">
                             <UploadCloud
                               size={25}
                               className="mx-auto mb-2 text-gray-300"
@@ -1247,10 +1247,10 @@ export default function AssignLearningTask() {
                               return (
                                 <div
                                   key={resource.id}
-                                  className="rounded-xl border border-gray-200 bg-white p-3"
+                                  className="rounded-xl border border-gray-200 bg-card p-3"
                                 >
                                   <div className="mb-3 flex items-center justify-between">
-                                    <span className="text-xs font-bold text-[#1B1934]">
+                                    <span className="text-xs font-bold text-ink">
                                       Resource {resourceIndex + 1}
                                     </span>
 
@@ -1287,7 +1287,7 @@ export default function AssignLearningTask() {
                                   </div>
 
                                   <label
-                                    className={`mt-3 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-[#FAF9F6] p-5 text-center transition ${
+                                    className={`mt-3 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-surface p-5 text-center transition ${
                                       submitting
                                         ? "cursor-not-allowed opacity-70"
                                         : "cursor-pointer hover:border-[#FF5F2E] hover:bg-orange-50"
@@ -1320,7 +1320,7 @@ export default function AssignLearningTask() {
                                           <ResourceIcon size={24} />
                                         </div>
 
-                                        <p className="max-w-full break-all text-xs font-bold text-[#1B1934]">
+                                        <p className="max-w-full break-all text-xs font-bold text-ink">
                                           {resource.file.name}
                                         </p>
 
@@ -1344,7 +1344,7 @@ export default function AssignLearningTask() {
                                           className="mb-2 text-[#FF5F2E]"
                                         />
 
-                                        <p className="text-xs font-bold text-[#1B1934]">
+                                        <p className="text-xs font-bold text-ink">
                                           Choose a file
                                         </p>
 
@@ -1361,7 +1361,7 @@ export default function AssignLearningTask() {
 
                                   {resource.file && (
                                     <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-orange-50 px-3 py-2">
-                                      <p className="text-[11px] text-[#1B1934]">
+                                      <p className="text-[11px] text-ink">
                                         File stored in frontend state
                                       </p>
 
@@ -1383,7 +1383,7 @@ export default function AssignLearningTask() {
             })}
           </div>
 
-          <div className="border-t border-gray-100 bg-[#FAF9F6] p-4">
+          <div className="border-t border-gray-200 bg-surface p-4">
             <button
               type="button"
               onClick={addTask}
@@ -1397,37 +1397,37 @@ export default function AssignLearningTask() {
 
         {/* ASSIGNMENT SUMMARY */}
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-gray-200 bg-card p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <ClipboardList size={19} className="text-[#FF5F2E]" />
-            <h2 className="font-bold text-[#1B1934]">Assignment Summary</h2>
+            <h2 className="font-bold text-ink">Assignment Summary</h2>
           </div>
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div className="rounded-xl bg-[#FAF9F6] p-4">
+            <div className="rounded-xl bg-surface p-4">
               <p className="text-xs text-gray-500">Selected Interns</p>
-              <p className="mt-2 text-2xl font-bold text-[#1B1934]">
+              <p className="mt-2 text-2xl font-bold text-ink">
                 {selectedInterns.length}
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#FAF9F6] p-4">
+            <div className="rounded-xl bg-surface p-4">
               <p className="text-xs text-gray-500">Total Tasks</p>
-              <p className="mt-2 text-2xl font-bold text-[#1B1934]">
+              <p className="mt-2 text-2xl font-bold text-ink">
                 {days.length}
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#FAF9F6] p-4">
+            <div className="rounded-xl bg-surface p-4">
               <p className="text-xs text-gray-500">Structure</p>
-              <p className="mt-2 text-lg font-bold text-[#1B1934]">
+              <p className="mt-2 text-lg font-bold text-ink">
                 {course.assignmentType}
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#FAF9F6] p-4">
+            <div className="rounded-xl bg-surface p-4">
               <p className="text-xs text-gray-500">Resources</p>
-              <p className="mt-2 text-2xl font-bold text-[#1B1934]">
+              <p className="mt-2 text-2xl font-bold text-ink">
                 {totalResources}
               </p>
             </div>
@@ -1454,7 +1454,7 @@ export default function AssignLearningTask() {
               setSuccess("");
             }}
             disabled={submitting}
-            className="rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-xl border border-gray-300 bg-surface px-6 py-3 text-sm font-bold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
           >
             Reset Form
           </button>

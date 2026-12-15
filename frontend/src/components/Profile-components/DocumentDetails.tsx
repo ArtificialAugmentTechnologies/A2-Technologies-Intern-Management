@@ -271,24 +271,24 @@ export default function DocumentsDetails() {
     documents.filter((doc) => doc.category === category).length;
 
   return (
-    <div className="min-h-screen bg-transparent text-[#1B1934]">
+    <div className="min-h-screen bg-transparent text-ink">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* PAGE HEADER */}
 
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 flex items-center gap-2">
-              <span className="h-5 w-1 rounded-full bg-[#1B1934]" />
-              <span className="text-xs font-bold uppercase tracking-[1.5px] text-[#5F5C72]">
+              <span className="h-5 w-1 rounded-full bg-navy" />
+              <span className="text-xs font-bold uppercase tracking-[1.5px] text-gray-500">
                 PROFILE MANAGEMENT
               </span>
             </div>
 
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#1B1934]">
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink">
               My Documents
             </h2>
 
-            <p className="mt-1 text-sm text-[#5F5C72]">
+            <p className="mt-1 text-sm text-gray-500">
               Manage your personal, academic and internship documents.
             </p>
           </div>
@@ -297,8 +297,8 @@ export default function DocumentsDetails() {
             onClick={() => (isEditing ? handleCancel() : setIsEditing(true))}
             className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 ${
               isEditing
-                ? "border border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
-                : "border border-[#1B1934]/10 bg-white text-[#1B1934] shadow-sm hover:border-[#1B1934]/30 hover:shadow-md"
+                ? "border border-ink bg-navy text-white hover:bg-[#2E2B4A]"
+                : "border border-ink/10 bg-surface text-ink shadow-sm hover:border-ink/30 hover:shadow-md"
             }`}
           >
             {isEditing ? (
@@ -333,15 +333,15 @@ export default function DocumentsDetails() {
                   }}
                   className={`group flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-300 ${
                     active
-                      ? "border-[#1B1934] bg-[#1B1934] shadow-md shadow-[#1B1934]/10"
-                      : "border-[#1B1934]/[0.07] bg-white hover:border-[#1B1934]/25 hover:shadow-sm"
+                      ? "border-ink bg-navy shadow-md shadow-[#1B1934]/10"
+                      : "border-ink/[0.07] bg-card hover:border-ink/25 hover:shadow-sm"
                   }`}
                 >
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
                       active
                         ? "bg-white/10 text-white"
-                        : "bg-[#F0EFF4] text-[#1B1934]"
+                        : "bg-gray-100 text-ink"
                     }`}
                   >
                     <Icon size={21} />
@@ -350,7 +350,7 @@ export default function DocumentsDetails() {
                   <div className="min-w-0 flex-1">
                     <h4
                       className={`text-sm font-bold ${
-                        active ? "text-white" : "text-[#1B1934]"
+                        active ? "text-white" : "text-ink"
                       }`}
                     >
                       {category.name}
@@ -358,7 +358,7 @@ export default function DocumentsDetails() {
 
                     <p
                       className={`mt-1 text-[11px] ${
-                        active ? "text-white/60" : "text-[#5F5C72]"
+                        active ? "text-white/60" : "text-gray-500"
                       }`}
                     >
                       {getCategoryCount(category.name)} documents
@@ -369,7 +369,7 @@ export default function DocumentsDetails() {
                     className={`flex h-7 min-w-7 items-center justify-center rounded-lg px-2 text-xs font-bold ${
                       active
                         ? "bg-white/10 text-white"
-                        : "bg-[#F0EFF4] text-[#1B1934]"
+                        : "bg-gray-100 text-ink"
                     }`}
                   >
                     {getCategoryCount(category.name)}
@@ -383,19 +383,19 @@ export default function DocumentsDetails() {
         {/* UPLOAD SECTION */}
 
         {isEditing && (
-          <div className="overflow-hidden rounded-2xl border border-[#1B1934]/10 bg-white shadow-sm">
-            <div className="border-b border-[#1B1934]/[0.07] p-5 sm:p-6">
+          <div className="overflow-hidden rounded-2xl border border-ink/10 bg-card shadow-sm">
+            <div className="border-b border-ink/[0.07] p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0EFF4]">
-                  <CloudUpload size={22} className="text-[#1B1934]" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100">
+                  <CloudUpload size={22} className="text-ink" />
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#1B1934]">
+                  <h3 className="text-base font-bold text-ink">
                     Upload New Document
                   </h3>
 
-                  <p className="mt-1 text-xs text-[#5F5C72]">
+                  <p className="mt-1 text-xs text-gray-500">
                     Add a new document to your {activeCategory.toLowerCase()}{" "}
                     records.
                   </p>
@@ -406,14 +406,14 @@ export default function DocumentsDetails() {
             <div className="space-y-4 p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-xs font-semibold text-[#5F5C72]">
+                  <label className="mb-2 block text-xs font-semibold text-gray-500">
                     Document Type
                   </label>
 
                   <select
                     value={selectedDocument}
                     onChange={(e) => setSelectedDocument(e.target.value)}
-                    className="w-full rounded-xl border border-[#E8E5DE] bg-[#F8F7F4] px-4 py-3 text-sm text-[#1B1934] outline-none transition focus:border-[#1B1934] focus:ring-2 focus:ring-[#1B1934]/10"
+                    className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10"
                   >
                     <option value="">Select Document Type</option>
 
@@ -435,7 +435,7 @@ export default function DocumentsDetails() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-semibold text-[#5F5C72]">
+                  <label className="mb-2 block text-xs font-semibold text-gray-500">
                     Choose File
                   </label>
 
@@ -452,15 +452,15 @@ export default function DocumentsDetails() {
                     }}
                     className={`flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-3 transition-all ${
                       !selectedDocument
-                        ? "cursor-not-allowed border-[#E8E5DE] bg-[#FAF9F6] opacity-60"
+                        ? "cursor-not-allowed border-line bg-surface opacity-60"
                         : isDragging
-                          ? "border-[#1B1934] bg-[#F0EFF4]"
-                          : "border-[#C9C6D8] bg-[#F8F7F4] hover:border-[#1B1934] hover:bg-[#F0EFF4]"
+                          ? "border-ink bg-gray-100"
+                          : "border-gray-300 bg-surface hover:border-ink hover:bg-gray-100"
                     }`}
                   >
-                    <Upload size={17} className="text-[#1B1934]" />
+                    <Upload size={17} className="text-ink" />
 
-                    <span className="text-sm font-medium text-[#5F5C72]">
+                    <span className="text-sm font-medium text-gray-500">
                       Select or drop your file
                     </span>
 
@@ -479,8 +479,8 @@ export default function DocumentsDetails() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-[#5F5C72]">
-                <ShieldCheck size={15} className="text-[#1B1934]" />
+              <div className="flex items-center gap-2 text-xs text-gray-500">
+                <ShieldCheck size={15} className="text-ink" />
                 Supported formats: PDF, JPG, PNG · Maximum size: 5 MB
               </div>
             </div>
@@ -489,39 +489,39 @@ export default function DocumentsDetails() {
 
         {/* DOCUMENT LIST */}
 
-        <div className="overflow-hidden rounded-2xl border border-[#1B1934]/[0.07] bg-white shadow-[0_4px_20px_rgba(27,25,52,0.035)]">
+        <div className="overflow-hidden rounded-2xl border border-ink/[0.07] bg-card shadow-[0_4px_20px_rgba(27,25,52,0.035)]">
           {/* LIST HEADER */}
 
-          <div className="flex items-center justify-between gap-3 border-b border-[#1B1934]/[0.07] bg-[#FBFAF8] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 border-b border-ink/[0.07] bg-surface p-5 sm:p-6">
             <div>
-              <h3 className="text-base font-bold text-[#1B1934]">
+              <h3 className="text-base font-bold text-ink">
                 {activeCategory} Documents
               </h3>
 
-              <p className="mt-1 text-xs text-[#5F5C72]">
+              <p className="mt-1 text-xs text-gray-500">
                 Manage your uploaded {activeCategory.toLowerCase()} files.
               </p>
             </div>
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0EFF4]">
-              <FolderOpen size={20} className="text-[#1B1934]" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100">
+              <FolderOpen size={20} className="text-ink" />
             </div>
           </div>
 
           {/* DOCUMENT ITEMS */}
 
-          <div className="divide-y divide-[#F0EEE9]">
+          <div className="divide-y divide-line">
             {filteredDocuments.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-5 py-14 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F0EFF4]">
-                  <FileImage size={29} className="text-[#5F5C72]" />
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100">
+                  <FileImage size={29} className="text-gray-500" />
                 </div>
 
-                <h4 className="text-sm font-bold text-[#1B1934]">
+                <h4 className="text-sm font-bold text-ink">
                   No documents found
                 </h4>
 
-                <p className="mt-2 max-w-xs text-xs text-[#5F5C72]">
+                <p className="mt-2 max-w-xs text-xs text-gray-500">
                   There are no documents in this category yet.
                   {isEditing && " Upload your first document to get started."}
                 </p>
@@ -530,25 +530,25 @@ export default function DocumentsDetails() {
               filteredDocuments.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-[#FBFAF8] sm:flex-row sm:items-center sm:px-6"
+                  className="flex flex-col justify-between gap-4 p-4 transition-colors hover:bg-surface sm:flex-row sm:items-center sm:px-6"
                 >
                   {/* DOCUMENT INFORMATION */}
 
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F0EFF4]">
-                      <FileText size={21} className="text-[#1B1934]" />
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100">
+                      <FileText size={21} className="text-ink" />
                     </div>
 
                     <div className="min-w-0">
-                      <h4 className="truncate text-sm font-bold text-[#1B1934]">
+                      <h4 className="truncate text-sm font-bold text-ink">
                         {doc.name}
                       </h4>
 
-                      <p className="mt-1 truncate text-xs text-[#5F5C72]">
+                      <p className="mt-1 truncate text-xs text-gray-500">
                         {doc.fileName}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-[#5F5C72]">
+                      <p className="mt-1 text-[10px] text-gray-500">
                         Uploaded on {doc.uploadedAt}
                       </p>
                     </div>
@@ -564,11 +564,11 @@ export default function DocumentsDetails() {
                       {doc.status}
                     </span>
 
-                    <div className="mx-1 hidden h-6 w-px bg-[#EAE8E3] sm:block" />
+                    <div className="mx-1 hidden h-6 w-px bg-gray-200 sm:block" />
 
                     <button
                       onClick={() => handleView(doc)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F5C72] transition hover:bg-[#F0EFF4] hover:text-[#1B1934]"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-ink"
                       title="View document"
                     >
                       <Eye size={17} />
@@ -576,7 +576,7 @@ export default function DocumentsDetails() {
 
                     <button
                       onClick={() => handleDownload(doc)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F5C72] transition hover:bg-[#F0EFF4] hover:text-[#1B1934]"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-ink"
                       title="Download document"
                     >
                       <Download size={17} />
@@ -585,7 +585,7 @@ export default function DocumentsDetails() {
                     {isEditing && (
                       <button
                         onClick={() => handleDelete(doc.id)}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F5C72] transition hover:bg-red-50 hover:text-red-600"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-red-50 hover:text-red-600"
                         title="Delete document"
                       >
                         <Trash2 size={17} />
@@ -604,7 +604,7 @@ export default function DocumentsDetails() {
           <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
             <button
               onClick={handleCancel}
-              className="rounded-xl border border-[#E5E1D8] bg-white px-6 py-3 text-sm font-semibold text-[#5F5C72] transition hover:bg-[#F5F4F1]"
+              className="rounded-xl border border-line bg-surface px-6 py-3 text-sm font-semibold text-gray-500 transition hover:bg-card"
             >
               <span className="flex items-center justify-center gap-2">
                 <X size={16} />
@@ -614,7 +614,7 @@ export default function DocumentsDetails() {
 
             <button
               onClick={handleSave}
-              className="rounded-xl bg-[#1B1934] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2E2B4A] hover:shadow-md"
+              className="rounded-xl bg-navy px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2E2B4A] hover:shadow-md"
             >
               <span className="flex items-center justify-center gap-2">
                 <Lock size={16} />

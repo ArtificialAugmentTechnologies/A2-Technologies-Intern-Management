@@ -28,6 +28,7 @@ import {
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 import { useNavigate } from "react-router";
+import A2Text from "../A2Text";
 
 const BASE_URL = "http://localhost:7777";
 
@@ -121,13 +122,13 @@ type LearningDay = {
 };
 
 const BRAND = {
-  navy: "#1B1934",
+  navy: "var(--color-navy)",
   orange: "#FF5F2E",
   cream: "#F6F3EC",
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#e8e4dc] bg-white px-4 py-3 text-sm text-[#1B1934] outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100";
 
 const submissionStatusStyles: Record<SubmissionStatus, string> = {
   "Not Submitted": "bg-orange-100 text-orange-700",
@@ -502,7 +503,7 @@ export default function DailyLearningPlan() {
           size={38}
           style={{ color: BRAND.orange }}
         />
-        <p className="text-sm font-medium text-[#5F5C72]">
+        <p className="text-sm font-medium text-gray-500">
           Loading your learning plan...
         </p>
       </div>
@@ -515,12 +516,12 @@ export default function DailyLearningPlan() {
 
   if (error) {
     return (
-      <div className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center rounded-3xl bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto flex min-h-[55vh] max-w-xl flex-col items-center justify-center rounded-3xl bg-card p-8 text-center shadow-sm">
         <div className="mb-4 rounded-2xl bg-red-50 p-4 text-red-500">
           <AlertCircle size={32} />
         </div>
 
-        <h2 className="text-xl font-bold text-[#1B1934]">
+        <h2 className="text-xl font-bold text-ink">
           Unable to load learning plan
         </h2>
 
@@ -544,12 +545,12 @@ export default function DailyLearningPlan() {
 
   if (assignments.length === 0 || learningDays.length === 0) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center rounded-3xl bg-white p-8 text-center shadow-sm">
-        <div className="mb-5 rounded-3xl bg-[#F6F3EC] p-5">
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center rounded-3xl bg-card p-8 text-center shadow-sm">
+        <div className="mb-5 rounded-3xl bg-surface p-5">
           <GraduationCap size={42} color={BRAND.orange} />
         </div>
 
-        <h2 className="text-2xl font-bold text-[#1B1934]">
+        <h2 className="text-2xl font-bold text-ink">
           No Learning Assignments Yet
         </h2>
 
@@ -575,7 +576,7 @@ export default function DailyLearningPlan() {
   // =====================================
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] px-4 py-6 md:px-8 md:py-8">
+    <div className="min-h-screen bg-surface px-4 py-6 md:px-8 md:py-8">
       <div className="mx-auto max-w-7xl space-y-7">
         {/* HEADER */}
 
@@ -586,32 +587,32 @@ export default function DailyLearningPlan() {
               INTERN LEARNING PORTAL
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight text-[#1B1934] md:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-ink md:text-4xl">
               My Learning Plan
             </h1>
 
-            <p className="mt-2 text-sm text-[#5F5C72]">
+            <p className="mt-2 text-sm text-gray-500">
               Track your assigned learning modules and complete your tasks.
             </p>
           </div>
 
           <div className="w-full max-w-[430px] rounded-2xl   p-4 shadow-sm">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border-[#EAE5DA] bg-white p-3">
+              <div className="rounded-xl border-line bg-card p-3">
                 <CalendarDays size={19} className="text-[#FF5F2E] mb-2" />
-                <p className="text-[10px] font-semibold tracking-wide text-[#5F5C72]">
+                <p className="text-[10px] font-semibold tracking-wide text-gray-500">
                   INTERNSHIP DURATION
                 </p>
-                <p className="mt-1 text-sm font-bold text-[#1B1934]">
+                <p className="mt-1 text-sm font-bold text-ink">
                   {user?.internshipDetails?.duration}
                 </p>
               </div>
-              <div className="rounded-xl border-[#EAE5DA] bg-white p-3">
+              <div className="rounded-xl border-line bg-card p-3">
                 <Code2 size={19} className="text-[#FF5F2E] mb-2" />
-                <p className="text-[10px] font-semibold tracking-wide text-[#5F5C72]">
+                <p className="text-[10px] font-semibold tracking-wide text-gray-500">
                   INTERNSHIP DOMAIN
                 </p>
-                <p className="mt-1 text-sm font-bold text-[#1B1934]">
+                <p className="mt-1 text-sm font-bold text-ink">
                   {user?.internshipDetails?.internshipRole}
                 </p>
               </div>
@@ -622,28 +623,28 @@ export default function DailyLearningPlan() {
         {/* SUMMARY */}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-card p-5 shadow-sm">
             <p className="text-sm text-gray-500">Total Assignments</p>
-            <h2 className="mt-2 text-3xl font-bold text-[#1B1934]">
+            <h2 className="mt-2 text-3xl font-bold text-ink">
               {assignmentCount}
             </h2>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-card p-5 shadow-sm">
             <p className="text-sm text-gray-500">Total Days / Modules</p>
-            <h2 className="mt-2 text-3xl font-bold text-[#1B1934]">
+            <h2 className="mt-2 text-3xl font-bold text-ink">
               {totalDays}
             </h2>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-card p-5 shadow-sm">
             <p className="text-sm text-gray-500">Verified</p>
             <h2 className="mt-2 text-3xl font-bold text-green-600">
               {completedDays}
             </h2>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 shadow-sm">
+          <div className="rounded-2xl bg-card p-5 shadow-sm">
             <p className="text-sm text-gray-500">Awaiting Review</p>
             <h2 className="mt-2 text-3xl font-bold text-blue-600">
               {submittedDays}
@@ -656,7 +657,7 @@ export default function DailyLearningPlan() {
 
         {/* PROGRESS */}
 
-        <div className="rounded-2xl bg-[#1B1934] p-6 text-white shadow-sm md:p-8">
+        <div className="rounded-2xl bg-navy p-6 text-white shadow-sm md:p-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm text-white/60">Overall Verified Progress</p>
@@ -687,7 +688,7 @@ export default function DailyLearningPlan() {
         <div className="space-y-8">
           {groupedAssignments.map((assignment) => (
             <section key={assignment._id} className="space-y-4">
-              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#eee9df] bg-white p-5 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-card p-5 sm:flex-row sm:items-center">
                 <div>
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-[#FF5F2E]">
@@ -699,7 +700,7 @@ export default function DailyLearningPlan() {
                     </span>
                   </div>
 
-                  <h2 className="text-xl font-bold text-[#1B1934]">
+                  <h2 className="text-xl font-bold text-ink">
                     {assignment.courseName}
                   </h2>
 
@@ -740,14 +741,14 @@ export default function DailyLearningPlan() {
                 return (
                   <div
                     key={day.id}
-                    className="overflow-hidden rounded-2xl border border-[#eee9df] bg-white shadow-sm"
+                    className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm"
                   >
                     {/* DAY HEADER */}
 
                     <button
                       type="button"
                       onClick={() => setExpandedDay(isExpanded ? null : day.id)}
-                      className="flex w-full flex-col justify-between gap-4 p-5 text-left transition hover:bg-[#fcfbf8] sm:flex-row sm:items-center"
+                      className="flex w-full flex-col justify-between gap-4 p-5 text-left transition hover:bg-surface sm:flex-row sm:items-center"
                     >
                       <div className="flex items-center gap-4">
                         <div
@@ -758,7 +759,7 @@ export default function DailyLearningPlan() {
                         </div>
 
                         <div>
-                          <h3 className="font-bold text-[#1B1934]">
+                          <h3 className="font-bold text-ink">
                             {day.title}: {day.tasks[0].title}
                           </h3>
                           <p className="mt-1 text-xs text-gray-500">
@@ -783,12 +784,12 @@ export default function DailyLearningPlan() {
                     </button>
 
                     {isExpanded && (
-                      <div className="space-y-6 border-t border-[#eee9df] p-5 md:p-6">
+                      <div className="space-y-6 border-t border-line p-5 md:p-6">
                         {/* DESCRIPTION */}
 
                         {day.description && (
                           <div>
-                            <h4 className="mb-2 flex items-center gap-2 font-semibold text-[#1B1934]">
+                            <h4 className="mb-2 flex items-center gap-2 font-semibold text-ink">
                               <BookOpen size={17} color={BRAND.orange} />
                               Description
                             </h4>
@@ -802,7 +803,7 @@ export default function DailyLearningPlan() {
 
                         {day.objectives.length > 0 && (
                           <div>
-                            <h4 className="mb-3 flex items-center gap-2 font-semibold text-[#1B1934]">
+                            <h4 className="mb-3 flex items-center gap-2 font-semibold text-ink">
                               <Target size={17} color={BRAND.orange} />
                               Learning Objectives
                             </h4>
@@ -811,7 +812,7 @@ export default function DailyLearningPlan() {
                               {day.objectives.map((objective, index) => (
                                 <div
                                   key={index}
-                                  className="flex items-start gap-2 rounded-xl bg-[#F6F3EC] p-3 text-sm text-gray-600"
+                                  className="flex items-start gap-2 rounded-xl bg-surface p-3 text-sm text-gray-600"
                                 >
                                   <CheckCircle2
                                     size={16}
@@ -828,7 +829,7 @@ export default function DailyLearningPlan() {
 
                         {day.topics.length > 0 && (
                           <div>
-                            <h4 className="mb-3 flex items-center gap-2 font-semibold text-[#1B1934]">
+                            <h4 className="mb-3 flex items-center gap-2 font-semibold text-ink">
                               <Layers size={17} color={BRAND.orange} />
                               Topics Covered
                             </h4>
@@ -837,7 +838,7 @@ export default function DailyLearningPlan() {
                               {day.topics.map((topic, index) => (
                                 <span
                                   key={index}
-                                  className="rounded-lg border border-[#eee9df] bg-white px-3 py-2 text-xs font-medium text-[#5F5C72]"
+                                  className="rounded-lg border border-line bg-card px-3 py-2 text-xs font-medium text-gray-500"
                                 >
                                   {topic}
                                 </span>
@@ -850,7 +851,7 @@ export default function DailyLearningPlan() {
 
                         {day.resources.length > 0 && (
                           <div>
-                            <h4 className="mb-3 flex items-center gap-2 font-semibold text-[#1B1934]">
+                            <h4 className="mb-3 flex items-center gap-2 font-semibold text-ink">
                               <FileText size={17} color={BRAND.orange} />
                               Learning Resources
                             </h4>
@@ -862,7 +863,7 @@ export default function DailyLearningPlan() {
                                   href={resource.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center justify-between gap-3 rounded-xl border border-[#eee9df] p-4 transition hover:border-[#FF5F2E] hover:bg-orange-50/30"
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-line p-4 transition hover:border-[#FF5F2E] hover:bg-orange-50/30"
                                 >
                                   <div className="flex min-w-0 items-center gap-3">
                                     <div className="rounded-lg bg-orange-50 p-2 text-[#FF5F2E]">
@@ -870,7 +871,7 @@ export default function DailyLearningPlan() {
                                     </div>
 
                                     <div className="min-w-0">
-                                      <p className="truncate text-sm font-semibold text-[#1B1934]">
+                                      <p className="truncate text-sm font-semibold text-ink">
                                         {resource.title}
                                       </p>
                                       <p className="mt-1 text-xs text-gray-400">
@@ -892,7 +893,7 @@ export default function DailyLearningPlan() {
                         {/* LEARNING TASK */}
 
                         <div>
-                          <h4 className="mb-3 flex items-center gap-2 font-semibold text-[#1B1934]">
+                          <h4 className="mb-3 flex items-center gap-2 font-semibold text-ink">
                             <ListChecks size={17} color={BRAND.orange} />
                             Learning Task
                           </h4>
@@ -901,14 +902,14 @@ export default function DailyLearningPlan() {
                             {day.tasks.map((task, index) => (
                               <div
                                 key={index}
-                                className="flex items-start gap-3 rounded-xl bg-[#F6F3EC] p-4"
+                                className="flex items-start gap-3 rounded-xl bg-surface p-4"
                               >
                                 <Circle
                                   size={18}
                                   className="mt-0.5 shrink-0 text-gray-400"
                                 />
                                 <div>
-                                  <p className="text-sm font-semibold text-[#1B1934]">
+                                  <p className="text-sm font-semibold text-ink">
                                     {task.title}
                                   </p>
                                   {task.description && (
@@ -924,9 +925,9 @@ export default function DailyLearningPlan() {
 
                         {/* SUBMISSION */}
 
-                        <div className="rounded-2xl border border-[#eee9df] bg-[#fcfbf8] p-5">
+                        <div className="rounded-2xl border border-line bg-surface p-5">
                           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                            <h4 className="flex items-center gap-2 font-semibold text-[#1B1934]">
+                            <h4 className="flex items-center gap-2 font-semibold text-ink">
                               <Code2 size={19} color={BRAND.orange} />
                               Repository Submission
                             </h4>
@@ -942,7 +943,7 @@ export default function DailyLearningPlan() {
 
                           {isLocked && (
                             <div className="space-y-4">
-                              <div className="rounded-xl border border-[#eee9df] bg-white p-4">
+                              <div className="rounded-xl border border-line bg-card p-4">
                                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
                                   Submitted GitHub Repository
                                 </p>
@@ -1007,7 +1008,7 @@ export default function DailyLearningPlan() {
 
                               {submission.score !== null &&
                                 submission.score !== undefined && (
-                                  <p className="text-sm font-semibold text-[#1B1934]">
+                                  <p className="text-sm font-semibold text-ink">
                                     Admin Score: {submission.score}
                                   </p>
                                 )}
@@ -1139,7 +1140,7 @@ export default function DailyLearningPlan() {
         {/* SUCCESS MESSAGE */}
 
         {successMessage && (
-          <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl bg-[#1B1934] px-5 py-4 text-sm font-medium text-white shadow-xl">
+          <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl bg-navy px-5 py-4 text-sm font-medium text-white shadow-xl">
             <CheckCircle2 size={18} className="text-green-400" />
             {successMessage}
 
@@ -1154,14 +1155,14 @@ export default function DailyLearningPlan() {
 
         {/* MOCK INTERVIEW */}
 
-        <div className="rounded-2xl border border-[#eee9df] bg-white p-6 shadow-sm md:p-8">
+        <div className="rounded-2xl border border-line bg-card p-6 shadow-sm md:p-8">
           <div className="flex items-start gap-4">
             <div className="rounded-2xl bg-orange-50 p-3 text-[#FF5F2E]">
               <ClipboardCheck size={26} />
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-[#1B1934]">
+              <h2 className="text-xl font-bold text-ink">
                 Final Mock Interview
               </h2>
 
@@ -1173,9 +1174,9 @@ export default function DailyLearningPlan() {
           </div>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-1">
-            <div className="rounded-xl bg-[#F6F3EC] p-4">
+            <div className="rounded-xl bg-surface p-4">
               <p className="text-xs text-gray-500">Interview Status</p>
-              <p className="mt-2 font-semibold text-[#1B1934]">
+              <p className="mt-2 font-semibold text-ink">
                 {interviewStatus}
               </p>
             </div>
@@ -1189,7 +1190,7 @@ export default function DailyLearningPlan() {
         {/* FOOTER */}
 
         <div className="pb-5 text-center text-xs text-gray-400">
-          A2 Technologies · Intern Learning Portal
+          <A2Text text="A2 Technologies · Intern Learning Portal" />
         </div>
       </div>
     </div>

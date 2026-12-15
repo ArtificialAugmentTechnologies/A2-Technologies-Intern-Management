@@ -93,10 +93,10 @@ const initialForm: InternForm = {
 };
 
 const inputClass =
-  "input input-sm md:input-md w-full bg-white border border-[#E5E1D8] text-[#1B1934] placeholder:text-[#5F5C72] focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
+  "input input-sm md:input-md w-full bg-surface border border-line text-ink placeholder:text-gray-500 focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
 
 const selectClass =
-  "select select-sm md:select-md w-full bg-white border border-[#E5E1D8] text-[#1B1934] focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
+  "select select-sm md:select-md w-full bg-surface border border-line text-ink focus:outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10 rounded-xl";
 
 const SectionHeading = ({
   icon: Icon,
@@ -105,13 +105,13 @@ const SectionHeading = ({
   icon: ElementType;
   title: string;
 }) => (
-  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#EEEAE2]">
-    <div className="w-10 h-10 rounded-xl bg-[#1B1934] flex items-center justify-center text-white shadow-sm">
+  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-line">
+    <div className="w-10 h-10 rounded-xl bg-navy flex items-center justify-center text-white shadow-sm">
       <Icon size={19} />
     </div>
 
     <div>
-      <h2 className="font-bold text-[#1B1934] text-base">{title}</h2>
+      <h2 className="font-bold text-ink text-base">{title}</h2>
       <div className="w-9 h-[3px] rounded-full bg-[#FF5F2E] mt-1.5" />
     </div>
   </div>
@@ -124,7 +124,7 @@ const FieldLabel = ({
   title: string;
   required?: boolean;
 }) => (
-  <label className="text-xs md:text-sm text-[#2E2B4A] font-semibold block mb-2">
+  <label className="text-xs md:text-sm text-ink font-semibold block mb-2">
     {title} {required && <span className="text-[#FF5F2E]">*</span>}
   </label>
 );
@@ -459,9 +459,9 @@ export default function AddIntern() {
 
   if (loading || loadFailed) {
     return (
-      <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934]">
+      <div className="min-h-screen bg-surface text-ink">
         <BackButton label="Back to Manage Interns" onClick={handleCancel} />
-        <p className="mt-6 rounded-2xl border border-[#EAE6DE] bg-white p-10 text-center text-sm">
+        <p className="mt-6 rounded-2xl border border-line bg-card p-10 text-center text-sm">
           {loading ? "Loading intern details..." : error}
         </p>
       </div>
@@ -469,7 +469,7 @@ export default function AddIntern() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934] ">
+    <div className="min-h-screen bg-surface text-ink ">
       <div className="max-w-[1500px] mx-auto">
         {/* TOP HEADER */}
         <div className="flex flex-wrap items-center gap-4 mb-5">
@@ -484,7 +484,7 @@ export default function AddIntern() {
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             {/* PERSONAL DETAILS */}
-            <div className="rounded-2xl border border-[#EAE6DE] bg-white p-5 md:p-6 shadow-[0_4px_20px_rgba(27,25,52,0.04)]">
+            <div className="rounded-2xl border border-line bg-card p-5 md:p-6 shadow-[0_4px_20px_rgba(27,25,52,0.04)]">
               <SectionHeading icon={UserRound} title="Personal Details" />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -531,7 +531,7 @@ export default function AddIntern() {
             </div>
 
             {/* ACADEMIC DETAILS */}
-            <div className="rounded-2xl border border-[#EAE6DE] bg-white p-5 md:p-6 shadow-[0_4px_20px_rgba(27,25,52,0.04)]">
+            <div className="rounded-2xl border border-line bg-card p-5 md:p-6 shadow-[0_4px_20px_rgba(27,25,52,0.04)]">
               <SectionHeading icon={GraduationCap} title="Academic Details" />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -652,7 +652,7 @@ export default function AddIntern() {
             </div>
 
             {/* INTERNSHIP DETAILS */}
-            <div className="xl:col-span-2 rounded-2xl border border-[#EAE6DE] bg-white p-5 md:p-6 shadow-[0_4px_20px_rgba(27,25,52,0.04)]">
+            <div className="xl:col-span-2 rounded-2xl border border-line bg-card p-5 md:p-6 shadow-[0_4px_20px_rgba(27,25,52,0.04)]">
               <SectionHeading
                 icon={BriefcaseBusiness}
                 title="Internship Details"
@@ -761,12 +761,12 @@ export default function AddIntern() {
           )}
 
           {/* BOTTOM ACTIONS */}
-          <div className="flex flex-col sm:flex-row justify-end gap-3 border-t border-[#E5E1D8] mt-7 pt-5">
+          <div className="flex flex-col sm:flex-row justify-end gap-3 border-t border-line mt-7 pt-5">
             <button
               type="button"
               onClick={handleCancel}
               disabled={isSubmitting}
-              className="btn bg-white border border-[#DCD7CE] text-[#5F5C72] hover:bg-[#F6F3EC] hover:border-[#1B1934] rounded-xl px-7"
+              className="btn bg-surface border border-line text-gray-500 hover:bg-card hover:border-ink rounded-xl px-7"
             >
               <X size={18} />
               Cancel

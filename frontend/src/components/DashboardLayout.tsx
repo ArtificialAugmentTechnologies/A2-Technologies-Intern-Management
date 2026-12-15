@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useLayoutEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -18,12 +18,16 @@ import {
   BookOpenCheck,
   FolderKanban,
   FileText,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 import logoVideo from "../assets/A2 logo.mp4";
 import axios from "axios";
 import BASE_URL, { SUBMISSION_REVIEWED_EVENT } from "./constant";
 import { logoutUser } from "./store/userSlice";
+import A2Text from "./A2Text";
+import { setTheme, useTheme } from "./theme";
 
 interface AdminNotification {
   id: string;
@@ -61,6 +65,14 @@ const DashboardLayout = () => {
   const userName = user?.fullName || user?.name || "Manivass";
 
   const userRole = user?.role || "intern";
+
+  // The dark colours are in index.css. The login page always stays light.
+  const theme = useTheme();
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    return () => document.documentElement.classList.remove("dark");
+  }, [theme]);
 
   const userEmail = user?.email || "";
 
@@ -215,7 +227,7 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934]">
+    <div className="min-h-screen bg-surface text-ink">
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -315,7 +327,7 @@ const DashboardLayout = () => {
         {/* Sidebar Footer */}
         <div className="border-t border-white/10 p-4">
           <p className="text-center text-[10px] text-[#C9C6D8]">
-            © Created by A2 Technologies
+            <A2Text text="© Created by A2 Technologies" />
           </p>
         </div>
       </aside>
@@ -323,22 +335,22 @@ const DashboardLayout = () => {
       {/* Main Layout */}
       <div className="min-h-screen lg:ml-[270px]">
         {/* Navbar */}
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#1B1934]/5 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-ink/5 bg-surface px-4 shadow-sm sm:px-6 lg:px-8">
           {/* Left */}
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl border border-[#1B1934]/10 p-2.5 text-[#1B1934] transition hover:bg-[#F6F3EC] lg:hidden"
+              className="rounded-xl border border-ink/10 p-2.5 text-ink transition hover:bg-card lg:hidden"
             >
               <Menu size={21} />
             </button>
 
             <div>
-              <p className="text-sm font-bold text-[#1B1934]">
-                Welcome back, {userName.split(" ")[0]}!
+              <p className="text-sm font-bold text-ink">
+                <A2Text text={`Welcome back, ${userName.split(" ")[0]}!`} />
               </p>
 
-              <p className="hidden text-xs text-[#5F5C72] sm:block">
+              <p className="hidden text-xs text-gray-500 sm:block">
                 Here's what's happening in your workspace.
               </p>
             </div>
@@ -355,7 +367,7 @@ const DashboardLayout = () => {
                   setProfileOpen(false);
                 }}
                 aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#1B1934]/10 text-[#1B1934] transition hover:bg-[#F6F3EC]"
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 text-ink transition hover:bg-card"
               >
                 <Bell size={19} />
 
@@ -367,9 +379,9 @@ const DashboardLayout = () => {
               </button>
 
               {notificationOpen && (
-                <div className="fixed inset-x-4 top-[84px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[340px] rounded-2xl border border-[#1B1934]/10 bg-white p-4 shadow-xl">
+                <div className="fixed inset-x-4 top-[84px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-14 sm:w-[340px] rounded-2xl border border-ink/10 bg-card p-4 shadow-xl">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-[#1B1934]">Notifications</h3>
+                    <h3 className="font-bold text-ink">Notifications</h3>
 
                     {isAdmin && internCount > 0 && (
                       <span className="rounded-full bg-orange-50 px-2 py-1 text-[11px] font-bold text-orange-700">
@@ -380,17 +392,17 @@ const DashboardLayout = () => {
                   </div>
 
                   {!isAdmin ? (
-                    <div className="mt-4 rounded-xl bg-[#F6F3EC] p-3">
-                      <p className="text-sm font-semibold text-[#1B1934]">
-                        Welcome to A2 Technologies
+                    <div className="mt-4 rounded-xl bg-surface p-3">
+                      <p className="text-sm font-semibold text-ink">
+                        <A2Text text="Welcome to A2 Technologies" />
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-[#5F5C72]">
+                      <p className="mt-1 text-xs leading-5 text-gray-500">
                         Your workspace is ready. Start exploring your learning
                         portal.
                       </p>
                     </div>
                   ) : notifications.length === 0 ? (
-                    <p className="mt-4 rounded-xl bg-[#F6F3EC] p-3 text-sm text-[#5F5C72]">
+                    <p className="mt-4 rounded-xl bg-surface p-3 text-sm text-gray-500">
                       {notificationError
                         ? "Unable to load notifications."
                         : "No new submissions to review."}
@@ -410,23 +422,23 @@ const DashboardLayout = () => {
                             }}
                             className="flex w-full items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-3 text-left transition hover:border-[#FF5F2E]"
                           >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy text-white">
                               <Icon size={15} />
                             </span>
 
                             <span className="min-w-0 flex-1">
-                              <span className="block text-sm text-[#1B1934]">
+                              <span className="block text-sm text-ink">
                                 <b>{item.internName}</b>{" "}
                                 submitted{" "}
                                 {item.type === "learning"
                                   ? "learning"
                                   : "a project task"}
                               </span>
-                              <span className="mt-0.5 block truncate text-xs text-[#5F5C72]">
+                              <span className="mt-0.5 block truncate text-xs text-gray-500">
                                 {item.title} · {item.detail}
                               </span>
                               <span className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-                                <span className="text-[#5F5C72]">
+                                <span className="text-gray-500">
                                   {formatWhen(item.submittedAt)}
                                 </span>
                                 <span className="font-bold text-orange-700">
@@ -450,36 +462,36 @@ const DashboardLayout = () => {
                   setProfileOpen(!profileOpen);
                   setNotificationOpen(false);
                 }}
-                className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-[#F6F3EC]"
+                className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-card"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1934] text-sm font-bold text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-sm font-bold text-white">
                   {initials}
                 </div>
 
                 <div className="hidden text-left sm:block">
-                  <p className="max-w-[130px] truncate text-sm font-bold text-[#1B1934]">
-                    {userName}
+                  <p className="max-w-[130px] truncate text-sm font-bold text-ink">
+                    <A2Text text={userName} />
                   </p>
 
-                  <p className="text-[11px] capitalize text-[#5F5C72]">
+                  <p className="text-[11px] capitalize text-gray-500">
                     {userRole}
                   </p>
                 </div>
 
                 <ChevronDown
                   size={16}
-                  className="hidden text-[#5F5C72] sm:block"
+                  className="hidden text-gray-500 sm:block"
                 />
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-14 z-50 w-[230px] overflow-hidden rounded-2xl border border-[#1B1934]/10 bg-white shadow-xl">
-                  <div className="border-b border-[#1B1934]/10 p-4">
-                    <p className="truncate text-sm font-bold text-[#1B1934]">
-                      {userName}
+                <div className="absolute right-0 top-14 z-50 w-[230px] overflow-hidden rounded-2xl border border-ink/10 bg-card shadow-xl">
+                  <div className="border-b border-ink/10 p-4">
+                    <p className="truncate text-sm font-bold text-ink">
+                      <A2Text text={userName} />
                     </p>
 
-                    <p className="mt-1 truncate text-xs text-[#5F5C72]">
+                    <p className="mt-1 truncate text-xs text-gray-500">
                       {userEmail}
                     </p>
                   </div>
@@ -490,13 +502,23 @@ const DashboardLayout = () => {
                         setProfileOpen(false);
                         navigate("/profile");
                       }}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#1B1934] transition hover:bg-[#F6F3EC]"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink transition hover:bg-surface"
                     >
                       <UserRound size={17} />
                       My Profile
                     </button>
 
-                    <div className="my-2 border-t border-[#1B1934]/10" />
+                    <button
+                      onClick={() =>
+                        setTheme(theme === "dark" ? "light" : "dark")
+                      }
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink transition hover:bg-surface"
+                    >
+                      {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+                      {theme === "dark" ? "Light theme" : "Dark theme"}
+                    </button>
+
+                    <div className="my-2 border-t border-ink/10" />
 
                     <button
                       onClick={handleLogout}

@@ -47,10 +47,10 @@ const emptyForm: PersonalForm = {
 // NAVY + LIGHT BLUE THEME
 
 const inputClass =
-  "w-full rounded-xl border border-[#1B1934]/15 bg-[#F0EFF4] px-4 py-3 text-xs font-medium text-[#1B1934] outline-none placeholder:text-[#5F5C72] transition-all duration-300 focus:border-[#1B1934] focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F0EFF4] disabled:text-[#5F5C72]";
+  "w-full rounded-xl border border-ink/15 bg-gray-100 px-4 py-3 text-xs font-medium text-ink outline-none placeholder:text-gray-500 transition-all duration-300 focus:border-ink focus:bg-surface focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500";
 
 const labelClass =
-  "mb-2 flex items-center gap-2 text-[11px] font-bold text-[#5F5C72]";
+  "mb-2 flex items-center gap-2 text-[11px] font-bold text-gray-500";
 
 // Must stay outside PersonalDetails: a component defined inside it would be
 // rebuilt on every key press and the input would lose the cursor.
@@ -75,7 +75,7 @@ const FormField = ({
 }) => (
   <label className="group block min-w-0">
     <span className={labelClass}>
-      <Icon size={14} className="text-[#1B1934]" />
+      <Icon size={14} className="text-ink" />
       {label}
     </span>
 
@@ -93,7 +93,7 @@ const FormField = ({
       {name === "internId" && (
         <Lock
           size={13}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-[#1B1934]/50"
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-ink/50"
         />
       )}
     </span>
@@ -251,9 +251,9 @@ const PersonalDetails = () => {
   if (!user) {
     return (
       <div className="flex min-h-60 flex-col items-center justify-center gap-3">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1B1934]/20 border-t-[#1B1934]" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-ink/20 border-t-ink" />
 
-        <p className="text-sm font-medium text-[#5F5C72]">
+        <p className="text-sm font-medium text-gray-500">
           Loading personal details...
         </p>
       </div>
@@ -261,12 +261,12 @@ const PersonalDetails = () => {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#1B1934]/[0.08] bg-white p-5 shadow-[0_8px_30px_rgba(27,25,52,0.04)] sm:p-7">
+    <div className="relative overflow-hidden rounded-2xl border border-ink/[0.08] bg-card p-5 shadow-[0_8px_30px_rgba(27,25,52,0.04)] sm:p-7">
       {/* BACKGROUND DECORATION */}
 
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#1B1934]/[0.045] blur-[90px]" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-ink/[0.045] blur-[90px]" />
 
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#F0EFF4] blur-[90px]" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-gray-100 blur-[90px]" />
 
       <div className="relative">
         {/* HEADER */}
@@ -275,16 +275,16 @@ const PersonalDetails = () => {
           <div className="flex items-center gap-3">
             {/* ORANGE HEADER ICON - ONLY ORANGE */}
 
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border bg-[#1B1934]  text-white ">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border bg-navy  text-white ">
               <UserRound className="" size={20} />
             </div>
 
             <div>
-              <h2 className="text-base font-extrabold text-[#1B1934]">
+              <h2 className="text-base font-extrabold text-ink">
                 Personal Information
               </h2>
 
-              <p className="mt-1 text-[11px] text-[#5F5C72]">
+              <p className="mt-1 text-[11px] text-gray-500">
                 Manage your personal details and profile.
               </p>
             </div>
@@ -297,7 +297,7 @@ const PersonalDetails = () => {
             className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-all duration-300 ${
               isEditing
                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                : "border-[#1B1934]/20 bg-[#F0EFF4] text-[#1B1934] hover:border-[#1B1934]/40 hover:bg-[#F0EFF4]"
+                : "border-ink/20 bg-gray-100 text-ink hover:border-ink/40 hover:bg-gray-100"
             }`}
           >
             {isEditing ? (
@@ -316,13 +316,13 @@ const PersonalDetails = () => {
 
         {/* PROFILE PHOTO SECTION */}
 
-        <div className="mb-7 rounded-2xl border border-[#1B1934]/10 bg-gradient-to-r from-[#F0EFF4] to-[#F6F3EC] p-5">
+        <div className="mb-7 rounded-2xl border border-ink/10 bg-gradient-to-r from-gray-100 to-surface p-5">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             {/* AVATAR */}
 
             <div className="relative mx-auto shrink-0 sm:mx-0">
               <div className="h-24 w-24 rounded-full bg-gradient-to-br from-[#1B1934] via-[#2E2B4A] to-[#C9C6D8] p-[3px] shadow-[0_0_25px_rgba(27,25,52,0.16)]">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-white bg-[#1B1934] text-3xl font-extrabold text-white">
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 border-white bg-navy text-3xl font-extrabold text-white">
                   <ProfilePhoto
                     src={photo}
                     alt="Profile"
@@ -336,7 +336,7 @@ const PersonalDetails = () => {
 
               {/* NAVY CAMERA ICON */}
 
-              <div className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-[#1B1934] text-white">
+              <div className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-navy text-white">
                 <Camera size={14} />
               </div>
             </div>
@@ -345,16 +345,16 @@ const PersonalDetails = () => {
 
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                <h3 className="text-sm font-extrabold text-[#1B1934]">
+                <h3 className="text-sm font-extrabold text-ink">
                   Profile Photo
                 </h3>
 
-                <span className="rounded-full border border-[#1B1934]/10 bg-white/70 px-2 py-1 text-[9px] font-bold text-[#1B1934]">
+                <span className="rounded-full border border-ink/10 bg-surface/70 px-2 py-1 text-[9px] font-bold text-ink">
                   Personal Profile
                 </span>
               </div>
 
-              <p className="mt-1 text-[11px] text-[#5F5C72]">
+              <p className="mt-1 text-[11px] text-gray-500">
                 Upload a professional picture for your profile.
               </p>
 
@@ -372,13 +372,13 @@ const PersonalDetails = () => {
                 type="button"
                 disabled={!isEditing}
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#1B1934]/20 bg-[#1B1934] px-4 py-2.5 text-xs font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-40"
+                className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-ink/20 bg-navy px-4 py-2.5 text-xs font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Upload size={14} />
                 Upload Photo
               </button>
 
-              <p className="mt-2 text-[10px] text-[#5F5C72]">
+              <p className="mt-2 text-[10px] text-gray-500">
                 JPG, PNG or WEBP · Maximum 5MB
               </p>
             </div>
@@ -386,9 +386,9 @@ const PersonalDetails = () => {
             {/* SECURITY */}
 
             <div className="hidden shrink-0 text-right sm:block">
-              <ShieldCheck size={27} className="ml-auto text-[#1B1934]/70" />
+              <ShieldCheck size={27} className="ml-auto text-ink/70" />
 
-              <p className="mt-2 text-[10px] font-medium text-[#5F5C72]">
+              <p className="mt-2 text-[10px] font-medium text-gray-500">
                 Secure Profile
               </p>
             </div>
@@ -402,11 +402,11 @@ const PersonalDetails = () => {
 
           <span className="h-4 w-1 rounded-full bg-[#FF5F2E]" />
 
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1B1934]">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink">
             Basic Information
           </h3>
 
-          <div className="h-px flex-1 bg-[#1B1934]/10" />
+          <div className="h-px flex-1 bg-ink/10" />
         </div>
 
         {/* FORM */}
@@ -453,7 +453,7 @@ const PersonalDetails = () => {
 
           <div>
             <label className={labelClass}>
-              <UserRound size={14} className="text-[#1B1934]" />
+              <UserRound size={14} className="text-ink" />
               Gender
             </label>
 
@@ -501,7 +501,7 @@ const PersonalDetails = () => {
 
           <div className="sm:col-span-2">
             <label className={labelClass}>
-              <MapPin size={14} className="text-[#1B1934]" />
+              <MapPin size={14} className="text-ink" />
               Address
             </label>
 
@@ -520,10 +520,10 @@ const PersonalDetails = () => {
         {/* EDIT MODE INDICATOR */}
 
         {!isEditing && (
-          <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#1B1934]/[0.07] bg-[#F0EFF4] px-4 py-3">
-            <Lock size={14} className="shrink-0 text-[#1B1934]" />
+          <div className="mt-6 flex items-center gap-2 rounded-xl border border-ink/[0.07] bg-gray-100 px-4 py-3">
+            <Lock size={14} className="shrink-0 text-ink" />
 
-            <p className="text-[11px] text-[#5F5C72]">
+            <p className="text-[11px] text-gray-500">
               Your profile is currently in read-only mode. Click Edit Profile to
               make changes.
             </p>
@@ -533,14 +533,14 @@ const PersonalDetails = () => {
         {/* ACTION BUTTONS */}
 
         {isEditing && (
-          <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-[#1B1934]/[0.08] pt-6">
+          <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-ink/[0.08] pt-6">
             {/* CANCEL */}
 
             <button
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="flex items-center gap-2 rounded-xl border border-[#1B1934]/10 bg-white px-5 py-2.5 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F0EFF4] disabled:opacity-40"
+              className="flex items-center gap-2 rounded-xl border border-ink/10 bg-surface px-5 py-2.5 text-xs font-bold text-gray-500 transition-all hover:bg-gray-100 disabled:opacity-40"
             >
               <X size={14} />
               Cancel
@@ -552,7 +552,7 @@ const PersonalDetails = () => {
               type="button"
               onClick={handleSave}
               disabled={loading}
-              className="flex items-center gap-2 rounded-xl bg-[#1B1934] px-6 py-2.5 text-xs font-bold text-white shadow-[0_5px_18px_rgba(27,25,52,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] hover:shadow-[0_8px_22px_rgba(27,25,52,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-2 rounded-xl bg-navy px-6 py-2.5 text-xs font-bold text-white shadow-[0_5px_18px_rgba(27,25,52,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] hover:shadow-[0_8px_22px_rgba(27,25,52,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? (
                 <>

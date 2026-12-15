@@ -23,7 +23,7 @@ export const fromDraft = (draft: ReportDraft) => ({
 });
 
 const box =
-  "w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal text-[#1B1934] outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
+  "w-full min-w-0 rounded-lg border border-gray-300 bg-surface px-3 py-2 text-sm font-normal text-ink outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-3 border-t border-gray-200 p-5">
@@ -156,7 +156,7 @@ const Rows = <T extends object>({
         <button
           type="button"
           onClick={() => onChange([...rows, { ...empty }])}
-          className="flex items-center gap-1 text-sm font-bold text-[#C2410C]"
+          className="flex items-center gap-1 text-sm font-bold text-orange-700"
         >
           <Plus size={15} />
           {addLabel}

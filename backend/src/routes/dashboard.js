@@ -50,6 +50,29 @@ const summarizeLearning = (submissions) => {
   };
 };
 
+// Latest of the given dates, ignoring empty ones (null when there is none).
+const getLatest = (dates) =>
+  dates.reduce((latest, date) => (date && (!latest || date > latest) ? date : latest), null);
+
+// The "Submission" column of both dashboard tables, with the dates used to
+// list the newest assigned or submitted work first. Work counts as assigned on
+// the day its timeline starts.
+const getSubmission = (rows, startDates) => {
+  const has = (status) => rows.some((row) => row.status === status);
+  const isOpen = rows.some((row) => !["Submitted", "Verified", "Completed"].includes(row.status));
+  const submittedAt = getLatest(rows.map((row) => row.submittedAt));
+  return {
+    status:
+      has("Submitted") || (rows.length > 0 && !isOpen)
+        ? "Submitted"
+        : has("Changes Requested")
+          ? "Changes requested"
+          : "Yet to submit",
+    submittedAt,
+    latestAt: getLatest([submittedAt, ...startDates]),
+  };
+};
+
 // ==========================================
 // GET DASHBOARD STATISTICS (ADMIN)
 // GET /getDashboardStats?category=overall|fulltime|45days|15days|4days
@@ -82,7 +105,14 @@ dashboard.get("/getDashboardStats", userAuth, adminAuth, async (req, res) => {
               id: true,
               dayNumber: true,
               title: true,
-              assignment: { select: { id: true, courseName: true } },
+              assignment: {
+                select: {
+                  id: true,
+                  courseName: true,
+                  startDate: true,
+                  endDate: true,
+                },
+              },
             },
           },
         },
@@ -206,22 +236,28 @@ dashboard.get("/getDashboardStats", userAuth, adminAuth, async (req, res) => {
         changesRequested: projectSummaries.reduce((sum, p) => sum + p.changesRequestedTasks, 0),
         pending: projectSummaries.reduce((sum, p) => sum + p.pendingTasks, 0),
       },
-      list: projectSummaries.map((p) => ({
-        _id: p.project.id,
-        projectName: p.project.projectName,
-        technologies: p.project.technologies,
-        startDate: p.project.startDate,
-        endDate: p.project.endDate,
-        interns: p.project.interns.filter((row) => scopedIds.has(row.internId)).length,
-        totalTasks: p.scopedTasks.length,
-        completedTasks: p.completedTasks,
-        status: p.completed
-          ? "Completed"
-          : p.submitted
-            ? "Awaiting Review"
-            : "In Progress",
-        progress: percent(p.completedTasks, p.scopedTasks.length),
-      })),
+      // One row per intern and project, newest assigned or submitted work first.
+      list: projectSummaries
+        .flatMap(({ project, scopedTasks }) =>
+          project.interns
+            .filter((row) => scopedIds.has(row.internId))
+            .map(({ internId }) => {
+              const tasks = scopedTasks.filter((task) => task.assignedToId === internId);
+              const completedTasks = tasks.filter((task) => task.status === "Completed").length;
+
+              return {
+                internId,
+                projectName: project.projectName,
+                startDate: project.startDate,
+                endDate: project.endDate,
+                totalTasks: tasks.length,
+                completedTasks,
+                progress: percent(completedTasks, tasks.length),
+                submission: getSubmission(tasks, [project.startDate]),
+              };
+            }),
+        )
+        .sort((a, b) => b.submission.latestAt - a.submission.latestAt),
     };
 
     // ----------------------------------------
@@ -235,6 +271,7 @@ dashboard.get("/getDashboardStats", userAuth, adminAuth, async (req, res) => {
           a.task.dayNumber - b.task.dayNumber,
       );
       const attendanceStats = attendanceByIntern.get(user.id);
+      const assignments = ownSubmissions.map((submission) => submission.task.assignment);
 
       const ownProjects = projects
         .filter((project) => project.interns.some((row) => row.internId === user.id))
@@ -310,7 +347,12 @@ dashboard.get("/getDashboardStats", userAuth, adminAuth, async (req, res) => {
             : learningSummary.completed
               ? "Completed"
               : "Learning",
-          submittedAll: learningSummary.submittedAll,
+          startDate: assignments.map((item) => item.startDate).sort((a, b) => a - b)[0] ?? null,
+          endDate: getLatest(assignments.map((item) => item.endDate)),
+          submission: getSubmission(
+            ownSubmissions,
+            assignments.map((item) => item.startDate),
+          ),
         },
         learningDays: ownSubmissions.map((submission, index) => ({
           day: index + 1,

@@ -74,17 +74,17 @@ const Field = ({
   children?: ReactNode;
 }) => (
   <div className="min-w-0">
-    <p className="mb-2 block text-xs font-bold text-[#5F5C72]">{label}</p>
+    <p className="mb-2 block text-xs font-bold text-gray-500">{label}</p>
 
     {children ?? (
-      <div className="flex h-11 items-center gap-3 rounded-xl border border-[#E8E5DE] bg-[#F6F3EC]/70 px-3 transition-all hover:border-[#1B1934]/20">
+      <div className="flex h-11 items-center gap-3 rounded-xl border border-line bg-surface px-3 transition-all hover:border-ink/20">
         {Icon && (
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white shadow-[0_3px_8px_rgba(27,25,52,0.15)]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy text-white shadow-[0_3px_8px_rgba(27,25,52,0.15)]">
             <Icon size={15} strokeWidth={2} />
           </div>
         )}
 
-        <span className="truncate text-sm font-semibold text-[#1B1934]">
+        <span className="truncate text-sm font-semibold text-ink">
           {value || "Not provided"}
         </span>
       </div>
@@ -202,10 +202,10 @@ export default function InternshipDetails() {
   // COMMON STYLES
 
   const inputStyle =
-    "input input-sm h-10 min-h-0 w-full rounded-xl border border-[#E8E5DE] bg-[#F6F3EC] px-3 text-sm font-medium text-[#1B1934] placeholder:text-[#5F5C72]/70 outline-none transition-all focus:border-[#FF5F2E] focus:bg-white focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:text-[#5F5C72]";
+    "input input-sm h-10 min-h-0 w-full rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink placeholder:text-gray-500/70 outline-none transition-all focus:border-[#FF5F2E] focus:bg-surface focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-card disabled:text-gray-500";
 
   const selectStyle =
-    "select select-sm h-10 min-h-0 w-full rounded-xl border border-[#E8E5DE] bg-[#F6F3EC] px-3 text-sm font-medium text-[#1B1934] outline-none transition-all focus:border-[#FF5F2E] focus:bg-white focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:text-[#5F5C72]";
+    "select select-sm h-10 min-h-0 w-full rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink outline-none transition-all focus:border-[#FF5F2E] focus:bg-surface focus:ring-2 focus:ring-[#FF5F2E]/10 disabled:cursor-not-allowed disabled:bg-card disabled:text-gray-500";
 
   // STATUS COLORS
 
@@ -228,27 +228,27 @@ export default function InternshipDetails() {
           : "border-amber-200 bg-amber-50 text-amber-700";
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-[#EAE6DE] bg-white shadow-[0_4px_20px_rgba(27,25,52,0.05)]">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-line bg-card shadow-[0_4px_20px_rgba(27,25,52,0.05)]">
       {/* BACKGROUND DECORATION */}
 
       <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#FF5F2E]/[0.035] blur-[90px]" />
 
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#1B1934]/[0.035] blur-[90px]" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-ink/[0.035] blur-[90px]" />
 
       {/* HEADER */}
 
-      <div className="relative flex flex-col gap-4 border-b border-[#EAE6DE] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative flex flex-col gap-4 border-b border-line bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-[0_4px_12px_rgba(27,25,52,0.15)]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-white shadow-[0_4px_12px_rgba(27,25,52,0.15)]">
             <BriefcaseBusiness size={21} />
           </div>
 
           <div>
-            <h2 className="text-base font-extrabold text-[#1B1934]">
+            <h2 className="text-base font-extrabold text-ink">
               Internship Details
             </h2>
 
-            <p className="mt-1 text-[11px] text-[#5F5C72]">
+            <p className="mt-1 text-[11px] text-gray-500">
               View and manage your internship information.
             </p>
           </div>
@@ -271,8 +271,8 @@ export default function InternshipDetails() {
             title={isEditing ? "Lock details" : "Edit details"}
             className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all disabled:opacity-50 ${
               isEditing
-                ? "border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
-                : "border-[#FF5F2E]/20 bg-[#FFF1EB] text-[#FF5F2E] hover:border-[#FF5F2E]/50 hover:bg-[#FFE7DC]"
+                ? "border-ink bg-navy text-white hover:bg-[#2E2B4A]"
+                : "border-[#FF5F2E]/20 bg-orange-50 text-[#FF5F2E] hover:border-[#FF5F2E]/50 hover:bg-orange-100"
             }`}
           >
             {isEditing ? <Lock size={15} /> : <Pencil size={15} />}
@@ -288,11 +288,11 @@ export default function InternshipDetails() {
         <div className="mb-5 flex items-center gap-2">
           <Building2 size={17} className="text-[#FF5F2E]" />
 
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1B1934]">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink">
             Internship Information
           </h3>
 
-          <span className="ml-auto text-[10px] font-medium text-[#5F5C72]">
+          <span className="ml-auto text-[10px] font-medium text-gray-500">
             * Editable fields
           </span>
         </div>
@@ -319,10 +319,10 @@ export default function InternshipDetails() {
 
         {/* DURATION INFORMATION */}
 
-        <div className="mb-5 mt-8 flex items-center gap-2 border-t border-[#EAE6DE] pt-6">
+        <div className="mb-5 mt-8 flex items-center gap-2 border-t border-line pt-6">
           <CalendarDays size={17} className="text-[#FF5F2E]" />
 
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1B1934]">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink">
             Duration & Schedule
           </h3>
         </div>
@@ -377,10 +377,10 @@ export default function InternshipDetails() {
 
         {/* PEOPLE INFORMATION */}
 
-        <div className="mb-5 mt-8 flex items-center gap-2 border-t border-[#EAE6DE] pt-6">
+        <div className="mb-5 mt-8 flex items-center gap-2 border-t border-line pt-6">
           <UserRound size={17} className="text-[#FF5F2E]" />
 
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1B1934]">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink">
             Reporting & Mentorship
           </h3>
         </div>
@@ -402,12 +402,12 @@ export default function InternshipDetails() {
         {/* EDIT MODE INFO */}
 
         {isEditing && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#1B1934]/10 bg-[#F0EFF4] p-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white">
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-ink/10 bg-gray-100 p-4">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy text-white">
               <ShieldCheck size={16} />
             </div>
 
-            <p className="text-xs leading-5 text-[#5F5C72]">
+            <p className="text-xs leading-5 text-gray-500">
               You can update your internship status. Other internship
               information is managed by the administrator.
             </p>
@@ -417,12 +417,12 @@ export default function InternshipDetails() {
         {/* ACTION BUTTONS */}
 
         {isEditing && (
-          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-[#EAE6DE] pt-5 sm:flex-row sm:justify-end">
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#E5E2DB] bg-white px-6 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F6F3EC] disabled:opacity-50"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 text-xs font-bold text-gray-500 transition-all hover:bg-card disabled:opacity-50"
             >
               Cancel
             </button>
@@ -447,12 +447,12 @@ export default function InternshipDetails() {
         {/* READ ONLY FOOTER */}
 
         {!isEditing && (
-          <div className="mt-6 flex items-center gap-3 border-t border-[#EAE6DE] pt-5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1B1934] text-white">
+          <div className="mt-6 flex items-center gap-3 border-t border-line pt-5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-navy text-white">
               <Lock size={12} />
             </div>
 
-            <p className="text-[11px] font-medium text-[#5F5C72]">
+            <p className="text-[11px] font-medium text-gray-500">
               Your internship information is protected.
             </p>
           </div>

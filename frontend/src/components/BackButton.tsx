@@ -14,7 +14,7 @@ const BackButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-[#1B1934] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#FF5F2E] disabled:opacity-50"
+    className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#FF5F2E] disabled:opacity-50"
   >
     <ArrowLeft size={17} />
     {label}

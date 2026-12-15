@@ -48,10 +48,10 @@ const initialData: EducationFormData = {
 // COMMON COLORS
 
 const inputStyle =
-  "w-full rounded-xl border border-[#1B1934]/10 bg-[#F6F3EC]/60 px-4 py-3 text-xs font-medium text-[#1B1934] outline-none placeholder:text-[#5F5C72]/70 focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:cursor-not-allowed disabled:bg-[#F6F3EC]/80 disabled:text-[#5F5C72] transition-all duration-300";
+  "w-full rounded-xl border border-ink/10 bg-surface px-4 py-3 text-xs font-medium text-ink outline-none placeholder:text-gray-500/70 focus:border-ink/40 focus:bg-surface focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-card/80 disabled:text-gray-500 transition-all duration-300";
 
 const labelStyle =
-  "mb-2 flex items-center gap-2 text-[11px] font-bold text-[#5F5C72]";
+  "mb-2 flex items-center gap-2 text-[11px] font-bold text-gray-500";
 
 // FormField and SelectField must stay outside EducationDetails: a component
 // defined inside it would be rebuilt on every key press and lose the cursor.
@@ -79,7 +79,7 @@ const FormField = ({
 }) => (
   <label className="group block min-w-0">
     <span className={labelStyle}>
-      <Icon size={14} className="text-[#1B1934]" />
+      <Icon size={14} className="text-ink" />
       {label}
     </span>
 
@@ -98,7 +98,7 @@ const SelectField = ({
 }: FieldProps & { options: string[] }) => (
   <label className="block min-w-0">
     <span className={labelStyle}>
-      <Icon size={14} className="text-[#1B1934]" />
+      <Icon size={14} className="text-ink" />
       {label}
     </span>
 
@@ -227,8 +227,8 @@ export default function EducationDetails() {
   if (!user) {
     return (
       <div className="flex min-h-60 flex-col items-center justify-center gap-3">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1B1934]/20 border-t-[#1B1934]" />
-        <p className="text-sm font-medium text-[#5F5C72]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-ink/20 border-t-ink" />
+        <p className="text-sm font-medium text-gray-500">
           Loading education details...
         </p>
       </div>
@@ -236,10 +236,10 @@ export default function EducationDetails() {
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-[#1B1934]/[0.08] bg-white p-5 shadow-[0_8px_30px_rgba(27,25,52,0.04)] sm:p-7">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-ink/[0.08] bg-card p-5 shadow-[0_8px_30px_rgba(27,25,52,0.04)] sm:p-7">
       {/* BACKGROUND DECORATION */}
 
-      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#1B1934]/[0.04] blur-[90px]" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-ink/[0.04] blur-[90px]" />
 
       <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#C9C6D8]/30 blur-[90px]" />
 
@@ -248,16 +248,16 @@ export default function EducationDetails() {
 
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-white shadow-sm">
               <GraduationCap size={21} />
             </div>
 
             <div>
-              <h2 className="text-base font-extrabold text-[#1B1934]">
+              <h2 className="text-base font-extrabold text-ink">
                 Educational Details
               </h2>
 
-              <p className="mt-1 text-[11px] text-[#5F5C72]">
+              <p className="mt-1 text-[11px] text-gray-500">
                 Manage your academic information and qualifications.
               </p>
             </div>
@@ -270,8 +270,8 @@ export default function EducationDetails() {
             title={isEditing ? "Lock details" : "Edit details"}
             className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-all duration-300 disabled:opacity-50 ${
               isEditing
-                ? "border-[#1B1934]/10 bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
-                : "border-[#FF5F2E]/20 bg-[#FF5F2E]/[0.07] text-[#E94F22] hover:border-[#FF5F2E]/40 hover:bg-[#FF5F2E]/10"
+                ? "border-ink/10 bg-navy text-white hover:bg-[#2E2B4A]"
+                : "border-[#FF5F2E]/20 bg-[#FF5F2E]/[0.07] text-orange-600 hover:border-[#FF5F2E]/40 hover:bg-[#FF5F2E]/10"
             }`}
           >
             {isEditing ? (
@@ -290,9 +290,9 @@ export default function EducationDetails() {
 
         {/* COLLEGE BANNER */}
 
-        <div className="mb-7 rounded-2xl border border-[#1B1934]/[0.08] bg-[#F6F3EC]/60 p-5">
+        <div className="mb-7 rounded-2xl border border-ink/[0.08] bg-surface p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#1B1934] text-white shadow-[0_5px_15px_rgba(27,25,52,0.15)]">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-[0_5px_15px_rgba(27,25,52,0.15)]">
               <School size={30} strokeWidth={1.5} />
             </div>
 
@@ -301,11 +301,11 @@ export default function EducationDetails() {
                 Institution
               </p>
 
-              <h3 className="mt-1 break-words text-base font-extrabold text-[#1B1934]">
+              <h3 className="mt-1 break-words text-base font-extrabold text-ink">
                 {formData.collegeName || "College Name Not Provided"}
               </h3>
 
-              <p className="mt-1 text-[11px] font-medium text-[#5F5C72]">
+              <p className="mt-1 text-[11px] font-medium text-gray-500">
                 {[formData.degree, formData.department]
                   .filter(Boolean)
                   .join(" • ") || "Academic Information"}
@@ -313,7 +313,7 @@ export default function EducationDetails() {
             </div>
 
             <div className="hidden shrink-0 sm:block">
-              <ShieldCheck size={28} className="text-[#1B1934]/60" />
+              <ShieldCheck size={28} className="text-ink/60" />
             </div>
           </div>
         </div>
@@ -323,11 +323,11 @@ export default function EducationDetails() {
         <div className="mb-5 flex items-center gap-3">
           <span className="h-5 w-1 rounded-full bg-[#FF5F2E]" />
 
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1B1934]">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink">
             Academic Information
           </h3>
 
-          <div className="h-px flex-1 bg-[#1B1934]/10" />
+          <div className="h-px flex-1 bg-ink/10" />
         </div>
 
         <form
@@ -472,12 +472,12 @@ export default function EducationDetails() {
           {/* READ ONLY INDICATOR */}
 
           {!isEditing && (
-            <div className="mt-6 flex items-center gap-3 rounded-xl border border-[#1B1934]/[0.08] bg-[#F6F3EC] px-4 py-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934]">
+            <div className="mt-6 flex items-center gap-3 rounded-xl border border-ink/[0.08] bg-surface px-4 py-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy">
                 <Lock size={14} className="text-white" />
               </div>
 
-              <p className="text-[11px] font-medium text-[#5F5C72]">
+              <p className="text-[11px] font-medium text-gray-500">
                 Your academic information is currently in read-only mode. Click
                 Edit Details to make changes.
               </p>
@@ -487,12 +487,12 @@ export default function EducationDetails() {
           {/* ACTION BUTTONS */}
 
           {isEditing && (
-            <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-[#1B1934]/[0.08] pt-6">
+            <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-ink/[0.08] pt-6">
               <button
                 type="button"
                 onClick={handleCancel}
                 disabled={loading}
-                className="flex items-center gap-2 rounded-xl border border-[#1B1934]/10 bg-white px-5 py-2.5 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F6F3EC] disabled:opacity-40"
+                className="flex items-center gap-2 rounded-xl border border-ink/10 bg-surface px-5 py-2.5 text-xs font-bold text-gray-500 transition-all hover:bg-card disabled:opacity-40"
               >
                 <X size={14} />
                 Cancel

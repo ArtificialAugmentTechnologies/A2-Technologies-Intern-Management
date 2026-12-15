@@ -112,16 +112,16 @@ const GenerateAttendanceOTP = () => {
   // --------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934]">
+    <div className="min-h-screen bg-surface text-ink">
       <main className="w-full space-y-6">
         {/* OTP CARD */}
-        <section className="rounded-2xl bg-[#1B1934] p-6 text-white shadow-sm">
+        <section className="rounded-2xl bg-navy p-6 text-white shadow-sm">
           <div className="flex flex-col items-center gap-5">
             <span
               className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
                 isActive
                   ? "bg-green-100 text-green-700"
-                  : "bg-[#FFF0E6] text-[#C2410C]"
+                  : "bg-orange-50 text-orange-700"
               }`}
             >
               <span
@@ -136,7 +136,7 @@ const GenerateAttendanceOTP = () => {
               {(otp || "------").split("").map((digit, index) => (
                 <div
                   key={index}
-                  className="flex h-12 w-10 items-center justify-center rounded-lg bg-[#FFE4D5] text-2xl sm:h-16 sm:w-14 sm:text-3xl font-bold text-[#1B1934]"
+                  className="flex h-12 w-10 items-center justify-center rounded-lg bg-orange-100 text-2xl sm:h-16 sm:w-14 sm:text-3xl font-bold text-ink"
                 >
                   {digit}
                 </div>
@@ -144,7 +144,7 @@ const GenerateAttendanceOTP = () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-              <p className="flex items-center gap-2 text-sm text-gray-300">
+              <p className="flex items-center gap-2 text-sm text-[#C9C6D8]">
                 <Timer size={18} className="text-white" />
                 Valid for
                 <b className="w-10 text-xl text-[#FF5F2E]">{timeLeft}s</b>

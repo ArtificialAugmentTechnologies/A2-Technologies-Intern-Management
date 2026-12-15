@@ -2,7 +2,7 @@
 /*
  * The portal has one fixed brand look. Without this, daisyUI switches its base
  * text/input colours when the device is in dark mode, which turns text light on
- * our white cards and inputs.
+ * our light cards and inputs.
  */
 @plugin "daisyui" {
   themes: light --default;
@@ -12,7 +12,7 @@
  * A² Technologies brand colours (Brand & Organisation Guide, Dec 2026).
  *   Ink Navy        #1B1934  primary: headings, text, dark backgrounds
  *   Augment Orange  #FF5F2E  accent: buttons, highlights (use sparingly)
- *   Cream           #F6F3EC  page backgrounds, text on navy
+ *   Cream           #F6F3EC  cards on the white page (bg-card), text on navy
  *   Tagline Grey    #5F5C72  captions on light
  *   Lavender Grey   #C9C6D8  captions on navy
  *
@@ -26,6 +26,13 @@
   --color-brand-cream: #f6f3ec;
   --color-brand-grey: #5f5c72;
   --color-brand-lavender: #c9c6d8;
+
+  /* What a colour is used for. The dark theme below changes these. */
+  --color-surface: #ffffff; /* page, inputs, boxes inside cards */
+  --color-card: #f6f3ec;
+  --color-ink: #1b1934; /* text */
+  --color-navy: #1b1934; /* buttons, banners, table headings */
+  --color-line: #dedbd0;
 
   /* Augment Orange scale (500 = brand orange) */
   --color-orange-50: #fff3ee;
@@ -66,10 +73,183 @@
   --color-slate-950: #121024;
 }
 
+/* Every table keeps each cell on one line and scrolls sideways when the screen
+   is too small. A long text cell can still wrap with a whitespace-* class. */
+@layer base {
+  th,
+  td {
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+}
+
+/* The one look for every table in the portal: navy heading with bold white
+   letters, white rows, and the same grey letters in every cell. Outside a layer
+   on purpose, so it wins over the default table styles. */
+.data-table thead tr {
+  background: var(--color-navy);
+}
+
+.data-table th {
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.data-table tbody {
+  background: var(--color-surface);
+}
+
+.data-table td {
+  color: var(--color-gray-600);
+  font-size: 0.875rem;
+}
+
+:root {
+  --chart-attendance: #2563eb;
+}
+
+/* Dark theme: DashboardLayout puts "dark" on <html>. It stops at #root, so the
+   documents for colleges (shown outside #root) always stay white. */
+html.dark {
+  color-scheme: dark;
+  background: #14122a;
+}
+
+html.dark body {
+  background: #14122a;
+}
+
+html.dark body > :not(#root) {
+  color-scheme: light;
+}
+
+html.dark #root {
+  --color-surface: #14122a;
+  --color-card: #211e3e;
+  --color-ink: #f3f1fa;
+  --color-navy: #3a3668;
+  --color-line: #3b3760;
+
+  --color-gray-50: #1b1934;
+  --color-gray-100: #2c2950;
+  --color-gray-200: #3b3760;
+  --color-gray-300: #57527f;
+  --color-gray-400: #a5a1bd;
+  --color-gray-500: #b7b3cc;
+  --color-gray-600: #cdcadd;
+  --color-gray-700: #dedced;
+  --color-slate-100: #2c2950;
+  --color-slate-200: #3b3760;
+  --color-slate-400: #a5a1bd;
+  --color-slate-500: #b7b3cc;
+  --color-slate-600: #cdcadd;
+  --color-slate-700: #dedced;
+
+  --color-orange-50: #3b2230;
+  --color-orange-100: #4a2730;
+  --color-orange-200: #6b3532;
+  --color-orange-300: #8a4434;
+  --color-emerald-50: #143534;
+  --color-emerald-100: #17403a;
+  --color-emerald-200: #1f5a4c;
+  --color-emerald-300: #2a7561;
+  --color-green-50: #143534;
+  --color-green-100: #17403a;
+  --color-green-200: #1f5a4c;
+  --color-blue-50: #1c2c55;
+  --color-blue-100: #213566;
+  --color-blue-200: #2c4684;
+  --color-blue-300: #3a5aa3;
+  --color-violet-100: #35276b;
+  --color-violet-300: #57429c;
+  --color-red-50: #3f1f33;
+  --color-red-100: #4d2338;
+  --color-red-200: #6f2f45;
+  --color-rose-50: #3f1f33;
+  --color-rose-100: #4d2338;
+  --color-rose-200: #6f2f45;
+  --color-amber-50: #3a2d25;
+  --color-amber-100: #493826;
+  --color-amber-200: #6a5029;
+  --color-cyan-50: #143548;
+  --color-cyan-200: #1f5a73;
+
+  --chart-attendance: #7fb0ff;
+
+  /* daisyUI inputs, drop-downs, buttons and tables */
+  --color-base-100: #14122a;
+  --color-base-200: #211e3e;
+  --color-base-300: #3b3760;
+  --color-base-content: #f3f1fa;
+
+  color: var(--color-ink);
+}
+
+/* Coloured letters get a lighter shade on dark. Only the text classes change,
+   so buttons filled with the same colour keep theirs. */
+html.dark #root {
+  .text-orange-600,
+  .text-orange-700,
+  .text-orange-800,
+  .text-orange-900 {
+    --color-orange-600: #ff9470;
+    --color-orange-700: #ff9470;
+    --color-orange-800: #ffb59b;
+    --color-orange-900: #ffb59b;
+  }
+  .text-emerald-600,
+  .text-emerald-700,
+  .text-emerald-800,
+  .text-green-600,
+  .text-green-700,
+  .text-green-800 {
+    --color-emerald-600: #4ade9f;
+    --color-emerald-700: #4ade9f;
+    --color-emerald-800: #6ee7b7;
+    --color-green-600: #4ade9f;
+    --color-green-700: #4ade9f;
+    --color-green-800: #6ee7b7;
+  }
+  .text-blue-600,
+  .text-blue-700,
+  .text-cyan-700 {
+    --color-blue-600: #7fb0ff;
+    --color-blue-700: #8fbaff;
+    --color-cyan-700: #67e8f9;
+  }
+  .text-violet-700 {
+    --color-violet-700: #c4b5fd;
+  }
+  .text-red-500,
+  .text-red-600,
+  .text-red-700,
+  .text-rose-500,
+  .text-rose-600,
+  .text-rose-700,
+  .text-rose-800 {
+    --color-red-500: #ff8087;
+    --color-red-600: #ff8087;
+    --color-red-700: #ffa3a8;
+    --color-rose-500: #ff8087;
+    --color-rose-600: #ff8087;
+    --color-rose-700: #ffa3a8;
+    --color-rose-800: #ffa3a8;
+  }
+  .text-amber-700 {
+    --color-amber-700: #fbbf24;
+  }
+}
+
 /* Printing an open attendance summary or progress report prints only that
    document. */
 @media print {
   body:has(> :is(.attendance-summary, .report-overlay)) #root {
     display: none;
+  }
+
+  html.dark,
+  html.dark body {
+    background: #fff;
   }
 }

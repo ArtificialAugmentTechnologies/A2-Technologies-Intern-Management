@@ -84,7 +84,9 @@ Do **not** run `prisma migrate reset` or `prisma db push --force-reset` against 
 
 Admin menu **Progress Reports**: choose the week (ending Saturday), open an intern, fill in the fields on the right, **Save**, then **Print / Save as PDF**. Attendance, learning, projects and mock interviews come from the portal; a saved report only changes with **Update from Portal**. Interns see their saved reports under **My Report**.
 
-Demo interns (names ending in "(Demo)"): `node scripts/dummy-interns.js add` / `remove`. Remove them before real use.
+Reports are made for full time interns only.
+
+Demo interns (4, 15 and 45 days types; tagged `legacy = {"dummy": true}`): `node scripts/dummy-interns.js add` / `remove`. Remove them before real use.
 
 ## Authentication
 

@@ -12,7 +12,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import BASE_URL from "../constant";
-import { getDomainName } from "../internOptions";
+import { getDomainName, TYPE_COLORS } from "../internOptions";
 
 type Attendance = "Present" | "Absent";
 
@@ -38,10 +38,10 @@ interface WeekData {
 }
 
 const TYPES = [
-  { id: "fulltime", title: "Full Time Interns", icon: UserRoundCheck },
-  { id: "45days", title: "45 Days Internship", icon: CalendarDays },
-  { id: "15days", title: "15 Days Internship", icon: CalendarCheck },
   { id: "4days", title: "4 Days Internship", icon: CalendarClock },
+  { id: "15days", title: "15 Days Internship", icon: CalendarCheck },
+  { id: "45days", title: "45 Days Internship", icon: CalendarDays },
+  { id: "fulltime", title: "Full Time Interns", icon: UserRoundCheck },
 ];
 
 // Optional scores shown in the college progress report.
@@ -57,7 +57,7 @@ const SKILLS = [
 const STATUS_STYLES: Record<string, string> = {
   Completed: "bg-green-100 text-green-700",
   Absent: "bg-red-100 text-red-600",
-  Pending: "bg-[#FFF0E6] text-[#C2410C]",
+  Pending: "bg-orange-50 text-orange-700",
 };
 
 const getStatus = ({ interview }: InterviewIntern) =>
@@ -84,7 +84,7 @@ const formatWeek = (week: string) =>
   `${formatDate(week)} - ${formatDate(addDays(week, 6))}`;
 
 const field =
-  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#1B1934] outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
+  "w-full rounded-xl border border-gray-200 bg-surface px-4 py-3 text-sm text-ink outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
 
 export default function ManageMockInterview() {
   const [data, setData] = useState<WeekData | null>(null);
@@ -127,7 +127,7 @@ export default function ManageMockInterview() {
 
   if (error || !data) {
     return (
-      <p className="rounded-2xl bg-white p-10 text-center text-sm text-gray-500">
+      <p className="rounded-2xl bg-card p-10 text-center text-sm text-gray-500">
         {error || "Loading mock interviews..."}
       </p>
     );
@@ -144,7 +144,7 @@ export default function ManageMockInterview() {
   const isCurrentWeek = data.week === data.currentWeek;
 
   return (
-    <div className="space-y-6 text-[#1B1934]">
+    <div className="space-y-6 text-ink">
       {/* THE FOUR INTERNSHIP TYPES */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {TYPES.map(({ id, title, icon: Icon }) => {
@@ -152,6 +152,7 @@ export default function ManageMockInterview() {
           const completed = members.filter(
             (item) => getStatus(item) === "Completed",
           ).length;
+          const colors = TYPE_COLORS[id];
 
           return (
             <button
@@ -160,31 +161,29 @@ export default function ManageMockInterview() {
               aria-pressed={type === id}
               title={type === id ? "Show all types" : `Show only ${title}`}
               onClick={() => setType(type === id ? "" : id)}
-              className={`rounded-2xl border bg-white p-5 text-left transition hover:border-orange-300 hover:shadow-lg ${
-                type === id
-                  ? "border-[#FF5F2E] ring-2 ring-[#FF5F2E]/20"
-                  : "border-[#C9C6D8]"
+              className={`rounded-2xl border p-5 text-left transition hover:shadow-lg ${colors.box} ${
+                type === id ? "ring-2 ring-[#FF5F2E]" : ""
               }`}
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-white">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
                   <Icon size={21} />
                 </span>
-                <h3 className="font-bold">{title}</h3>
+                <h3 className={`font-bold ${colors.text}`}>{title}</h3>
               </div>
 
-              <p className="mt-4 text-3xl font-bold">
+              <p className={`mt-4 text-3xl font-bold ${colors.text}`}>
                 {completed}
-                <span className="text-lg text-[#5F5C72]">
+                <span className="text-lg text-gray-500">
                   {" "}
                   / {members.length}
                 </span>
               </p>
-              <p className="text-sm text-[#5F5C72]">
+              <p className="text-sm text-gray-500">
                 completed {isCurrentWeek ? "this week" : formatWeek(data.week)}
               </p>
 
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#F0EEF7]">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface">
                 <div
                   className="h-full rounded-full bg-green-600"
                   style={{
@@ -202,7 +201,7 @@ export default function ManageMockInterview() {
       </div>
 
       {/* WEEKLY INTERVIEWS */}
-      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-card">
         <div className="flex flex-wrap items-center justify-between gap-4 p-5">
           <h2 className="text-lg font-bold">Weekly Mock Interview</h2>
 
@@ -211,13 +210,13 @@ export default function ManageMockInterview() {
               type="button"
               aria-label="Previous week"
               onClick={() => setWeek(addDays(data.week, -7))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1934] text-white transition hover:bg-[#FF5F2E]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white transition hover:bg-[#FF5F2E]"
             >
               <ChevronLeft size={18} />
             </button>
             <p className="min-w-40 text-center text-sm font-bold">
               {formatWeek(data.week)}
-              <span className="block text-xs font-normal text-[#5F5C72]">
+              <span className="block text-xs font-normal text-gray-500">
                 {isCurrentWeek ? "This week" : data.week.slice(0, 4)}
               </span>
             </p>
@@ -226,7 +225,7 @@ export default function ManageMockInterview() {
               aria-label="Next week"
               disabled={isCurrentWeek}
               onClick={() => setWeek(addDays(data.week, 7))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1934] text-white transition hover:bg-[#FF5F2E] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white transition hover:bg-[#FF5F2E] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight size={18} />
             </button>
@@ -261,9 +260,9 @@ export default function ManageMockInterview() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[950px] text-left text-sm">
+          <table className="data-table w-full min-w-[950px] text-left text-sm">
             <thead>
-              <tr className="border-y border-gray-200 bg-[#F6F3EC]">
+              <tr>
                 {[
                   "#",
                   "Intern ID",
@@ -275,7 +274,7 @@ export default function ManageMockInterview() {
                   "Total Completed",
                   "Action",
                 ].map((heading) => (
-                  <th key={heading} className="px-5 py-4 text-xs font-bold">
+                  <th key={heading} className="px-5 py-4">
                     {heading}
                   </th>
                 ))}
@@ -286,12 +285,12 @@ export default function ManageMockInterview() {
                 const internStatus = getStatus(intern);
 
                 return (
-                  <tr key={intern._id} className="border-b border-gray-100">
-                    <td className="px-5 py-4 text-gray-600">{index + 1}</td>
-                    <td className="px-5 py-4 text-gray-600">
+                  <tr key={intern._id} className="border-b border-gray-200">
+                    <td className="px-5 py-4">{index + 1}</td>
+                    <td className="px-5 py-4">
                       {intern.internId || "-"}
                     </td>
-                    <td className="px-5 py-4 font-bold">{intern.name}</td>
+                    <td className="px-5 py-4">{intern.name}</td>
                     <td
                       className="px-5 py-4"
                       title={getDomainName(intern.domain)}
@@ -305,15 +304,15 @@ export default function ManageMockInterview() {
                         {internStatus}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-bold">
+                    <td className="px-5 py-4">
                       {internStatus === "Completed"
                         ? `${intern.interview?.score} / 10`
                         : "-"}
                     </td>
-                    <td className="max-w-72 whitespace-pre-line break-words px-5 py-4 text-gray-600">
+                    <td className="max-w-72 whitespace-pre-line break-words px-5 py-4">
                       {intern.interview?.feedback || "-"}
                     </td>
-                    <td className="px-5 py-4 font-bold">
+                    <td className="px-5 py-4">
                       {intern.completedCount}
                     </td>
                     <td className="px-5 py-4">
@@ -323,7 +322,7 @@ export default function ManageMockInterview() {
                         <button
                           type="button"
                           onClick={() => setSelected(intern)}
-                          className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1B1934] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#FF5F2E]"
+                          className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-blue-100 px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-blue-200"
                         >
                           <ClipboardCheck size={15} />
                           Give Feedback
@@ -426,9 +425,9 @@ function InterviewForm({
     >
       <form
         onSubmit={handleSubmit}
-        className="m-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="m-auto w-full max-w-lg overflow-hidden rounded-2xl bg-card shadow-2xl"
       >
-        <div className="bg-[#1B1934] px-6 py-4 text-white">
+        <div className="bg-navy px-6 py-4 text-white">
           <h2 id="interview-title" className="text-lg font-bold">
             {intern.name}
           </h2>
@@ -498,7 +497,7 @@ function InterviewForm({
                 </legend>
                 <div className="mt-2 grid grid-cols-2 gap-3">
                   {SKILLS.map((skill) => (
-                    <label key={skill} className="text-xs text-[#5F5C72]">
+                    <label key={skill} className="text-xs text-gray-500">
                       {skill}
                       <input
                         type="number"
@@ -519,7 +518,7 @@ function InterviewForm({
                 </div>
               </fieldset>
 
-              <p className="rounded-xl bg-[#FFF0E6] px-4 py-3 text-sm">
+              <p className="rounded-xl bg-orange-50 px-4 py-3 text-sm">
                 Please check before saving. Score and feedback can be given only
                 once and cannot be changed later.
               </p>
@@ -531,7 +530,7 @@ function InterviewForm({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-xl border border-gray-300 px-4 py-3 text-sm font-bold transition hover:bg-[#F6F3EC] disabled:opacity-50"
+              className="rounded-xl border border-gray-300 px-4 py-3 text-sm font-bold transition hover:bg-surface disabled:opacity-50"
             >
               Cancel
             </button>

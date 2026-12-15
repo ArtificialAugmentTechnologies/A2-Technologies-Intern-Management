@@ -33,6 +33,7 @@ import type { RootState } from "../store/store";
 import { useNavigate, useSearchParams } from "react-router";
 import { SUBMISSION_REVIEWED_EVENT } from "../constant";
 import ProfilePhoto from "../ProfilePhoto";
+import A2Text from "../A2Text";
 
 // ==========================================
 // CONFIG
@@ -219,12 +220,12 @@ const StatCard = ({
   icon: Icon,
   iconStyle,
 }: StatCardProps) => (
-  <div className="group rounded-2xl border border-[#EAE7E0] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+  <div className="group rounded-2xl border border-line bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
     <div className="flex items-start justify-between gap-3">
       <div>
         <p className="text-sm font-medium text-slate-500">{title}</p>
 
-        <h3 className="mt-3 text-3xl font-bold tracking-tight text-[#1B1934]">
+        <h3 className="mt-3 text-3xl font-bold tracking-tight text-ink">
           {value}
         </h3>
 
@@ -541,13 +542,13 @@ const AdminLearningSubmissions = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[65vh] flex-col items-center justify-center gap-4 bg-[#F6F3EC]">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm">
+      <div className="flex min-h-[65vh] flex-col items-center justify-center gap-4 bg-surface">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-card shadow-sm">
           <Loader2 size={32} className="animate-spin text-[#FF5F2E]" />
         </div>
 
         <div className="text-center">
-          <p className="font-semibold text-[#1B1934]">
+          <p className="font-semibold text-ink">
             Loading learning submissions
           </p>
 
@@ -565,13 +566,13 @@ const AdminLearningSubmissions = () => {
 
   if (!userLoaded || !isAdmin) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-[#F6F3EC] px-4">
-        <div className="w-full max-w-md rounded-3xl border border-[#EAE7E0] bg-white p-8 text-center shadow-sm">
+      <div className="flex min-h-[70vh] items-center justify-center bg-surface px-4">
+        <div className="w-full max-w-md rounded-3xl border border-line bg-card p-8 text-center shadow-sm">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <LockKeyhole size={30} />
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-[#1B1934]">
+          <h2 className="mt-5 text-xl font-bold text-ink">
             {!userLoaded ? "Login Required" : "Admin Access Only"}
           </h2>
 
@@ -581,9 +582,9 @@ const AdminLearningSubmissions = () => {
               : "This page is available only for authorized admin accounts."}
           </p>
 
-          <div className="mt-5 rounded-xl bg-[#FAF9F6] p-3 text-left">
+          <div className="mt-5 rounded-xl bg-surface p-3 text-left">
             <p className="text-xs text-slate-400">Current account role</p>
-            <p className="mt-1 font-semibold text-[#1B1934]">
+            <p className="mt-1 font-semibold text-ink">
               {user?.role || "Not available"}
             </p>
           </div>
@@ -599,7 +600,7 @@ const AdminLearningSubmissions = () => {
   // ========================================
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1500px] space-y-7">
         {/* HEADER */}
 
@@ -614,7 +615,7 @@ const AdminLearningSubmissions = () => {
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#1B1934] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Submitted Learning Tasks
             </h1>
 
@@ -628,7 +629,7 @@ const AdminLearningSubmissions = () => {
             type="button"
             onClick={() => fetchSubmissions(true)}
             disabled={refreshing}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#1B1934] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-60 md:self-center"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-60 md:self-center"
           >
             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
             {refreshing ? "Refreshing..." : "Refresh"}
@@ -670,7 +671,7 @@ const AdminLearningSubmissions = () => {
             title="Total Submissions"
             value={summary.totalSubmissions}
             icon={ClipboardList}
-            iconStyle="bg-[#F0EFF4] text-[#1B1934]"
+            iconStyle="bg-gray-100 text-ink"
             description="All submitted learning tasks"
           />
 
@@ -701,14 +702,14 @@ const AdminLearningSubmissions = () => {
 
         {/* SUBMISSIONS TABLE */}
 
-        <div className="overflow-hidden rounded-2xl border border-[#EAE7E0] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
           {/* TABLE HEADER */}
 
-          <div className="border-b border-[#F0EEE9] p-5 sm:p-6">
+          <div className="border-b border-line p-5 sm:p-6">
             <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-[#1B1934]">
+                  <h2 className="text-lg font-bold text-ink">
                     All Submissions
                   </h2>
 
@@ -736,14 +737,14 @@ const AdminLearningSubmissions = () => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search intern, task..."
-                    className="w-full rounded-xl border border-[#E8E5DE] bg-[#FAF9F6] py-3 pl-10 pr-4 text-sm outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100 sm:w-64"
+                    className="w-full rounded-xl border border-line bg-surface py-3 pl-10 pr-4 text-sm outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100 sm:w-64"
                   />
 
                   {search && (
                     <button
                       type="button"
                       onClick={() => setSearch("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1B1934]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-ink"
                     >
                       <X size={15} />
                     </button>
@@ -763,7 +764,7 @@ const AdminLearningSubmissions = () => {
                     onChange={(e) =>
                       setStatusFilter(e.target.value as StatusFilter)
                     }
-                    className="w-full appearance-none rounded-xl border border-[#E8E5DE] bg-[#FAF9F6] py-3 pl-9 pr-9 text-sm font-medium text-[#1B1934] outline-none focus:border-[#FF5F2E] sm:w-48"
+                    className="w-full appearance-none rounded-xl border border-line bg-surface py-3 pl-9 pr-9 text-sm font-medium text-ink outline-none focus:border-[#FF5F2E] sm:w-48"
                   >
                     <option value="All">All Status</option>
                     <option value="Submitted">Pending Review</option>
@@ -779,11 +780,11 @@ const AdminLearningSubmissions = () => {
 
           {filteredSubmissions.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-5 py-20 text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F6F3EC] text-slate-400">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-slate-400">
                 <FileText size={30} />
               </div>
 
-              <h3 className="text-base font-bold text-[#1B1934]">
+              <h3 className="text-base font-bold text-ink">
                 {submissions.length === 0
                   ? "No submissions yet"
                   : "No matching submissions"}
@@ -802,7 +803,7 @@ const AdminLearningSubmissions = () => {
                     setSearch("");
                     setStatusFilter("All");
                   }}
-                  className="mt-4 rounded-lg bg-[#1B1934] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
+                  className="mt-4 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
                 >
                   Clear Filters
                 </button>
@@ -810,9 +811,9 @@ const AdminLearningSubmissions = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] text-left">
-                <thead className="bg-[#FAF9F6]">
-                  <tr className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <table className="data-table w-full min-w-[1050px] text-left">
+                <thead>
+                  <tr>
                     <th className="px-6 py-4">Intern</th>
                     <th className="px-6 py-4">Assignment</th>
                     <th className="px-6 py-4">Learning Task</th>
@@ -822,11 +823,11 @@ const AdminLearningSubmissions = () => {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#F0EEE9]">
+                <tbody className="divide-y divide-line">
                   {filteredSubmissions.map((item) => (
                     <tr
                       key={`${item.submissionId}-${item.taskId}-${item.intern?._id}`}
-                      className="transition hover:bg-[#FFFCF8]"
+                      className="transition hover:bg-card"
                     >
                       {/* INTERN */}
 
@@ -837,7 +838,7 @@ const AdminLearningSubmissions = () => {
                             alt={getInternName(item.intern)}
                             className="h-10 w-10 rounded-full object-cover"
                             fallback={
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1B1934] text-sm font-bold text-white">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
                                 {getInternName(item.intern)
                                   .charAt(0)
                                   .toUpperCase()}
@@ -846,16 +847,16 @@ const AdminLearningSubmissions = () => {
                           />
 
                           <div>
-                            <p className="text-sm font-bold text-[#1B1934]">
+                            <p>
                               {getInternName(item.intern)}
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs">
                               {item.intern?.email || "No email"}
                             </p>
 
                             {item.intern?.internId && (
-                              <p className="mt-1 text-[11px] font-semibold text-[#FF5F2E]">
+                              <p className="mt-1 text-xs">
                                 {item.intern.internId}
                               </p>
                             )}
@@ -866,13 +867,13 @@ const AdminLearningSubmissions = () => {
                       {/* ASSIGNMENT */}
 
                       <td className="px-6 py-5">
-                        <p className="max-w-[200px] truncate text-sm font-semibold text-[#1B1934]">
+                        <p className="max-w-[200px] truncate">
                           {item.assignmentName || "Untitled Assignment"}
                         </p>
 
-                        <span className="mt-2 inline-flex rounded-md bg-[#F0EFF4] px-2 py-1 text-[10px] font-bold text-[#1B1934]">
+                        <p className="mt-1 text-xs">
                           {item.assignmentType || "Daily"}
-                        </span>
+                        </p>
                       </td>
 
                       {/* TASK */}
@@ -884,11 +885,11 @@ const AdminLearningSubmissions = () => {
                           </div>
 
                           <div>
-                            <p className="text-sm font-semibold text-[#1B1934]">
+                            <p>
                               Day {String(item.taskNumber).padStart(2, "0")}
                             </p>
 
-                            <p className="mt-1 max-w-[180px] truncate text-xs text-slate-500">
+                            <p className="mt-1 max-w-[180px] truncate text-xs">
                               {item.taskTitle || "Untitled Task"}
                             </p>
                           </div>
@@ -898,8 +899,8 @@ const AdminLearningSubmissions = () => {
                       {/* SUBMITTED DATE */}
 
                       <td className="px-6 py-5">
-                        <div className="flex items-center gap-2 text-sm text-slate-600">
-                          <CalendarDays size={15} className="text-slate-400" />
+                        <div className="flex items-center gap-2">
+                          <CalendarDays size={15} />
                           {formatDate(item.submittedAt)}
                         </div>
                       </td>
@@ -919,7 +920,7 @@ const AdminLearningSubmissions = () => {
                             setSelectedSubmission(item);
                             setReviewFeedback("");
                           }}
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#1B1934] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#FF5F2E]"
+                          className="inline-flex items-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#FF5F2E]"
                         >
                           <Eye size={14} />
                           Review
@@ -935,21 +936,21 @@ const AdminLearningSubmissions = () => {
 
           {/* FOOTER */}
 
-          <div className="flex flex-col justify-between gap-2 border-t border-[#F0EEE9] bg-[#FAF9F6] px-6 py-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-2 border-t border-line bg-surface px-6 py-4 sm:flex-row sm:items-center">
             <p className="text-xs text-slate-500">
               Showing{" "}
-              <span className="font-semibold text-[#1B1934]">
+              <span className="font-semibold text-ink">
                 {filteredSubmissions.length}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-[#1B1934]">
+              <span className="font-semibold text-ink">
                 {submissions.length}
               </span>{" "}
               submissions
             </p>
 
             <p className="text-xs font-medium text-slate-400">
-              A2 Technologies · Learning Management
+              <A2Text text="A2 Technologies · Learning Management" />
             </p>
           </div>
         </div>
@@ -965,12 +966,12 @@ const AdminLearningSubmissions = () => {
           onClick={closeModal}
         >
           <div
-            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-[#F6F3EC] shadow-2xl"
+            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-surface shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* MODAL HEADER */}
 
-            <div className="sticky top-0 z-10 flex items-center justify-between bg-[#1B1934] px-5 py-5 text-white sm:px-6">
+            <div className="sticky top-0 z-10 flex items-center justify-between bg-navy px-5 py-5 text-white sm:px-6">
               <div>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#FF5F2E]">
                   <ClipboardList size={15} />
@@ -994,14 +995,14 @@ const AdminLearningSubmissions = () => {
             <div className="space-y-5 p-4 sm:p-6">
               {/* INTERN PROFILE */}
 
-              <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <ProfilePhoto
                     src={selectedSubmission.intern?.profilePhoto}
                     alt={getInternName(selectedSubmission.intern)}
                     className="h-14 w-14 rounded-2xl object-cover"
                     fallback={
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1B1934] text-xl font-bold text-white">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-xl font-bold text-white">
                         {getInternName(selectedSubmission.intern)
                           .charAt(0)
                           .toUpperCase()}
@@ -1010,7 +1011,7 @@ const AdminLearningSubmissions = () => {
                   />
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-bold text-[#1B1934]">
+                    <h3 className="text-lg font-bold text-ink">
                       {getInternName(selectedSubmission.intern)}
                     </h3>
 
@@ -1034,10 +1035,10 @@ const AdminLearningSubmissions = () => {
 
               {/* ASSIGNMENT INFORMATION */}
 
-              <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <BookOpen size={18} className="text-[#FF5F2E]" />
-                  <h3 className="font-bold text-[#1B1934]">
+                  <h3 className="font-bold text-ink">
                     Assignment Information
                   </h3>
                 </div>
@@ -1045,35 +1046,35 @@ const AdminLearningSubmissions = () => {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <p className="text-xs text-slate-400">Assignment Name</p>
-                    <p className="mt-1 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-semibold text-ink">
                       {selectedSubmission.assignmentName || "Not available"}
                     </p>
                   </div>
 
                   <div>
                     <p className="text-xs text-slate-400">Assignment Type</p>
-                    <p className="mt-1 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-semibold text-ink">
                       {selectedSubmission.assignmentType || "Not available"}
                     </p>
                   </div>
 
                   <div>
                     <p className="text-xs text-slate-400">Start Date</p>
-                    <p className="mt-1 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-semibold text-ink">
                       {formatDate(selectedSubmission.assignmentStartDate)}
                     </p>
                   </div>
 
                   <div>
                     <p className="text-xs text-slate-400">End Date</p>
-                    <p className="mt-1 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-semibold text-ink">
                       {formatDate(selectedSubmission.assignmentEndDate)}
                     </p>
                   </div>
 
                   <div>
                     <p className="text-xs text-slate-400">Total Days</p>
-                    <p className="mt-1 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-semibold text-ink">
                       {selectedSubmission.totalDays ?? "Not available"}
                     </p>
                   </div>
@@ -1082,15 +1083,15 @@ const AdminLearningSubmissions = () => {
 
               {/* TASK INFORMATION */}
 
-              <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <ClipboardList size={18} className="text-[#FF5F2E]" />
-                  <h3 className="font-bold text-[#1B1934]">Submitted Task</h3>
+                  <h3 className="font-bold text-ink">Submitted Task</h3>
                 </div>
 
-                <div className="rounded-xl bg-[#F6F3EC] p-4">
+                <div className="rounded-xl bg-surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg bg-[#1B1934] px-3 py-1.5 text-xs font-bold text-white">
+                    <span className="rounded-lg bg-navy px-3 py-1.5 text-xs font-bold text-white">
                       DAY{" "}
                       {String(selectedSubmission.taskNumber).padStart(2, "0")}
                     </span>
@@ -1100,7 +1101,7 @@ const AdminLearningSubmissions = () => {
                     </span>
                   </div>
 
-                  <h4 className="mt-4 text-base font-bold text-[#1B1934]">
+                  <h4 className="mt-4 text-base font-bold text-ink">
                     {selectedSubmission.taskTitle}
                   </h4>
 
@@ -1113,16 +1114,16 @@ const AdminLearningSubmissions = () => {
 
               {/* GITHUB REPOSITORY */}
 
-              <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-4 flex items-center gap-2">
-                  <Code2 size={19} className="text-[#1B1934]" />
-                  <h3 className="font-bold text-[#1B1934]">
+                  <Code2 size={19} className="text-ink" />
+                  <h3 className="font-bold text-ink">
                     GitHub Repository
                   </h3>
                 </div>
 
-                <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#EAE7E0] bg-[#FAF9F6] p-4 sm:flex-row sm:items-center">
-                  <p className="break-all text-sm font-medium text-[#1B1934]">
+                <div className="flex flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+                  <p className="break-all text-sm font-medium text-ink">
                     {selectedSubmission.repositoryUrl}
                   </p>
 
@@ -1138,22 +1139,22 @@ const AdminLearningSubmissions = () => {
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-[#FAF9F6] p-3">
+                  <div className="rounded-xl bg-surface p-3">
                     <p className="flex items-center gap-1.5 text-xs text-slate-400">
                       <CalendarCheck size={13} />
                       Submitted On
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-2 text-sm font-semibold text-ink">
                       {formatDateTime(selectedSubmission.submittedAt)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#FAF9F6] p-3">
+                  <div className="rounded-xl bg-surface p-3">
                     <p className="flex items-center gap-1.5 text-xs text-slate-400">
                       <Clock3 size={13} />
                       Last Reviewed
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-[#1B1934]">
+                    <p className="mt-2 text-sm font-semibold text-ink">
                       {formatDateTime(selectedSubmission.reviewedAt)}
                     </p>
                   </div>
@@ -1164,10 +1165,10 @@ const AdminLearningSubmissions = () => {
 
               {(selectedSubmission.adminFeedback ||
                 selectedSubmission.score !== null) && (
-                <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+                <div className="rounded-2xl border border-line bg-card p-5">
                   <div className="mb-3 flex items-center gap-2">
                     <MessageSquare size={18} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">Admin Review</h3>
+                    <h3 className="font-bold text-ink">Admin Review</h3>
                   </div>
 
                   {selectedSubmission.adminFeedback && (
@@ -1177,7 +1178,7 @@ const AdminLearningSubmissions = () => {
                   )}
 
                   {selectedSubmission.score !== null && (
-                    <p className="mt-3 flex items-center gap-2 text-sm font-bold text-[#1B1934]">
+                    <p className="mt-3 flex items-center gap-2 text-sm font-bold text-ink">
                       <CircleCheck size={16} className="text-emerald-600" />
                       Score: {selectedSubmission.score}
                     </p>
@@ -1187,16 +1188,16 @@ const AdminLearningSubmissions = () => {
 
               {/* PREVIOUS ATTEMPTS */}
 
-              <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <RotateCcw size={18} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">
+                    <h3 className="font-bold text-ink">
                       Previous Attempts
                     </h3>
                   </div>
 
-                  <span className="rounded-full bg-[#F6F3EC] px-3 py-1 text-xs font-bold text-slate-600">
+                  <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-slate-600">
                     {selectedSubmission.attempts?.length || 0} attempts
                   </span>
                 </div>
@@ -1206,10 +1207,10 @@ const AdminLearningSubmissions = () => {
                     {selectedSubmission.attempts.map((attempt, index) => (
                       <div
                         key={`${attempt.submittedAt || index}-${index}`}
-                        className="rounded-xl border border-[#F0EEE9] bg-[#FAF9F6] p-4"
+                        className="rounded-xl border border-line bg-surface p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-bold text-[#1B1934]">
+                          <p className="text-sm font-bold text-ink">
                             Attempt {index + 1}
                           </p>
                           <StatusBadge status={attempt.status} />
@@ -1247,10 +1248,10 @@ const AdminLearningSubmissions = () => {
 
               {/* ADMIN VERIFICATION */}
 
-              <div className="rounded-2xl border border-[#EAE7E0] bg-white p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <ClipboardList size={19} className="text-[#FF5F2E]" />
-                  <h3 className="font-bold text-[#1B1934]">
+                  <h3 className="font-bold text-ink">
                     Submission Verification
                   </h3>
                 </div>
@@ -1287,7 +1288,7 @@ const AdminLearningSubmissions = () => {
                 ) : (
                   <>
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-[#1B1934]">
+                      <label className="mb-2 block text-sm font-semibold text-ink">
                         Admin Feedback
                         <span className="ml-1 text-rose-500">*</span>
                       </label>
@@ -1298,7 +1299,7 @@ const AdminLearningSubmissions = () => {
                         placeholder="Explain what needs to be improved. Required when requesting changes..."
                         rows={4}
                         disabled={reviewLoading}
-                        className="w-full resize-none rounded-xl border border-[#E8E5DE] bg-[#FAF9F6] p-4 text-sm text-[#1B1934] outline-none transition placeholder:text-slate-400 focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100 disabled:opacity-60"
+                        className="w-full resize-none rounded-xl border border-line bg-surface p-4 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100 disabled:opacity-60"
                       />
 
                       <p className="mt-2 text-xs text-slate-400">
@@ -1342,12 +1343,12 @@ const AdminLearningSubmissions = () => {
 
               {/* MODAL FOOTER */}
 
-              <div className="flex justify-end border-t border-[#EAE7E0] pt-4">
+              <div className="flex justify-end border-t border-line pt-4">
                 <button
                   type="button"
                   onClick={closeModal}
                   disabled={reviewLoading}
-                  className="rounded-xl bg-[#1B1934] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2E2B4A] disabled:opacity-50"
+                  className="rounded-xl bg-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#2E2B4A] disabled:opacity-50"
                 >
                   Close Details
                 </button>

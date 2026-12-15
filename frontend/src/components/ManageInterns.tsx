@@ -58,9 +58,6 @@ const statusStyles: Record<InternStatus, string> = {
 };
 
 const OVERALL = "Overall"; // the four internship types
-// Records whose duration is none of the four types (e.g. "6 Months"). They are
-// not counted, but stay reachable here so they can be edited or deleted.
-const OLD_DURATION = "Old Duration";
 
 const getCollegeName = (intern: Intern): string => {
   return (
@@ -160,7 +157,7 @@ export default function ManageInterns() {
         const matchesInternship =
           internshipFilter === OVERALL
             ? type !== ""
-            : type === (internshipFilter === OLD_DURATION ? "" : internshipFilter);
+            : type === internshipFilter;
 
         return matchesSearch && matchesStatus && matchesInternship;
       })
@@ -176,7 +173,6 @@ export default function ManageInterns() {
     normalizeDuration(intern.internshipDuration),
   );
   const totalInterns = countedInterns.length;
-  const oldDurationCount = interns.length - totalInterns;
 
   const activeInterns = countedInterns.filter(
     (intern) => intern.status === "Active",
@@ -258,25 +254,25 @@ export default function ManageInterns() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] text-[#1B1934]">
+    <div className="min-h-screen bg-surface text-ink">
       {/* STATISTICS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#EAE6DE] rounded-2xl p-4 shadow-sm">
+        <div className="bg-card border border-line rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-[#1B1934]/10 flex items-center justify-center">
-              <Users size={20} className="text-[#1B1934]" />
+            <div className="w-10 h-10 rounded-xl bg-navy flex items-center justify-center">
+              <Users size={20} className="text-white" />
             </div>
-            <span className="text-lg font-semibold text-[#5F5C72]">
+            <span className="text-lg font-semibold text-gray-500">
               Total Interns
             </span>
           </div>
           <h2 className="text-2xl font-bold mt-3">{totalInterns}</h2>
         </div>
 
-        <div className="bg-white border border-[#EAE6DE] rounded-2xl p-4 shadow-sm">
+        <div className="bg-card border border-line rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-              <Users size={20} className="text-emerald-700" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center">
+              <Users size={20} className="text-white" />
             </div>
             <span className="text-lg font-semibold text-emerald-700">
               Active Interns
@@ -285,10 +281,10 @@ export default function ManageInterns() {
           <h2 className="text-2xl font-bold mt-3">{activeInterns}</h2>
         </div>
 
-        <div className="bg-white border border-[#EAE6DE] rounded-2xl p-4 shadow-sm">
+        <div className="bg-card border border-line rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-              <RefreshCw size={20} className="text-blue-600" />
+            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+              <RefreshCw size={20} className="text-white" />
             </div>
             <span className="text-lg font-semibold text-blue-600">
               On Hold Interns
@@ -297,10 +293,10 @@ export default function ManageInterns() {
           <h2 className="text-2xl font-bold mt-3">{pendingInterns}</h2>
         </div>
 
-        <div className="bg-white border border-[#EAE6DE] rounded-2xl p-4 shadow-sm">
+        <div className="bg-card border border-line rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-[#FF5F2E]/10 flex items-center justify-center">
-              <GraduationCap size={20} className="text-[#FF5F2E]" />
+            <div className="w-10 h-10 rounded-xl bg-[#FF5F2E] flex items-center justify-center">
+              <GraduationCap size={20} className="text-white" />
             </div>
             <span className="text-lg font-semibold text-[#FF5F2E]">
               Completed Interns
@@ -315,7 +311,7 @@ export default function ManageInterns() {
         <div className="relative flex-1">
           <Search
             size={19}
-            className="pointer-events-none z-10 absolute left-4 top-1/2 -translate-y-1/2 text-[#5F5C72]"
+            className="pointer-events-none z-10 absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
           />
 
           <input
@@ -326,7 +322,7 @@ export default function ManageInterns() {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
-            className="input w-full pl-12 bg-white border border-[#E5E1D9] text-[#1B1934] rounded-xl h-12"
+            className="input w-full pl-12 bg-surface border border-line text-ink rounded-xl h-12"
           />
         </div>
 
@@ -337,7 +333,7 @@ export default function ManageInterns() {
             setInternshipFilter(e.target.value);
             setCurrentPage(1);
           }}
-          className="select w-full xl:w-56 bg-white border border-[#E5E1D9] rounded-xl h-12"
+          className="select w-full xl:w-56 bg-surface border border-line rounded-xl h-12"
         >
           <option value={OVERALL}>{OVERALL}</option>
           {DURATIONS.map((option) => (
@@ -345,11 +341,6 @@ export default function ManageInterns() {
               {option.label}
             </option>
           ))}
-          {(oldDurationCount > 0 || internshipFilter === OLD_DURATION) && (
-            <option value={OLD_DURATION}>
-              Old Duration ({oldDurationCount})
-            </option>
-          )}
         </select>
 
         {/* STATUS FILTER */}
@@ -359,7 +350,7 @@ export default function ManageInterns() {
             setStatusFilter(e.target.value);
             setCurrentPage(1);
           }}
-          className="select w-full xl:w-44 bg-white border border-[#E5E1D9] rounded-xl h-12"
+          className="select w-full xl:w-44 bg-surface border border-line rounded-xl h-12"
         >
           <option>All Status</option>
           <option>Active</option>
@@ -370,7 +361,7 @@ export default function ManageInterns() {
         {/* RESET */}
         <button
           onClick={handleResetFilters}
-          className="btn bg-white border border-[#E5E1D9] text-[#1B1934] rounded-xl h-12"
+          className="btn bg-surface border border-line text-ink rounded-xl h-12"
         >
           Reset
         </button>
@@ -379,7 +370,7 @@ export default function ManageInterns() {
         <button
           onClick={getInterns}
           disabled={loading}
-          className="btn bg-white border border-[#E5E1D9] text-[#1B1934] rounded-xl h-12"
+          className="btn bg-surface border border-line text-ink rounded-xl h-12"
         >
           <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
           Refresh
@@ -396,18 +387,18 @@ export default function ManageInterns() {
       </div>
 
       {/* INTERN TABLE */}
-      <div className="rounded-2xl border border-[#EAE6DE] bg-white overflow-hidden shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-4 border-b border-[#EAE6DE]">
+      <div className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-4 border-b border-line">
           <div>
-            <h2 className="font-bold text-[#1B1934] text-lg">
+            <h2 className="font-bold text-ink text-lg">
               Intern Directory
             </h2>
-            <p className="text-xs text-[#5F5C72] mt-1">
+            <p className="text-xs text-gray-500 mt-1">
               Interns are displayed in alphabetical order (A–Z)
             </p>
           </div>
 
-          <span className="text-xs font-semibold bg-[#F6F3EC] text-[#1B1934] px-3 py-2 rounded-lg">
+          <span className="text-xs font-semibold bg-surface text-ink px-3 py-2 rounded-lg">
             {filteredInterns.length} Records
           </span>
         </div>
@@ -425,9 +416,9 @@ export default function ManageInterns() {
         )}
 
         <div className="overflow-x-auto">
-          <table className="table w-full min-w-[950px]">
+          <table className="table data-table w-full min-w-[950px] [&_:is(th,td)]:px-3 [&_:is(th,td):first-child]:pl-5">
             <thead>
-              <tr className="bg-[#F6F3EC] text-[#1B1934] border-b border-[#EAE6DE]">
+              <tr>
                 <th className="py-5 px-5">#</th>
                 <th className="py-5">Intern ID</th>
                 <th className="py-5">Name</th>
@@ -444,7 +435,7 @@ export default function ManageInterns() {
                 <tr>
                   <td colSpan={8} className="text-center py-14">
                     <span className="loading loading-spinner loading-lg text-[#FF5F2E]" />
-                    <p className="text-[#5F5C72] mt-3 text-sm">
+                    <p className="text-gray-500 mt-3 text-sm">
                       Loading interns...
                     </p>
                   </td>
@@ -453,42 +444,23 @@ export default function ManageInterns() {
                 currentInterns.map((intern, index) => (
                   <tr
                     key={intern._id}
-                    className="border-b border-[#F0EDE7] hover:bg-[#F6F3EC]/60 transition-colors"
+                    className="border-b border-gray-200 hover:bg-card transition-colors"
                   >
-                    <td className="text-[#5F5C72] px-5">
+                    <td className="px-5">
                       {startIndex + index + 1}
                     </td>
 
-                    <td className="font-semibold text-sm whitespace-nowrap">
-                      {intern.internId || "-"}
+                    <td>{intern.internId || "-"}</td>
+
+                    <td>{intern.fullName || "-"}</td>
+
+                    <td title={getDomainName(intern.domain)}>
+                      {intern.domain || "-"}
                     </td>
+
+                    <td>{getCollegeName(intern)}</td>
 
                     <td>
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold whitespace-nowrap">
-                          {intern.fullName || "-"}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td>
-                      {intern.domain ? (
-                        <span
-                          title={getDomainName(intern.domain)}
-                          className="inline-flex rounded-lg bg-[#1B1934] px-2.5 py-1 text-xs font-bold text-white"
-                        >
-                          {intern.domain}
-                        </span>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-
-                    <td className="text-[#5F5C72] text-sm">
-                      {getCollegeName(intern)}
-                    </td>
-
-                    <td className="whitespace-nowrap text-[#5F5C72] text-sm">
                       {intern.joiningDate
                         ? new Date(intern.joiningDate).toLocaleDateString(
                             "en-IN",
@@ -536,13 +508,13 @@ export default function ManageInterns() {
               ) : (
                 <tr>
                   <td colSpan={8} className="text-center py-14">
-                    <div className="w-16 h-16 rounded-2xl bg-[#F6F3EC] flex items-center justify-center mx-auto mb-3">
-                      <GraduationCap size={34} className="text-[#1B1934]" />
+                    <div className="w-16 h-16 rounded-2xl bg-surface flex items-center justify-center mx-auto mb-3">
+                      <GraduationCap size={34} className="text-ink" />
                     </div>
 
-                    <p className="text-[#1B1934] font-bold">No interns found</p>
+                    <p className="text-ink font-bold">No interns found</p>
 
-                    <p className="text-[#5F5C72] text-sm mt-1">
+                    <p className="text-gray-500 text-sm mt-1">
                       Try changing your search or filters.
                     </p>
                   </td>
@@ -553,18 +525,18 @@ export default function ManageInterns() {
         </div>
 
         {/* PAGINATION */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-[#EAE6DE]">
-          <p className="text-sm text-[#5F5C72]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-line">
+          <p className="text-sm text-gray-500">
             Showing{" "}
-            <span className="font-semibold text-[#1B1934]">
+            <span className="font-semibold text-ink">
               {filteredInterns.length === 0 ? 0 : startIndex + 1}
             </span>{" "}
             to{" "}
-            <span className="font-semibold text-[#1B1934]">
+            <span className="font-semibold text-ink">
               {Math.min(startIndex + itemsPerPage, filteredInterns.length)}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-[#1B1934]">
+            <span className="font-semibold text-ink">
               {filteredInterns.length}
             </span>{" "}
             interns
@@ -574,7 +546,7 @@ export default function ManageInterns() {
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              className="btn btn-sm btn-square bg-white border border-[#E5E1D9] disabled:opacity-30"
+              className="btn btn-sm btn-square bg-surface border border-line disabled:opacity-30"
             >
               <ChevronLeft size={18} />
             </button>
@@ -586,8 +558,8 @@ export default function ManageInterns() {
                   onClick={() => setCurrentPage(page)}
                   className={`btn btn-sm btn-square border-none ${
                     currentPage === page
-                      ? "bg-[#1B1934] text-white"
-                      : "bg-[#F6F3EC] text-[#1B1934]"
+                      ? "bg-navy text-white"
+                      : "bg-surface text-ink"
                   }`}
                 >
                   {page}
@@ -600,7 +572,7 @@ export default function ManageInterns() {
               onClick={() =>
                 setCurrentPage((prev) => Math.min(totalPages, prev + 1))
               }
-              className="btn btn-sm btn-square bg-white border border-[#E5E1D9] disabled:opacity-30"
+              className="btn btn-sm btn-square bg-surface border border-line disabled:opacity-30"
             >
               <ChevronRight size={18} />
             </button>
@@ -619,7 +591,7 @@ export default function ManageInterns() {
           }}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1B1934]/60 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#1B1934] p-6 text-center text-white shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-navy p-6 text-center text-white shadow-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5F2E]">
               <Trash2 size={26} />
             </div>

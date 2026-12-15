@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import BackButton from "./BackButton";
-import { getDomainName } from "./internOptions";
+import RecentTable from "./RecentTable";
+import { getDomainName, TYPE_COLORS } from "./internOptions";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
@@ -36,6 +37,7 @@ import {
   MessageSquare,
   RefreshCw,
 } from "lucide-react";
+import A2Text from "./A2Text";
 
 // ==========================================
 // TYPES
@@ -64,6 +66,12 @@ interface Project {
     title: string;
     status: TaskStatus;
   }[];
+}
+
+interface Submission {
+  status: "Submitted" | "Changes requested" | "Yet to submit";
+  submittedAt: string | null;
+  latestAt: string | null;
 }
 
 interface Intern {
@@ -102,7 +110,9 @@ interface Intern {
     total: number;
     percentage: number;
     status: string;
-    submittedAll: boolean;
+    startDate: string | null;
+    endDate: string | null;
+    submission: Submission;
   };
   learningDays: {
     day: number;
@@ -130,17 +140,16 @@ interface TaskBreakdown {
   notSubmitted: number;
 }
 
-interface ProjectSummary {
-  _id: string;
+// One intern's part of one project.
+interface ProjectRow {
+  internId: string; // _id of the intern
   projectName: string;
-  technologies: string[];
   startDate: string | null;
   endDate: string | null;
-  interns: number;
   totalTasks: number;
   completedTasks: number;
-  status: string;
   progress: number;
+  submission: Submission;
 }
 
 interface DashboardStats {
@@ -170,7 +179,7 @@ interface DashboardStats {
     awaitingReview: number;
     pendingSubmission: number;
     tasks: TaskBreakdown;
-    list: ProjectSummary[];
+    list: ProjectRow[];
   };
   interns: Intern[];
 }
@@ -192,32 +201,24 @@ const formatDate = (value?: string | null) => {
 
 const categories = [
   {
-    id: "fulltime" as Category,
-    title: "Full Time Interns",
-    icon: BriefcaseBusiness,
-    color: "text-orange-500",
-    bg: "bg-orange-50",
-  },
-  {
-    id: "45days" as Category,
-    title: "45 Days Internship",
-    icon: CalendarDays,
-    color: "text-blue-600",
-    bg: "bg-blue-50",
+    id: "4days" as Category,
+    title: "4 Days Internship",
+    icon: Clock3,
   },
   {
     id: "15days" as Category,
     title: "15 Days Internship",
     icon: CalendarCheck,
-    color: "text-emerald-700",
-    bg: "bg-emerald-50",
   },
   {
-    id: "4days" as Category,
-    title: "4 Days Internship",
-    icon: Clock3,
-    color: "text-[#1B1934]",
-    bg: "bg-[#F0EFF4]",
+    id: "45days" as Category,
+    title: "45 Days Internship",
+    icon: CalendarDays,
+  },
+  {
+    id: "fulltime" as Category,
+    title: "Full Time Interns",
+    icon: BriefcaseBusiness,
   },
 ];
 
@@ -246,12 +247,12 @@ const DetailCard = ({
   value: string | number;
   icon?: LucideIcon;
 }) => (
-  <div className="bg-[#F8F7F3] border border-[#E3E1EA] rounded-xl p-4">
+  <div className="bg-surface border border-line rounded-xl p-4">
     <div className="flex items-center gap-2 mb-2">
       {Icon && <Icon size={15} className="text-orange-500" />}
       <p className="text-xs font-medium text-gray-500">{label}</p>
     </div>
-    <p className="text-sm font-bold text-[#1B1934] break-words">
+    <p className="text-sm font-bold text-ink break-words">
       {value === "" || value == null ? "Not provided" : value}
     </p>
   </div>
@@ -279,8 +280,8 @@ const StatusBadge = ({ status }: { status: string }) => {
     Rejected: "bg-red-50 text-red-600 border-red-100",
     "In Progress": "bg-blue-50 text-blue-600 border-blue-100",
     Learning: "bg-blue-50 text-blue-600 border-blue-100",
-    Submitted: "bg-[#F0EFF4] text-[#1B1934] border-[#C9C6D8]",
-    "Awaiting Review": "bg-[#F0EFF4] text-[#1B1934] border-[#C9C6D8]",
+    Submitted: "bg-gray-100 text-ink border-gray-300",
+    "Awaiting Review": "bg-gray-100 text-ink border-gray-300",
     "Changes Requested": "bg-red-50 text-red-600 border-red-100",
     Active: "bg-emerald-50 text-emerald-700 border-emerald-100",
   };
@@ -288,13 +289,86 @@ const StatusBadge = ({ status }: { status: string }) => {
   return (
     <span
       className={`inline-flex items-center px-3 py-1.5 rounded-lg border text-xs font-bold ${
-        styles[status] || "bg-gray-50 text-gray-500 border-gray-100"
+        styles[status] || "bg-gray-50 text-gray-500 border-gray-200"
       }`}
     >
       {status}
     </span>
   );
 };
+
+// Cells shared by the Learning Progress and Project Tracking tables.
+const InternCells = ({ intern }: { intern: Intern }) => (
+  <>
+    <td className="px-5 py-3.5">
+      {/* Real button so the row also works by keyboard; its click bubbles up
+          to the row. */}
+      <button
+        type="button"
+        title={`View ${intern.name}'s progress`}
+        className="cursor-pointer text-left group-hover:underline"
+      >
+        {intern.name}
+      </button>
+      <p className="text-xs">
+        {intern.internId}
+      </p>
+    </td>
+    <td
+      title={getDomainName(intern.domain)}
+      className="px-5 py-3.5"
+    >
+      {intern.domain || "-"}
+    </td>
+  </>
+);
+
+const TimelineCell = ({
+  item,
+}: {
+  item: { startDate: string | null; endDate: string | null };
+}) => (
+  <td className="px-5 py-3.5">
+    {formatDate(item.startDate) || "-"} – {formatDate(item.endDate) || "-"}
+  </td>
+);
+
+const ProgressCell = ({
+  value,
+  done,
+  total,
+}: {
+  value: number;
+  done: number;
+  total: number;
+}) => (
+  <td className="w-52 px-5 py-3.5">
+    <div className="flex items-center gap-3">
+      <ProgressBar value={value} />
+      <span>
+        {done}/{total}
+      </span>
+    </div>
+  </td>
+);
+
+// "Assigned" is the first day of the timeline.
+const SubmissionCell = ({
+  submission,
+  startDate,
+}: {
+  submission: Submission;
+  startDate: string | null;
+}) => (
+  <td className="px-5 py-3.5">
+    <p>{submission.status}</p>
+    <p className="mt-0.5 text-xs">
+      {submission.submittedAt && submission.submittedAt === submission.latestAt
+        ? `Submitted ${formatDate(submission.submittedAt)}`
+        : `Assigned ${formatDate(startDate) || "-"}`}
+    </p>
+  </td>
+);
 
 const StatTile = ({
   label,
@@ -309,7 +383,7 @@ const StatTile = ({
   icon: LucideIcon;
   color: string;
 }) => (
-  <div className="bg-[#F8F7F3] border border-[#E3E1EA] rounded-xl p-4">
+  <div className="bg-surface border border-line rounded-xl p-4">
     <div className="flex items-center justify-between">
       <p className="text-xs font-bold text-gray-500">{label}</p>
       <Icon size={16} className={color} />
@@ -440,6 +514,29 @@ const AdminDashboard = () => {
       );
   }, [categoryInterns, search, statusFilter, departmentFilter]);
 
+  // Newest assigned or submitted learning first
+  const learningRows = useMemo(
+    () =>
+      (stats?.interns ?? [])
+        .filter((intern) => intern.learning.total > 0)
+        .sort((a, b) =>
+          (b.learning.submission.latestAt ?? "").localeCompare(
+            a.learning.submission.latestAt ?? "",
+          ),
+        ),
+    [stats],
+  );
+
+  const projectRows = useMemo(() => {
+    const internById = new Map(
+      stats?.interns.map((intern) => [intern._id, intern]),
+    );
+    return (stats?.projects.list ?? []).flatMap((project) => {
+      const intern = internById.get(project.internId);
+      return intern ? [{ intern, project }] : [];
+    });
+  }, [stats]);
+
   // ========================================
   // PROGRESS SUMMARY
   // ========================================
@@ -516,7 +613,7 @@ const AdminDashboard = () => {
             <section>
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-lg font-bold text-[#1B1934]">
+                  <h3 className="text-lg font-bold text-ink">
                     General Information
                   </h3>
                   <p className="text-xs text-gray-400 mt-1">
@@ -563,7 +660,7 @@ const AdminDashboard = () => {
             <section>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="text-lg font-bold text-[#1B1934]">
+                  <h3 className="text-lg font-bold text-ink">
                     Progress Overview
                   </h3>
                   <p className="text-xs text-gray-400 mt-1">
@@ -585,7 +682,7 @@ const AdminDashboard = () => {
                       isLearningExpanded ? null : "learning",
                     )
                   }
-                  className={`w-full text-left bg-white border rounded-2xl p-5 transition-all duration-300 hover:shadow-lg ${
+                  className={`w-full text-left bg-card border rounded-2xl p-5 transition-all duration-300 hover:shadow-lg ${
                     isLearningExpanded
                       ? "border-blue-300 shadow-md shadow-blue-500/5"
                       : "border-gray-200 hover:border-blue-200"
@@ -597,7 +694,7 @@ const AdminDashboard = () => {
                         <BookOpen size={21} className="text-blue-600" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-[#1B1934]">
+                        <h4 className="font-bold text-ink">
                           Learning Progress
                         </h4>
                         <p className="text-xs text-gray-400 mt-1">
@@ -616,7 +713,7 @@ const AdminDashboard = () => {
 
                   <div className="flex items-end justify-between mt-6 mb-3">
                     <div>
-                      <p className="text-3xl font-bold text-[#1B1934]">
+                      <p className="text-3xl font-bold text-ink">
                         {learningPercentage}%
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
@@ -652,7 +749,7 @@ const AdminDashboard = () => {
                   onClick={() =>
                     setExpandedOverviewProgress(isTaskExpanded ? null : "tasks")
                   }
-                  className={`w-full text-left bg-white border rounded-2xl p-5 transition-all duration-300 hover:shadow-lg ${
+                  className={`w-full text-left bg-card border rounded-2xl p-5 transition-all duration-300 hover:shadow-lg ${
                     isTaskExpanded
                       ? "border-orange-300 shadow-md shadow-orange-500/5"
                       : "border-gray-200 hover:border-orange-200"
@@ -664,7 +761,7 @@ const AdminDashboard = () => {
                         <ClipboardCheck size={21} className="text-[#FF5F2E]" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-[#1B1934]">
+                        <h4 className="font-bold text-ink">
                           Task Progress
                         </h4>
                         <p className="text-xs text-gray-400 mt-1">
@@ -683,7 +780,7 @@ const AdminDashboard = () => {
 
                   <div className="flex items-end justify-between mt-6 mb-3">
                     <div>
-                      <p className="text-3xl font-bold text-[#1B1934]">
+                      <p className="text-3xl font-bold text-ink">
                         {taskPercentage}%
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
@@ -718,15 +815,15 @@ const AdminDashboard = () => {
 
             {/* LEARNING DETAILS */}
             {isLearningExpanded && (
-              <section className="bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm">
-                <div className="p-5 sm:p-6 border-b border-gray-100">
+              <section className="bg-card border border-blue-100 rounded-2xl overflow-hidden shadow-sm">
+                <div className="p-5 sm:p-6 border-b border-gray-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
                         <BookOpen size={21} className="text-blue-600" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-[#1B1934]">
+                        <h3 className="text-lg font-bold text-ink">
                           Learning Details
                         </h3>
                         <p className="text-xs text-gray-400 mt-1">
@@ -747,7 +844,7 @@ const AdminDashboard = () => {
                       <p className="text-xs font-semibold text-blue-600">
                         Total Days
                       </p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {learningDays.length}
                       </p>
                     </div>
@@ -756,7 +853,7 @@ const AdminDashboard = () => {
                       <p className="text-xs font-semibold text-emerald-700">
                         Completed Days
                       </p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {completedDays}
                       </p>
                     </div>
@@ -765,14 +862,14 @@ const AdminDashboard = () => {
                       <p className="text-xs font-semibold text-amber-700">
                         Pending Days
                       </p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {pendingDays}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between mb-4">
-                    <h4 className="font-bold text-sm text-[#1B1934]">
+                    <h4 className="font-bold text-sm text-ink">
                       Day-wise Learning Schedule
                     </h4>
                     <span className="text-xs text-gray-400">
@@ -785,14 +882,14 @@ const AdminDashboard = () => {
                       learningDays.map((day) => (
                         <div
                           key={day.day}
-                          className="flex items-center justify-between gap-3 p-4 rounded-xl border border-gray-100 bg-[#FAFAFC]"
+                          className="flex items-center justify-between gap-3 p-4 rounded-xl border border-gray-200 bg-surface"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold shrink-0">
                               {String(day.day).padStart(2, "0")}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-bold text-sm text-[#1B1934]">
+                              <p className="font-bold text-sm text-ink">
                                 Day {day.day}
                               </p>
                               <p className="text-xs text-gray-500 mt-1 break-words">
@@ -827,15 +924,15 @@ const AdminDashboard = () => {
 
             {/* TASK DETAILS */}
             {isTaskExpanded && (
-              <section className="bg-white border border-orange-100 rounded-2xl overflow-hidden shadow-sm">
-                <div className="p-5 sm:p-6 border-b border-gray-100">
+              <section className="bg-card border border-orange-100 rounded-2xl overflow-hidden shadow-sm">
+                <div className="p-5 sm:p-6 border-b border-gray-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
                         <ClipboardCheck size={21} className="text-[#FF5F2E]" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-[#1B1934]">
+                        <h3 className="text-lg font-bold text-ink">
                           Task Details
                         </h3>
                         <p className="text-xs text-gray-400 mt-1">
@@ -852,27 +949,27 @@ const AdminDashboard = () => {
 
                 <div className="p-5 sm:p-6">
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
-                    <div className="bg-[#F8F7F3] rounded-xl p-4">
+                    <div className="bg-surface rounded-xl p-4">
                       <p className="text-xs text-gray-500">Total Tasks</p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {tasks.length}
                       </p>
                     </div>
                     <div className="bg-emerald-50 rounded-xl p-4">
                       <p className="text-xs text-emerald-700">Completed</p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {completedTasks}
                       </p>
                     </div>
                     <div className="bg-amber-50 rounded-xl p-4">
                       <p className="text-xs text-amber-700">Pending</p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {pendingTasks}
                       </p>
                     </div>
                     <div className="bg-red-50 rounded-xl p-4">
                       <p className="text-xs text-red-600">Rejected</p>
-                      <p className="text-2xl font-bold text-[#1B1934] mt-2">
+                      <p className="text-2xl font-bold text-ink mt-2">
                         {rejectedTasks}
                       </p>
                     </div>
@@ -883,7 +980,7 @@ const AdminDashboard = () => {
                       tasks.map((task, index) => (
                         <div
                           key={`${task.title}-${index}`}
-                          className="p-4 rounded-xl border border-gray-100 bg-[#FAFAFC]"
+                          className="p-4 rounded-xl border border-gray-200 bg-surface"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
@@ -891,7 +988,7 @@ const AdminDashboard = () => {
                                 <ListTodo size={19} />
                               </div>
                               <div className="min-w-0">
-                                <p className="font-bold text-sm text-[#1B1934]">
+                                <p className="font-bold text-sm text-ink">
                                   {task.title}
                                 </p>
                                 <p className="text-xs text-gray-500 mt-1">
@@ -904,13 +1001,13 @@ const AdminDashboard = () => {
                             <StatusBadge status={task.status} />
                           </div>
 
-                          <div className="mt-4 ml-0 sm:ml-[52px] p-3 rounded-lg bg-white border border-gray-100">
+                          <div className="mt-4 ml-0 sm:ml-[52px] p-3 rounded-lg bg-card border border-gray-200">
                             <div className="flex items-center gap-2 mb-1">
                               <MessageSquare
                                 size={14}
                                 className="text-[#FF5F2E]"
                               />
-                              <span className="text-xs font-bold text-[#1B1934]">
+                              <span className="text-xs font-bold text-ink">
                                 Admin Feedback
                               </span>
                             </div>
@@ -944,7 +1041,7 @@ const AdminDashboard = () => {
 
             {/* ATTENDANCE QUICK SUMMARY */}
             <section>
-              <h3 className="text-lg font-bold text-[#1B1934] mb-4">
+              <h3 className="text-lg font-bold text-ink mb-4">
                 Attendance Summary
               </h3>
 
@@ -1010,10 +1107,10 @@ const AdminDashboard = () => {
             {intern.skills.map((skill) => (
               <div
                 key={skill}
-                className="flex items-center gap-2 bg-[#F8F7F3] border border-gray-100 px-4 py-3 rounded-xl"
+                className="flex items-center gap-2 bg-surface border border-gray-200 px-4 py-3 rounded-xl"
               >
                 <Code2 size={17} className="text-orange-500" />
-                <span className="text-sm font-semibold text-[#1B1934]">
+                <span className="text-sm font-semibold text-ink">
                   {skill}
                 </span>
               </div>
@@ -1025,18 +1122,18 @@ const AdminDashboard = () => {
         return (
           <div className="space-y-3">
             {intern.documents.length === 0 && (
-              <p className="text-sm text-gray-400 p-4 rounded-xl border border-gray-100 bg-[#F8F7F3]">
+              <p className="text-sm text-gray-400 p-4 rounded-xl border border-gray-200 bg-surface">
                 No documents uploaded yet.
               </p>
             )}
             {intern.documents.map((doc, index) => (
               <div
                 key={`${doc}-${index}`}
-                className="flex items-center justify-between p-4 rounded-xl border border-gray-100 bg-[#F8F7F3]"
+                className="flex items-center justify-between p-4 rounded-xl border border-gray-200 bg-surface"
               >
                 <div className="flex items-center gap-3">
                   <FileText className="text-orange-500" />
-                  <p className="text-sm font-bold text-[#1B1934]">{doc}</p>
+                  <p className="text-sm font-bold text-ink">{doc}</p>
                 </div>
                 <span className="text-xs text-emerald-700 font-bold">
                   Uploaded
@@ -1066,8 +1163,8 @@ const AdminDashboard = () => {
                 icon={TrendingUp}
               />
             </div>
-            <div className="bg-[#F8F7F3] p-5 rounded-xl">
-              <p className="font-bold text-[#1B1934] mb-3">
+            <div className="bg-surface p-5 rounded-xl">
+              <p className="font-bold text-ink mb-3">
                 Attendance Overview
               </p>
               <ProgressBar
@@ -1087,7 +1184,7 @@ const AdminDashboard = () => {
                 className="p-5 border border-gray-200 rounded-xl"
               >
                 <FolderKanban className="text-orange-500 mb-3" />
-                <p className="font-bold text-[#1B1934]">{project.title}</p>
+                <p className="font-bold text-ink">{project.title}</p>
                 <p className="text-xs text-gray-500 mt-2">
                   {project.description}
                 </p>
@@ -1109,14 +1206,14 @@ const AdminDashboard = () => {
   // ========================================
 
   const InternHeader = ({ intern }: { intern: Intern }) => (
-    <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-7">
+    <div className="bg-card border border-gray-200 rounded-2xl p-5 sm:p-7">
       <div className="flex flex-col sm:flex-row sm:items-center gap-5">
         <div className="w-20 h-20 shrink-0 rounded-2xl bg-orange-100 flex items-center justify-center text-3xl font-bold text-orange-600">
           {intern.name.charAt(0)}
         </div>
 
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-[#1B1934]">{intern.name}</h1>
+          <h1 className="text-2xl font-bold text-ink">{intern.name}</h1>
           <p className="text-sm text-gray-500 mt-1">{intern.internId}</p>
           <div className="flex flex-wrap gap-4 mt-3">
             <span className="flex items-center gap-2 text-xs text-gray-500">
@@ -1144,7 +1241,7 @@ const AdminDashboard = () => {
     const summary = taskSummary(intern);
 
     return (
-      <div className="min-h-screen bg-[#F6F3EC]">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-[1450px] mx-auto space-y-6">
           <BackButton
             label="Back to Dashboard"
@@ -1159,14 +1256,14 @@ const AdminDashboard = () => {
           {/* PROGRESS SUMMARY */}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <div className="bg-card border border-gray-200 rounded-2xl p-5">
               <div className="flex justify-between">
                 <BookOpen className="text-orange-500" />
                 <span className="text-orange-500 font-bold text-xl">
                   {intern.learning.percentage}%
                 </span>
               </div>
-              <p className="text-sm font-bold text-[#1B1934] mt-4">
+              <p className="text-sm font-bold text-ink mt-4">
                 Learning Progress
               </p>
               <p className="text-xs text-gray-400 mt-1">
@@ -1175,14 +1272,14 @@ const AdminDashboard = () => {
               </p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <div className="bg-card border border-gray-200 rounded-2xl p-5">
               <div className="flex justify-between">
                 <ListTodo className="text-blue-600" />
                 <span className="text-blue-600 font-bold text-xl">
                   {summary.percentage}%
                 </span>
               </div>
-              <p className="text-sm font-bold text-[#1B1934] mt-4">
+              <p className="text-sm font-bold text-ink mt-4">
                 Task Progress
               </p>
               <p className="text-xs text-gray-400 mt-1">
@@ -1190,27 +1287,27 @@ const AdminDashboard = () => {
               </p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <div className="bg-card border border-gray-200 rounded-2xl p-5">
               <div className="flex justify-between">
-                <FolderKanban className="text-[#1B1934]" />
-                <span className="text-[#1B1934] font-bold text-xl">
+                <FolderKanban className="text-ink" />
+                <span className="text-ink font-bold text-xl">
                   {intern.projectDetails.length}
                 </span>
               </div>
-              <p className="text-sm font-bold text-[#1B1934] mt-4">
+              <p className="text-sm font-bold text-ink mt-4">
                 Assigned Projects
               </p>
               <p className="text-xs text-gray-400 mt-1">Total projects</p>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <div className="bg-card border border-gray-200 rounded-2xl p-5">
               <div className="flex justify-between">
                 <CalendarCheck className="text-emerald-700" />
                 <span className="text-emerald-700 font-bold text-xl">
                   {intern.attendance.percentage}%
                 </span>
               </div>
-              <p className="text-sm font-bold text-[#1B1934] mt-4">
+              <p className="text-sm font-bold text-ink mt-4">
                 Attendance
               </p>
               <p className="text-xs text-gray-400 mt-1">
@@ -1221,8 +1318,8 @@ const AdminDashboard = () => {
 
           {/* PROGRESS TABS */}
 
-          <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-            <div className="flex gap-2 p-3 border-b border-gray-100 overflow-x-auto">
+          <div className="bg-card border border-gray-200 rounded-2xl overflow-hidden">
+            <div className="flex gap-2 p-3 border-b border-gray-200 overflow-x-auto">
               {[
                 { id: "learning", label: "Learning Details", icon: BookOpen },
                 { id: "tasks", label: "Task Details", icon: ListTodo },
@@ -1239,7 +1336,7 @@ const AdminDashboard = () => {
                     onClick={() => setProgressTab(tab.id as typeof progressTab)}
                     className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                       progressTab === tab.id
-                        ? "bg-[#1B1934] text-white"
+                        ? "bg-navy text-white"
                         : "text-gray-500 hover:bg-orange-50 hover:text-orange-500"
                     }`}
                   >
@@ -1255,7 +1352,7 @@ const AdminDashboard = () => {
                 <div className="space-y-6">
                   <div className="flex flex-col sm:flex-row sm:justify-between gap-3">
                     <div>
-                      <h2 className="text-lg font-bold text-[#1B1934]">
+                      <h2 className="text-lg font-bold text-ink">
                         Learning Progress
                       </h2>
                       <p className="text-sm text-gray-400 mt-1">
@@ -1291,14 +1388,14 @@ const AdminDashboard = () => {
                     {intern.learningDays.map((day) => (
                       <div
                         key={day.day}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-gray-100 bg-[#F8F7F3]"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-gray-200 bg-surface"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 shrink-0 bg-[#1B1934] text-white rounded-xl flex items-center justify-center text-sm font-bold">
+                          <div className="w-10 h-10 shrink-0 bg-navy text-white rounded-xl flex items-center justify-center text-sm font-bold">
                             {String(day.day).padStart(2, "0")}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-[#1B1934]">
+                            <p className="text-sm font-bold text-ink">
                               Day {day.day}
                             </p>
                             <p className="text-xs text-gray-500 mt-1">
@@ -1316,7 +1413,7 @@ const AdminDashboard = () => {
               {progressTab === "tasks" && (
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-lg font-bold text-[#1B1934]">
+                    <h2 className="text-lg font-bold text-ink">
                       Task Progress
                     </h2>
                     <p className="text-sm text-gray-400 mt-1">
@@ -1351,7 +1448,7 @@ const AdminDashboard = () => {
                     {intern.tasks.map((task, index) => (
                       <div
                         key={`${task.title}-${index}`}
-                        className="border border-gray-100 rounded-xl p-5 bg-[#F8F7F3]"
+                        className="border border-gray-200 rounded-xl p-5 bg-surface"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
@@ -1362,7 +1459,7 @@ const AdminDashboard = () => {
                               />
                             </div>
                             <div>
-                              <p className="font-bold text-sm text-[#1B1934]">
+                              <p className="font-bold text-sm text-ink">
                                 {task.title}
                               </p>
                               <p className="text-xs text-gray-400 mt-1">
@@ -1375,8 +1472,8 @@ const AdminDashboard = () => {
                           <StatusBadge status={task.status} />
                         </div>
 
-                        <div className="mt-4 bg-white border border-gray-100 rounded-lg p-3">
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#1B1934] mb-1">
+                        <div className="mt-4 bg-card border border-gray-200 rounded-lg p-3">
+                          <div className="flex items-center gap-2 text-xs font-bold text-ink mb-1">
                             <MessageSquare
                               size={14}
                               className="text-orange-500"
@@ -1396,7 +1493,7 @@ const AdminDashboard = () => {
               {progressTab === "projects" && (
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-lg font-bold text-[#1B1934]">
+                    <h2 className="text-lg font-bold text-ink">
                       Project Details
                     </h2>
                     <p className="text-sm text-gray-400 mt-1">
@@ -1417,7 +1514,7 @@ const AdminDashboard = () => {
                         key={`${project.title}-${index}`}
                         className="border border-gray-200 rounded-2xl overflow-hidden"
                       >
-                        <div className="p-5 sm:p-6 bg-[#F8F7F3]">
+                        <div className="p-5 sm:p-6 bg-surface">
                           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div>
                               <div className="flex items-center gap-2 mb-2">
@@ -1429,7 +1526,7 @@ const AdminDashboard = () => {
                                   PROJECT {index + 1}
                                 </span>
                               </div>
-                              <h3 className="text-lg font-bold text-[#1B1934]">
+                              <h3 className="text-lg font-bold text-ink">
                                 {project.title}
                               </h3>
                               <p className="text-sm text-gray-500 mt-2">
@@ -1443,7 +1540,7 @@ const AdminDashboard = () => {
                             {project.technologies.map((tech) => (
                               <span
                                 key={tech}
-                                className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-600"
+                                className="px-3 py-1.5 rounded-lg bg-card border border-gray-200 text-xs font-semibold text-gray-600"
                               >
                                 {tech}
                               </span>
@@ -1452,7 +1549,7 @@ const AdminDashboard = () => {
 
                           <div className="mt-5">
                             <div className="flex justify-between text-xs font-bold mb-2">
-                              <span className="text-[#1B1934]">
+                              <span className="text-ink">
                                 Project Completion
                               </span>
                               <span className="text-orange-500">
@@ -1475,14 +1572,14 @@ const AdminDashboard = () => {
                         </div>
 
                         <div className="p-5 sm:p-6 space-y-4">
-                          <h4 className="font-bold text-[#1B1934] text-sm">
+                          <h4 className="font-bold text-ink text-sm">
                             Project Tasks
                           </h4>
 
                           {project.tasks.map((task, taskIndex) => (
                             <div
                               key={`${task.title}-${taskIndex}`}
-                              className="flex items-center justify-between gap-3 border-b border-gray-100 pb-3 last:border-0"
+                              className="flex items-center justify-between gap-3 border-b border-gray-200 pb-3 last:border-0"
                             >
                               <div className="flex items-center gap-3">
                                 {task.status === "Completed" ? (
@@ -1505,7 +1602,7 @@ const AdminDashboard = () => {
                           ))}
 
                           <div className="bg-orange-50 border border-orange-100 rounded-xl p-4">
-                            <p className="flex items-center gap-2 text-xs font-bold text-[#1B1934] mb-2">
+                            <p className="flex items-center gap-2 text-xs font-bold text-ink mb-2">
                               <MessageSquare
                                 size={14}
                                 className="text-orange-500"
@@ -1526,7 +1623,7 @@ const AdminDashboard = () => {
           </div>
 
           <p className="text-center text-xs text-gray-400 pb-4">
-            A2 Technologies · Intern Progress Management
+            <A2Text text="A2 Technologies · Intern Progress Management" />
           </p>
         </div>
       </div>
@@ -1541,7 +1638,7 @@ const AdminDashboard = () => {
     const intern = selectedIntern;
 
     return (
-      <div className="min-h-screen bg-[#F6F3EC]">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-[1450px] mx-auto space-y-6">
           <BackButton
             label="Back to Intern List"
@@ -1553,8 +1650,8 @@ const AdminDashboard = () => {
 
           <InternHeader intern={intern} />
 
-          <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-            <div className="flex gap-2 p-3 border-b border-gray-100 overflow-x-auto">
+          <div className="bg-card border border-gray-200 rounded-2xl overflow-hidden">
+            <div className="flex gap-2 p-3 border-b border-gray-200 overflow-x-auto">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -1563,7 +1660,7 @@ const AdminDashboard = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                       activeTab === tab.id
-                        ? "bg-[#1B1934] text-white"
+                        ? "bg-navy text-white"
                         : "text-gray-500 hover:bg-orange-50 hover:text-orange-500"
                     }`}
                   >
@@ -1575,7 +1672,7 @@ const AdminDashboard = () => {
             </div>
 
             <div className="p-5 sm:p-7">
-              <h2 className="text-lg font-bold text-[#1B1934] mb-6">
+              <h2 className="text-lg font-bold text-ink mb-6">
                 {tabs.find((tab) => tab.id === activeTab)?.label}
               </h2>
               {renderProfile()}
@@ -1594,7 +1691,7 @@ const AdminDashboard = () => {
     const category = categories.find((item) => item.id === selectedCategory)!;
 
     return (
-      <div className="min-h-screen bg-[#F6F3EC]">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-[1450px] mx-auto space-y-6">
           <BackButton
             label="Back to Dashboard"
@@ -1608,18 +1705,18 @@ const AdminDashboard = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-orange-500 text-xs font-bold uppercase tracking-widest mb-2">
-                <Sparkles size={14} />
-                A2 Technologies
+              <div className="flex items-center gap-2 text-ink text-xs font-bold uppercase tracking-widest mb-2">
+                <Sparkles size={14} className="text-orange-500" />
+                <A2Text text="A2 Technologies" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#1B1934]">
+              <h1 className="text-2xl sm:text-3xl font-bold text-ink">
                 {category.title}
               </h1>
               <p className="text-sm text-gray-500 mt-2">
                 Manage and view all members in this category.
               </p>
             </div>
-            <div className="bg-white border border-orange-100 text-orange-600 px-5 py-3 rounded-xl font-bold text-sm">
+            <div className="bg-card border border-orange-100 text-orange-600 px-5 py-3 rounded-xl font-bold text-sm">
               {filteredInterns.length} Members
             </div>
           </div>
@@ -1633,21 +1730,21 @@ const AdminDashboard = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email or Intern ID..."
-              className="w-full bg-white border border-gray-200 rounded-xl py-3.5 pl-11 pr-4 text-sm outline-none focus:border-orange-400"
+              className="w-full bg-surface border border-gray-200 rounded-xl py-3.5 pl-11 pr-4 text-sm outline-none focus:border-orange-400"
             />
           </div>
 
-          <div className="bg-white border border-[#C9C6D8] rounded-2xl overflow-hidden shadow-sm">
-            <div className="flex items-center justify-between p-5 sm:p-6 border-b border-gray-100">
+          <div className="bg-card border border-gray-300 rounded-2xl overflow-hidden shadow-sm">
+            <div className="flex items-center justify-between p-5 sm:p-6 border-b border-gray-200">
               <div>
-                <h2 className="text-lg font-bold text-[#1B1934]">
+                <h2 className="text-lg font-bold text-ink">
                   Intern Directory
                 </h2>
                 <p className="text-sm text-gray-400 mt-1">
                   Manage your organization's member records.
                 </p>
               </div>
-              <span className="bg-[#F6F3EC] text-[#1B1934] px-4 py-2 rounded-lg text-xs font-bold">
+              <span className="bg-surface text-ink px-4 py-2 rounded-lg text-xs font-bold">
                 {filteredInterns.length} Records
               </span>
             </div>
@@ -1655,7 +1752,7 @@ const AdminDashboard = () => {
             {filteredInterns.length === 0 ? (
               <div className="p-16 text-center">
                 <Users size={40} className="mx-auto text-gray-300" />
-                <h3 className="font-bold text-[#1B1934] mt-4">
+                <h3 className="font-bold text-ink mt-4">
                   No Members Found
                 </h3>
                 <p className="text-sm text-gray-500 mt-2">
@@ -1664,9 +1761,9 @@ const AdminDashboard = () => {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[950px] text-left">
+                <table className="data-table w-full min-w-[950px] text-left">
                   <thead>
-                    <tr className="bg-[#F6F3EC] border-y border-[#E3E1EA]">
+                    <tr>
                       {[
                         "#",
                         "Intern ID",
@@ -1678,7 +1775,7 @@ const AdminDashboard = () => {
                       ].map((heading) => (
                         <th
                           key={heading}
-                          className="px-6 py-5 text-sm font-bold text-[#1B1934]"
+                          className="px-2 py-5"
                         >
                           {heading}
                         </th>
@@ -1693,17 +1790,17 @@ const AdminDashboard = () => {
                           setSelectedIntern(intern);
                           setActiveTab("overview");
                         }}
-                        className="group cursor-pointer border-b border-gray-100 hover:bg-[#FAF9F6] transition"
+                        className="group cursor-pointer border-b border-gray-200 hover:bg-card transition"
                       >
-                        <td className="px-6 py-5 text-sm text-gray-500">
+                        <td className="px-2 py-5">
                           {index + 1}
                         </td>
-                        <td className="px-6 py-5 text-sm font-semibold text-gray-600">
+                        <td className="px-2 py-5">
                           {intern.internId}
                         </td>
-                        <td className="px-6 py-5">
+                        <td className="px-2 py-5">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 shrink-0 rounded-xl bg-[#1B1934] text-white flex items-center justify-center font-bold">
+                            <div className="w-10 h-10 shrink-0 rounded-xl bg-navy text-white flex items-center justify-center font-bold">
                               {intern.name.charAt(0).toUpperCase()}
                             </div>
                             <div>
@@ -1711,35 +1808,29 @@ const AdminDashboard = () => {
                                   the click bubbles up to the row. */}
                               <button
                                 type="button"
-                                className="cursor-pointer text-left text-sm font-bold text-[#1B1934] group-hover:text-[#E94F22] group-hover:underline"
+                                className="cursor-pointer text-left group-hover:underline"
                               >
                                 {intern.name}
                               </button>
-                              <p className="text-xs text-gray-400 mt-1">
+                              <p className="text-xs mt-1">
                                 {intern.email}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-5 text-sm">
-                          {intern.domain ? (
-                            <span
-                              title={getDomainName(intern.domain)}
-                              className="inline-flex rounded-lg bg-[#1B1934] px-2.5 py-1 text-xs font-bold text-white"
-                            >
-                              {intern.domain}
-                            </span>
-                          ) : (
-                            "-"
-                          )}
+                        <td
+                          className="px-2 py-5"
+                          title={getDomainName(intern.domain)}
+                        >
+                          {intern.domain || "-"}
                         </td>
-                        <td className="px-6 py-5 text-sm text-gray-500 max-w-[230px]">
+                        <td className="px-2 py-5">
                           {intern.college}
                         </td>
-                        <td className="px-6 py-5 text-sm text-gray-500 whitespace-nowrap">
+                        <td className="px-2 py-5">
                           {formatDate(intern.joiningDate)}
                         </td>
-                        <td className="px-6 py-5">
+                        <td className="px-2 py-5">
                           <StatusBadge status={intern.status} />
                         </td>
                       </tr>
@@ -1751,7 +1842,7 @@ const AdminDashboard = () => {
           </div>
 
           <p className="text-center text-xs text-gray-400 pb-4">
-            A2 Technologies · Admin Management Portal
+            <A2Text text="A2 Technologies · Admin Management Portal" />
           </p>
         </div>
       </div>
@@ -1771,7 +1862,7 @@ const AdminDashboard = () => {
   const projects = stats?.projects;
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC]">
+    <div className="min-h-screen bg-surface">
       <div className="max-w-[1450px] mx-auto space-y-8">
         {error && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-red-50 border border-red-100 text-red-600 rounded-2xl p-5">
@@ -1781,7 +1872,7 @@ const AdminDashboard = () => {
             </div>
             <button
               onClick={() => setReloadKey((key) => key + 1)}
-              className="bg-white border border-red-200 px-4 py-2 rounded-lg text-xs font-bold hover:bg-red-100 transition"
+              className="bg-surface border border-red-200 px-4 py-2 rounded-lg text-xs font-bold hover:bg-red-100 transition"
             >
               Retry
             </button>
@@ -1789,7 +1880,7 @@ const AdminDashboard = () => {
         )}
 
         {!stats && loading && (
-          <div className="bg-white border border-[#C9C6D8] rounded-2xl p-16 text-center text-sm font-semibold text-gray-400">
+          <div className="bg-card border border-gray-300 rounded-2xl p-16 text-center text-sm font-semibold text-gray-400">
             Loading dashboard data...
           </div>
         )}
@@ -1806,29 +1897,30 @@ const AdminDashboard = () => {
                   stats.categories.find((item) => item.id === category.id)
                     ?.count ?? 0;
                 const isSelected = categoryFilter === category.id;
+                const colors = TYPE_COLORS[category.id];
 
                 return (
                   <button
                     key={category.id}
                     onClick={() => openCategory(category.id)}
-                    className={`group bg-white text-left border rounded-2xl p-4 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/5 transition-all duration-300 ${
-                      isSelected ? "border-orange-400" : "border-[#C9C6D8]"
+                    className={`group text-left border rounded-2xl p-4 hover:shadow-lg transition-all duration-300 ${colors.box} ${
+                      isSelected ? "ring-2 ring-[#FF5F2E]" : ""
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div
-                        className={`w-11 h-11 shrink-0 rounded-xl ${category.bg} flex items-center justify-center`}
-                      >
-                        <Icon size={21} className={category.color} />
+                      <div className="w-11 h-11 shrink-0 rounded-xl bg-navy flex items-center justify-center">
+                        <Icon size={21} className="text-white" />
                       </div>
-                      <h3 className="min-w-0 flex-1 text-sm font-bold text-[#1B1934] 2xl:text-base">
+                      <h3
+                        className={`min-w-0 flex-1 text-sm font-bold 2xl:text-base ${colors.text}`}
+                      >
                         {category.title}
                       </h3>
-                      <p className="text-3xl font-bold text-[#1B1934]">
+                      <p className={`text-3xl font-bold ${colors.text}`}>
                         {count.toString().padStart(2, "0")}
                       </p>
                     </div>
-                    <span className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B1934] px-4 py-2.5 text-sm font-bold text-white transition group-hover:bg-[#FF5F2E]">
+                    <span className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-bold text-white transition group-hover:bg-[#FF5F2E]">
                       <Eye size={16} />
                       View Members
                       <ChevronRight
@@ -1844,7 +1936,7 @@ const AdminDashboard = () => {
             {/* CATEGORY FILTER */}
             <div className="flex items-center justify-end gap-2">
               <label className="flex items-center gap-3">
-                <span className="hidden sm:inline text-sm font-bold text-[#1B1934]">
+                <span className="hidden sm:inline text-sm font-bold text-ink">
                   Filter by
                 </span>
                 <select
@@ -1852,7 +1944,7 @@ const AdminDashboard = () => {
                   onChange={(e) =>
                     setCategoryFilter(e.target.value as CategoryFilter)
                   }
-                  className="bg-white border border-[#C9C6D8] rounded-xl px-4 py-3 text-sm font-bold text-[#1B1934] outline-none focus:border-orange-400 min-w-[220px] cursor-pointer"
+                  className="bg-surface border border-gray-300 rounded-xl px-4 py-3 text-sm font-bold text-ink outline-none focus:border-orange-400 min-w-[220px] cursor-pointer"
                 >
                   <option value="overall">Overall</option>
                   {categories.map((category) => (
@@ -1867,14 +1959,14 @@ const AdminDashboard = () => {
                 disabled={loading}
                 title="Refresh"
                 aria-label="Refresh dashboard"
-                className="h-[46px] w-[46px] flex items-center justify-center bg-white border border-[#C9C6D8] rounded-xl text-[#1B1934] hover:text-orange-500 hover:border-orange-300 transition disabled:opacity-50"
+                className="h-[46px] w-[46px] flex items-center justify-center bg-surface border border-gray-300 rounded-xl text-ink hover:text-orange-500 hover:border-orange-300 transition disabled:opacity-50"
               >
                 <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
               </button>
             </div>
 
             {/* TOTAL INTERN OVERVIEW */}
-            <div className="bg-[#1B1934] rounded-2xl p-6 sm:p-7 text-white">
+            <div className="bg-navy rounded-2xl p-6 sm:p-7 text-white">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="flex items-center gap-5">
                   <div className="w-14 h-14 rounded-xl bg-orange-500/15 flex items-center justify-center shrink-0">
@@ -1919,14 +2011,14 @@ const AdminDashboard = () => {
             </div>
 
             {/* LEARNING TRACKING */}
-            <section className="bg-white border border-[#C9C6D8] rounded-2xl overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 sm:p-6 border-b border-gray-100">
+            <section className="bg-card border border-gray-300 rounded-2xl overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 sm:p-6 border-b border-gray-200">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center">
                     <BookOpen size={19} className="text-orange-500" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-[#1B1934]">
+                    <h2 className="text-lg font-bold text-ink">
                       Learning Progress
                     </h2>
                     <p className="text-sm text-gray-400 mt-0.5">
@@ -1952,7 +2044,7 @@ const AdminDashboard = () => {
                     value={learning.enrolled}
                     hint={`of ${learning.totalInterns} interns`}
                     icon={Users}
-                    color="text-[#1B1934]"
+                    color="text-ink"
                   />
                   <StatTile
                     label="Currently Learning"
@@ -1973,7 +2065,7 @@ const AdminDashboard = () => {
                     value={learning.submittedWork}
                     hint="All work submitted"
                     icon={ClipboardCheck}
-                    color="text-[#1B1934]"
+                    color="text-ink"
                   />
                   <StatTile
                     label="Yet to Submit"
@@ -1991,99 +2083,50 @@ const AdminDashboard = () => {
                   />
                 </div>
 
-                <p className="text-xs text-gray-400">
-                  Learning days: {learning.tasks.total} assigned ·{" "}
-                  {learning.tasks.verified ?? 0} verified ·{" "}
-                  {learning.tasks.awaitingReview} awaiting review ·{" "}
-                  {learning.tasks.changesRequested} changes requested ·{" "}
-                  {learning.tasks.notSubmitted} not submitted
-                </p>
-
-                {stats.interns.some((intern) => intern.learning.total > 0) && (
-                  <div className="overflow-x-auto border border-gray-100 rounded-xl">
-                    <table className="w-full min-w-[720px] text-left">
-                      <thead>
-                        <tr className="bg-[#F6F3EC]">
-                          {["Intern", "Status", "Progress", "Submission"].map(
-                            (heading) => (
-                              <th
-                                key={heading}
-                                className="px-5 py-3.5 text-xs font-bold text-[#1B1934]"
-                              >
-                                {heading}
-                              </th>
-                            ),
-                          )}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {stats.interns
-                          .filter((intern) => intern.learning.total > 0)
-                          .map((intern) => (
-                            <tr
-                              key={intern._id}
-                              onClick={() => {
-                                setSelectedProgressIntern(intern);
-                                setProgressTab("learning");
-                              }}
-                              title={`View ${intern.name}'s progress`}
-                              className="group cursor-pointer border-t border-gray-100 hover:bg-[#FAF9F6]"
-                            >
-                              <td className="px-5 py-3.5">
-                                {/* Real button so the row also works by keyboard;
-                                    its click bubbles up to the row. */}
-                                <button
-                                  type="button"
-                                  className="cursor-pointer text-sm font-bold text-[#1B1934] group-hover:text-[#E94F22] group-hover:underline"
-                                >
-                                  {intern.name}
-                                </button>
-                                <p className="text-xs text-gray-400">
-                                  {intern.internId}
-                                </p>
-                              </td>
-                              <td className="px-5 py-3.5">
-                                <StatusBadge status={intern.learning.status} />
-                              </td>
-                              <td className="px-5 py-3.5 w-56">
-                                <div className="flex items-center gap-3">
-                                  <ProgressBar
-                                    value={intern.learning.percentage}
-                                  />
-                                  <span className="text-xs font-bold text-gray-500 whitespace-nowrap">
-                                    {intern.learning.completed}/
-                                    {intern.learning.total}
-                                  </span>
-                                </div>
-                              </td>
-                              <td className="px-5 py-3.5 text-xs font-bold">
-                                {intern.learning.submittedAll ? (
-                                  <span className="text-emerald-700">
-                                    Submitted
-                                  </span>
-                                ) : (
-                                  <span className="text-amber-700">
-                                    Yet to submit
-                                  </span>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
+                {learningRows.length > 0 && (
+                  <RecentTable
+                    key={categoryFilter}
+                    name="Learning progress"
+                    headings={[
+                      "Intern",
+                      "Domain",
+                      "Timeline",
+                      "Learning Progress",
+                      "Submission",
+                    ]}
+                    rows={learningRows}
+                    onRowClick={(intern) => {
+                      setSelectedProgressIntern(intern);
+                      setProgressTab("learning");
+                    }}
+                    renderCells={(intern) => (
+                      <>
+                        <InternCells intern={intern} />
+                        <TimelineCell item={intern.learning} />
+                        <ProgressCell
+                          value={intern.learning.percentage}
+                          done={intern.learning.completed}
+                          total={intern.learning.total}
+                        />
+                        <SubmissionCell
+                          submission={intern.learning.submission}
+                          startDate={intern.learning.startDate}
+                        />
+                      </>
+                    )}
+                  />
                 )}
               </div>
             </section>
 
             {/* PROJECT TRACKING */}
-            <section className="bg-white border border-[#C9C6D8] rounded-2xl overflow-hidden">
-              <div className="flex items-center gap-3 p-5 sm:p-6 border-b border-gray-100">
-                <div className="w-10 h-10 rounded-xl bg-[#F0EFF4] flex items-center justify-center">
-                  <FolderKanban size={19} className="text-[#1B1934]" />
+            <section className="bg-card border border-gray-300 rounded-2xl overflow-hidden">
+              <div className="flex items-center gap-3 p-5 sm:p-6 border-b border-gray-200">
+                <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                  <FolderKanban size={19} className="text-ink" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-[#1B1934]">
+                  <h2 className="text-lg font-bold text-ink">
                     Project Tracking
                   </h2>
                   <p className="text-sm text-gray-400 mt-0.5">
@@ -2099,7 +2142,7 @@ const AdminDashboard = () => {
                     value={projects.totalAssigned}
                     hint="Projects"
                     icon={FolderKanban}
-                    color="text-[#1B1934]"
+                    color="text-ink"
                   />
                   <StatTile
                     label="In Progress"
@@ -2120,7 +2163,7 @@ const AdminDashboard = () => {
                     value={projects.submitted}
                     hint="All tasks submitted"
                     icon={ClipboardCheck}
-                    color="text-[#1B1934]"
+                    color="text-ink"
                   />
                   <StatTile
                     label="Pending Submission"
@@ -2131,10 +2174,10 @@ const AdminDashboard = () => {
                   />
                 </div>
 
-                {projects.list.length === 0 ? (
+                {projectRows.length === 0 ? (
                   <div className="p-10 text-center border border-dashed border-gray-200 rounded-xl">
                     <FolderKanban size={32} className="mx-auto text-gray-300" />
-                    <p className="text-sm font-bold text-[#1B1934] mt-3">
+                    <p className="text-sm font-bold text-ink mt-3">
                       No projects assigned
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
@@ -2142,70 +2185,39 @@ const AdminDashboard = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border border-gray-100 rounded-xl">
-                    <table className="w-full min-w-[820px] text-left">
-                      <thead>
-                        <tr className="bg-[#F6F3EC]">
-                          {[
-                            "Project",
-                            "Interns",
-                            "Timeline",
-                            "Tasks",
-                            "Progress",
-                            "Status",
-                          ].map((heading) => (
-                            <th
-                              key={heading}
-                              className="px-5 py-3.5 text-xs font-bold text-[#1B1934]"
-                            >
-                              {heading}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {projects.list.map((project) => (
-                          <tr
-                            key={project._id}
-                            className="border-t border-gray-100 hover:bg-[#FAF9F6]"
-                          >
-                            <td className="px-5 py-3.5">
-                              <p className="text-sm font-bold text-[#1B1934]">
-                                {project.projectName}
-                              </p>
-                              <p className="text-xs text-gray-400 mt-0.5">
-                                {project.technologies.join(", ") || "—"}
-                              </p>
-                            </td>
-                            <td className="px-5 py-3.5 text-sm text-gray-500">
-                              {project.interns}
-                            </td>
-                            <td className="px-5 py-3.5 text-xs text-gray-500 whitespace-nowrap">
-                              {formatDate(project.startDate) || "—"} –{" "}
-                              {formatDate(project.endDate) || "—"}
-                            </td>
-                            <td className="px-5 py-3.5 text-sm text-gray-500">
-                              {project.completedTasks}/{project.totalTasks}
-                            </td>
-                            <td className="px-5 py-3.5 w-48">
-                              <div className="flex items-center gap-3">
-                                <ProgressBar
-                                  value={project.progress}
-                                  color="bg-[#1B1934]"
-                                />
-                                <span className="text-xs font-bold text-gray-500">
-                                  {project.progress}%
-                                </span>
-                              </div>
-                            </td>
-                            <td className="px-5 py-3.5">
-                              <StatusBadge status={project.status} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <RecentTable
+                    key={categoryFilter}
+                    name="Project tracking"
+                    headings={[
+                      "Intern",
+                      "Domain",
+                      "Project",
+                      "Timeline",
+                      "Task Progress",
+                      "Submission",
+                    ]}
+                    rows={projectRows}
+                    onRowClick={({ intern }) => {
+                      setSelectedProgressIntern(intern);
+                      setProgressTab("projects");
+                    }}
+                    renderCells={({ intern, project }) => (
+                      <>
+                        <InternCells intern={intern} />
+                        <td className="px-5 py-3.5">{project.projectName}</td>
+                        <TimelineCell item={project} />
+                        <ProgressCell
+                          value={project.progress}
+                          done={project.completedTasks}
+                          total={project.totalTasks}
+                        />
+                        <SubmissionCell
+                          submission={project.submission}
+                          startDate={project.startDate}
+                        />
+                      </>
+                    )}
+                  />
                 )}
               </div>
             </section>
@@ -2213,7 +2225,7 @@ const AdminDashboard = () => {
         )}
 
         <p className="text-center text-xs text-gray-400 pb-3">
-          A2 Technologies · Admin Management Portal
+          <A2Text text="A2 Technologies · Admin Management Portal" />
         </p>
       </div>
     </div>

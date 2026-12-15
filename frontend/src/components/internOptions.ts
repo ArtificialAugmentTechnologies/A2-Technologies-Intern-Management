@@ -20,10 +20,10 @@ export const getDomainName = (code?: string) =>
 
 // The only four internship types. `value` is what the database stores.
 export const DURATIONS = [
-  { value: "full-time intern", label: "Full Time Intern" },
-  { value: "45 Days Internship", label: "45 Days Internship" },
-  { value: "15 Days Internship", label: "15 Days Internship" },
   { value: "4 Days Internship", label: "4 Days Internship" },
+  { value: "15 Days Internship", label: "15 Days Internship" },
+  { value: "45 Days Internship", label: "45 Days Internship" },
+  { value: "full-time intern", label: "Full Time Intern" },
 ];
 
 // "15 Days" and "15 Days Internship" are the same type; anything that is not
@@ -35,4 +35,15 @@ export const normalizeDuration = (stored?: string) => {
 
   const days = value.match(/^(45|15|4)(\s*days?|$)/);
   return days ? `${days[1]} Days Internship` : "";
+};
+
+// Each internship type has its own box colour and letter colour.
+export const TYPE_COLORS: Record<string, { box: string; text: string }> = {
+  "4days": { box: "bg-violet-100 border-violet-300", text: "text-violet-700" },
+  "15days": {
+    box: "bg-emerald-100 border-emerald-300",
+    text: "text-emerald-800",
+  },
+  "45days": { box: "bg-blue-100 border-blue-300", text: "text-blue-700" },
+  fulltime: { box: "bg-orange-100 border-orange-300", text: "text-orange-700" },
 };
