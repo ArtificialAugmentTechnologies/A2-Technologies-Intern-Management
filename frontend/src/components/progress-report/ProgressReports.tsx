@@ -18,7 +18,6 @@ interface ReportRow {
   _id: string;
   name: string;
   internId: string;
-  category: string;
   domain: string;
   college: string;
   savedOn: string | null;
@@ -36,15 +35,8 @@ interface LoadedReport {
   report: ProgressReport;
 }
 
-const TYPES: Record<string, string> = {
-  fulltime: "Full Time",
-  "45days": "45 Days",
-  "15days": "15 Days",
-  "4days": "4 Days",
-};
-
 const field =
-  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#1B1934] outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
+  "w-full rounded-xl border border-gray-200 bg-surface px-4 py-3 text-sm text-ink outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
 
 const getMessage = (error: unknown, fallback: string) =>
   (axios.isAxiosError(error) && error.response?.data?.message) || fallback;
@@ -53,7 +45,6 @@ export default function ProgressReports() {
   const [data, setData] = useState<WeekReports | null>(null);
   const [week, setWeek] = useState(""); // "" = the latest finished week
   const [error, setError] = useState("");
-  const [type, setType] = useState("");
   const [search, setSearch] = useState("");
   const [opening, setOpening] = useState("");
   const [selected, setSelected] = useState<{
@@ -93,7 +84,7 @@ export default function ProgressReports() {
 
   if (error || !data) {
     return (
-      <p className="rounded-2xl bg-white p-10 text-center text-sm text-gray-500">
+      <p className="rounded-2xl bg-card p-10 text-center text-sm text-gray-500">
         {error || "Loading progress reports..."}
       </p>
     );
@@ -115,22 +106,20 @@ export default function ProgressReports() {
   };
 
   const query = search.trim().toLowerCase();
-  const interns = data.interns.filter(
-    (intern) =>
-      (!type || intern.category === type) &&
-      [intern.name, intern.internId, intern.college].some((value) =>
-        value.toLowerCase().includes(query),
-      ),
+  const interns = data.interns.filter((intern) =>
+    [intern.name, intern.internId, intern.college].some((value) =>
+      value.toLowerCase().includes(query),
+    ),
   );
   const savedCount = data.interns.filter((intern) => intern.savedOn).length;
 
   return (
-    <div className="space-y-6 text-[#1B1934]">
-      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div className="space-y-6 text-ink">
+      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-card">
         <div className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
             <h2 className="text-lg font-bold">Weekly Progress Reports</h2>
-            <p className="text-sm text-[#5F5C72]">
+            <p className="text-sm text-gray-500">
               {savedCount} of {data.interns.length} reports saved for this week
             </p>
           </div>
@@ -140,13 +129,13 @@ export default function ProgressReports() {
               type="button"
               aria-label="Previous week"
               onClick={() => setWeek(addDays(data.week, -7))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1934] text-white transition hover:bg-[#FF5F2E]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white transition hover:bg-[#FF5F2E]"
             >
               <ChevronLeft size={18} />
             </button>
             <p className="min-w-40 text-center text-sm font-bold">
               {formatDate(data.week)}
-              <span className="block text-xs font-normal text-[#5F5C72]">
+              <span className="block text-xs font-normal text-gray-500">
                 Week ending Saturday
               </span>
             </p>
@@ -155,15 +144,15 @@ export default function ProgressReports() {
               aria-label="Next week"
               disabled={data.week === data.latestWeek}
               onClick={() => setWeek(addDays(data.week, 7))}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1934] text-white transition hover:bg-[#FF5F2E] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-white transition hover:bg-[#FF5F2E] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <ChevronRight size={18} />
             </button>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 px-5 pb-5 md:flex-row">
-          <div className="relative flex-1">
+        <div className="px-5 pb-5">
+          <div className="relative">
             <Search
               size={18}
               className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
@@ -176,28 +165,15 @@ export default function ProgressReports() {
               className={`${field} pl-11`}
             />
           </div>
-          <select
-            aria-label="Internship type"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            className={`${field} md:w-48`}
-          >
-            <option value="">All Types</option>
-            {Object.entries(TYPES).map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-          </select>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
+          <table className="data-table w-full min-w-[900px] text-left text-sm">
             <thead>
-              <tr className="border-y border-gray-200 bg-[#F6F3EC]">
-                {["#", "Intern ID", "Name", "Type", "College", "Report", "Action"].map(
+              <tr>
+                {["#", "Intern ID", "Name", "College", "Report", "Action"].map(
                   (heading) => (
-                    <th key={heading} className="px-5 py-4 text-xs font-bold">
+                    <th key={heading} className="px-3 py-4">
                       {heading}
                     </th>
                   ),
@@ -206,24 +182,21 @@ export default function ProgressReports() {
             </thead>
             <tbody>
               {interns.map((intern, index) => (
-                <tr key={intern._id} className="border-b border-gray-100">
-                  <td className="px-5 py-4 text-gray-600">{index + 1}</td>
-                  <td className="px-5 py-4 text-gray-600">
+                <tr key={intern._id} className="border-b border-gray-200">
+                  <td className="px-3 py-4">{index + 1}</td>
+                  <td className="px-3 py-4">
                     {intern.internId || "-"}
                   </td>
-                  <td className="px-5 py-4 font-bold">{intern.name}</td>
-                  <td className="whitespace-nowrap px-5 py-4">
-                    {TYPES[intern.category]}
-                  </td>
-                  <td className="px-5 py-4 text-gray-600">
+                  <td className="px-3 py-4">{intern.name}</td>
+                  <td className="px-3 py-4">
                     {intern.college || "-"}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-3 py-4">
                     <span
                       className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${
                         intern.savedOn
                           ? "bg-green-100 text-green-700"
-                          : "bg-[#FFF0E6] text-[#C2410C]"
+                          : "bg-orange-50 text-orange-700"
                       }`}
                     >
                       {intern.savedOn
@@ -231,12 +204,12 @@ export default function ProgressReports() {
                         : "Not saved"}
                     </span>
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-3 py-4">
                     <button
                       type="button"
                       disabled={Boolean(opening)}
                       onClick={() => openReport(intern._id)}
-                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1B1934] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#FF5F2E] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-blue-100 px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-blue-200 disabled:opacity-60"
                     >
                       <FileText size={15} />
                       {opening === intern._id ? "Opening..." : "Open Report"}
@@ -246,7 +219,7 @@ export default function ProgressReports() {
               ))}
               {interns.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-10 text-center text-gray-500">
+                  <td colSpan={6} className="p-10 text-center text-gray-500">
                     No interns found.
                   </td>
                 </tr>
@@ -352,12 +325,12 @@ function ReportEditor({
         <fieldset disabled={saving}>
           <div className="space-y-2 p-5">
             <h2 className="text-lg font-bold">Edit report</h2>
-            <p className="text-sm text-[#5F5C72]">
+            <p className="text-sm text-gray-500">
               Attendance, learning, projects and mock interviews come from the
               portal. Fill in the rest here, then save to see it in the report.
             </p>
             {!saved && (
-              <p className="rounded-xl bg-[#FFF0E6] px-4 py-3 text-sm">
+              <p className="rounded-xl bg-orange-50 px-4 py-3 text-sm">
                 {copiedFrom
                   ? `Not saved yet. The fields below are copied from the report of ${formatDate(copiedFrom)}. Please update them for this week.`
                   : "Not saved yet. Please fill in the fields below."}

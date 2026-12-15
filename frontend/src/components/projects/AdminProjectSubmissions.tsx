@@ -29,6 +29,7 @@ import BASE_URL, { SUBMISSION_REVIEWED_EVENT } from "../constant";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 import { useNavigate, useSearchParams } from "react-router";
+import A2Text from "../A2Text";
 
 // ======================================================
 // TYPES
@@ -576,18 +577,18 @@ export default function AdminProjectSubmissions() {
   // ======================================================
 
   return (
-    <div className="min-h-screen bg-[#F7F3EB] sm:p-6">
+    <div className="min-h-screen bg-surface sm:p-6">
       <div className="mx-auto max-w-[1500px] space-y-6">
         {/* HEADER */}
 
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#FF5F2E]">
-              <Code2 size={17} />
-              A2 TECHNOLOGIES / ENGINEERING
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
+              <Code2 size={17} className="text-[#FF5F2E]" />
+              <A2Text text="A2 TECHNOLOGIES / ENGINEERING" />
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-[#1B1934] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Technical Review Center
             </h1>
 
@@ -597,10 +598,10 @@ export default function AdminProjectSubmissions() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start rounded-xl border border-[#EAE9E5] bg-white px-4 py-3">
+          <div className="flex items-center gap-3 self-start rounded-xl border border-line bg-card px-4 py-3">
             <ShieldCheck className="text-[#FF5F2E]" size={20} />
             <div>
-              <p className="text-sm font-bold text-[#1B1934]">
+              <p className="text-sm font-bold text-ink">
                 Admin Workspace
               </p>
               <p className="text-xs text-gray-400">Technical Evaluation</p>
@@ -611,7 +612,7 @@ export default function AdminProjectSubmissions() {
         {/* NOTICE */}
 
         {notice && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EAE9E5] bg-white px-4 py-3 text-sm text-[#1B1934]">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink">
             <span className="flex items-center gap-2">
               <AlertCircle size={17} className="shrink-0 text-[#FF5F2E]" />
               {notice}
@@ -634,8 +635,8 @@ export default function AdminProjectSubmissions() {
             title="Total Submissions"
             value={submissions.length}
             icon={<FolderKanban size={20} />}
-            bg="bg-[#F0EFF5]"
-            color="text-[#1B1934]"
+            bg="bg-gray-100"
+            color="text-ink"
             description="Across all projects"
           />
 
@@ -684,16 +685,16 @@ export default function AdminProjectSubmissions() {
 
             {/* REVIEW HEADER */}
 
-            <div className="rounded-2xl border border-[#EAE9E5] bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-line bg-card p-5 sm:p-6">
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1B1934] text-lg font-bold text-white">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-white">
                     {selected.initials}
                   </div>
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-xl font-bold text-[#1B1934]">
+                      <h2 className="text-xl font-bold text-ink">
                         {selected.internName}
                       </h2>
 
@@ -713,16 +714,16 @@ export default function AdminProjectSubmissions() {
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <div className="rounded-xl bg-[#F7F3EB] px-4 py-3">
+                  <div className="rounded-xl bg-surface px-4 py-3">
                     <p className="text-xs text-gray-400">Project</p>
-                    <p className="mt-1 text-sm font-bold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-bold text-ink">
                       {selected.projectName}
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#F7F3EB] px-4 py-3">
+                  <div className="rounded-xl bg-surface px-4 py-3">
                     <p className="text-xs text-gray-400">Task</p>
-                    <p className="mt-1 text-sm font-bold text-[#1B1934]">
+                    <p className="mt-1 text-sm font-bold text-ink">
                       {selected.taskTitle}
                     </p>
                   </div>
@@ -736,13 +737,13 @@ export default function AdminProjectSubmissions() {
               <div className="space-y-5">
                 {/* TASK OVERVIEW */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5 sm:p-6">
+                <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
                   <div className="flex items-center gap-2">
                     <Target size={19} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">Task Overview</h3>
+                    <h3 className="font-bold text-ink">Task Overview</h3>
                   </div>
 
-                  <h2 className="mt-4 text-xl font-bold text-[#1B1934]">
+                  <h2 className="mt-4 text-xl font-bold text-ink">
                     {selected.taskTitle}
                   </h2>
 
@@ -750,7 +751,7 @@ export default function AdminProjectSubmissions() {
                     {selected.description || "No task description provided."}
                   </p>
 
-                  <div className="mt-5 flex flex-wrap gap-4 border-t border-[#EAE9E5] pt-4 text-xs text-gray-500">
+                  <div className="mt-5 flex flex-wrap gap-4 border-t border-line pt-4 text-xs text-gray-500">
                     <span className="flex items-center gap-2">
                       <FolderKanban size={15} />
                       {selected.projectName}
@@ -765,15 +766,15 @@ export default function AdminProjectSubmissions() {
 
                 {/* REPOSITORY */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5 sm:p-6">
+                <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0EFF5] text-[#1B1934]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-ink">
                         <Code2 size={23} />
                       </div>
 
                       <div>
-                        <h3 className="font-bold text-[#1B1934]">
+                        <h3 className="font-bold text-ink">
                           Source Code Repository
                         </h3>
                         <p className="text-xs text-gray-400">
@@ -786,26 +787,26 @@ export default function AdminProjectSubmissions() {
                       href={selected.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B1934] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#2E2B4A]"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#2E2B4A]"
                     >
                       Inspect Repository
                       <ExternalLink size={15} />
                     </a>
                   </div>
 
-                  <div className="mt-4 break-all rounded-xl border border-[#EAE9E5] bg-[#FAFAF9] p-3 text-sm text-gray-500">
+                  <div className="mt-4 break-all rounded-xl border border-line bg-surface p-3 text-sm text-gray-500">
                     {selected.repoUrl}
                   </div>
                 </section>
 
                 {/* REQUIREMENTS */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5 sm:p-6">
+                <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                       <div className="flex items-center gap-2">
                         <ClipboardCheck size={19} className="text-[#FF5F2E]" />
-                        <h3 className="font-bold text-[#1B1934]">
+                        <h3 className="font-bold text-ink">
                           Task Verification
                         </h3>
                       </div>
@@ -843,7 +844,7 @@ export default function AdminProjectSubmissions() {
                           className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                             checked
                               ? "border-green-200 bg-green-50/60"
-                              : "border-[#EAE9E5] hover:border-orange-200"
+                              : "border-line hover:border-orange-200"
                           }`}
                         >
                           {checked ? (
@@ -875,10 +876,10 @@ export default function AdminProjectSubmissions() {
 
                 {/* TECHNICAL SCORE */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5 sm:p-6">
+                <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
                   <div className="flex items-center gap-2">
                     <Star size={19} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">
+                    <h3 className="font-bold text-ink">
                       Technical Evaluation
                     </h3>
                   </div>
@@ -894,11 +895,11 @@ export default function AdminProjectSubmissions() {
                       return (
                         <div
                           key={criterion.id}
-                          className="border-b border-[#F0EFEC] pb-5 last:border-0 last:pb-0"
+                          className="border-b border-line pb-5 last:border-0 last:pb-0"
                         >
                           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                             <div>
-                              <p className="text-sm font-bold text-[#1B1934]">
+                              <p className="text-sm font-bold text-ink">
                                 {criterion.title}
                               </p>
 
@@ -918,7 +919,7 @@ export default function AdminProjectSubmissions() {
                                   className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold transition ${
                                     score >= value
                                       ? "bg-[#FF5F2E] text-white"
-                                      : "border border-[#EAE9E5] text-gray-400 hover:border-[#FF5F2E]"
+                                      : "border border-line text-gray-400 hover:border-[#FF5F2E]"
                                   }`}
                                 >
                                   {value}
@@ -931,9 +932,9 @@ export default function AdminProjectSubmissions() {
                     })}
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between rounded-xl bg-[#F7F3EB] p-4">
+                  <div className="mt-6 flex items-center justify-between rounded-xl bg-surface p-4">
                     <div>
-                      <p className="text-sm font-bold text-[#1B1934]">
+                      <p className="text-sm font-bold text-ink">
                         Overall Technical Score
                       </p>
                       <p className="mt-1 text-xs text-gray-400">
@@ -956,13 +957,13 @@ export default function AdminProjectSubmissions() {
               <aside className="space-y-5">
                 {/* SUMMARY */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5">
+                <section className="rounded-2xl border border-line bg-card p-5">
                   <div className="flex items-center gap-2">
                     <Sparkles size={19} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">Review Summary</h3>
+                    <h3 className="font-bold text-ink">Review Summary</h3>
                   </div>
 
-                  <div className="mt-5 rounded-2xl bg-[#1B1934] p-5 text-white">
+                  <div className="mt-5 rounded-2xl bg-navy p-5 text-white">
                     <p className="text-xs font-medium text-white/60">
                       Technical Score
                     </p>
@@ -1016,10 +1017,10 @@ export default function AdminProjectSubmissions() {
 
                 {/* FEEDBACK */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5">
+                <section className="rounded-2xl border border-line bg-card p-5">
                   <div className="flex items-center gap-2">
                     <MessageSquare size={19} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">
+                    <h3 className="font-bold text-ink">
                       Reviewer Feedback
                     </h3>
                   </div>
@@ -1033,7 +1034,7 @@ export default function AdminProjectSubmissions() {
                     onChange={(event) => setFeedback(event.target.value)}
                     rows={5}
                     placeholder="Mention strengths, issues and improvements..."
-                    className="mt-4 w-full resize-none rounded-xl border border-[#EAE9E5] bg-[#FAFAF9] p-3 text-sm outline-none transition focus:border-[#FF5F2E]"
+                    className="mt-4 w-full resize-none rounded-xl border border-line bg-surface p-3 text-sm outline-none transition focus:border-[#FF5F2E]"
                   />
 
                   {selected.feedback && (
@@ -1051,8 +1052,8 @@ export default function AdminProjectSubmissions() {
 
                 {/* FINAL DECISION */}
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5">
-                  <h3 className="font-bold text-[#1B1934]">Final Decision</h3>
+                <section className="rounded-2xl border border-line bg-card p-5">
+                  <h3 className="font-bold text-ink">Final Decision</h3>
 
                   <p className="mt-1 text-xs leading-5 text-gray-400">
                     Complete your evaluation before making a decision.
@@ -1111,11 +1112,11 @@ export default function AdminProjectSubmissions() {
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_310px]">
               {/* QUEUE */}
 
-              <section className="overflow-hidden rounded-2xl border border-[#EAE9E5] bg-white">
-                <div className="border-b border-[#EAE9E5] p-5">
+              <section className="overflow-hidden rounded-2xl border border-line bg-card">
+                <div className="border-b border-line p-5">
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                      <h2 className="text-lg font-bold text-[#1B1934]">
+                      <h2 className="text-lg font-bold text-ink">
                         Review Workspace
                       </h2>
 
@@ -1135,7 +1136,7 @@ export default function AdminProjectSubmissions() {
                           value={search}
                           onChange={(event) => setSearch(event.target.value)}
                           placeholder="Search submissions..."
-                          className="w-full rounded-xl border border-[#EAE9E5] bg-[#FAFAF9] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
+                          className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
                         />
                       </div>
 
@@ -1144,7 +1145,7 @@ export default function AdminProjectSubmissions() {
                         onClick={fetchSubmissions}
                         disabled={loading}
                         title="Refresh submissions"
-                        className="rounded-xl border border-[#EAE9E5] bg-white px-3 text-gray-500 transition hover:text-[#FF5F2E] disabled:opacity-50"
+                        className="rounded-xl border border-line bg-surface px-3 text-gray-500 transition hover:text-[#FF5F2E] disabled:opacity-50"
                       >
                         <RefreshCw
                           size={17}
@@ -1160,8 +1161,8 @@ export default function AdminProjectSubmissions() {
                       onClick={() => setActiveTab("queue")}
                       className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
                         activeTab === "queue"
-                          ? "bg-[#1B1934] text-white"
-                          : "bg-[#F7F3EB] text-gray-500"
+                          ? "bg-navy text-white"
+                          : "bg-surface text-gray-500"
                       }`}
                     >
                       Review Queue ({pending.length + changes.length})
@@ -1172,8 +1173,8 @@ export default function AdminProjectSubmissions() {
                       onClick={() => setActiveTab("history")}
                       className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
                         activeTab === "history"
-                          ? "bg-[#1B1934] text-white"
-                          : "bg-[#F7F3EB] text-gray-500"
+                          ? "bg-navy text-white"
+                          : "bg-surface text-gray-500"
                       }`}
                     >
                       Review History ({approved.length})
@@ -1181,7 +1182,7 @@ export default function AdminProjectSubmissions() {
                   </div>
                 </div>
 
-                <div className="divide-y divide-[#F0EFEC]">
+                <div className="divide-y divide-line">
                   {loading ? (
                     <div className="flex flex-col items-center justify-center py-16">
                       <RefreshCw
@@ -1199,7 +1200,7 @@ export default function AdminProjectSubmissions() {
                         className="mx-auto text-gray-300"
                       />
 
-                      <p className="mt-3 font-semibold text-[#1B1934]">
+                      <p className="mt-3 font-semibold text-ink">
                         Nothing to review
                       </p>
 
@@ -1211,17 +1212,17 @@ export default function AdminProjectSubmissions() {
                     filtered.map((item) => (
                       <div
                         key={item.id}
-                        className="p-5 transition hover:bg-[#FAFAF9]"
+                        className="p-5 transition hover:bg-surface"
                       >
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                           <div className="flex min-w-0 gap-3">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F0EFF5] text-sm font-bold text-[#1B1934]">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-sm font-bold text-ink">
                               {item.initials}
                             </div>
 
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="font-bold text-[#1B1934]">
+                                <h3 className="font-bold text-ink">
                                   {item.internName}
                                 </h3>
 
@@ -1238,7 +1239,7 @@ export default function AdminProjectSubmissions() {
                                 {item.internId}
                               </p>
 
-                              <p className="mt-2 truncate text-sm font-semibold text-[#1B1934]">
+                              <p className="mt-2 truncate text-sm font-semibold text-ink">
                                 {item.taskTitle}
                               </p>
 
@@ -1262,7 +1263,7 @@ export default function AdminProjectSubmissions() {
                               <button
                                 type="button"
                                 onClick={() => openReview(item.id)}
-                                className="flex items-center gap-2 rounded-lg bg-[#1B1934] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2E2B4A]"
+                                className="flex items-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2E2B4A]"
                               >
                                 Start Review
                                 <ChevronRight size={16} />
@@ -1288,7 +1289,7 @@ export default function AdminProjectSubmissions() {
                   )}
                 </div>
 
-                <div className="border-t border-[#EAE9E5] px-5 py-4">
+                <div className="border-t border-line px-5 py-4">
                   <p className="text-xs text-gray-400">
                     Showing {filtered.length} submissions
                   </p>
@@ -1298,10 +1299,10 @@ export default function AdminProjectSubmissions() {
               {/* RIGHT SIDE */}
 
               <aside className="space-y-5">
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5">
+                <section className="rounded-2xl border border-line bg-card p-5">
                   <div className="flex items-center gap-2">
                     <TrendingUp size={19} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">
+                    <h3 className="font-bold text-ink">
                       Review Overview
                     </h3>
                   </div>
@@ -1327,10 +1328,10 @@ export default function AdminProjectSubmissions() {
                   </div>
                 </section>
 
-                <section className="rounded-2xl border border-[#EAE9E5] bg-white p-5">
+                <section className="rounded-2xl border border-line bg-card p-5">
                   <div className="flex items-center gap-2">
                     <Sparkles size={19} className="text-[#FF5F2E]" />
-                    <h3 className="font-bold text-[#1B1934]">
+                    <h3 className="font-bold text-ink">
                       Review Guidelines
                     </h3>
                   </div>
@@ -1390,14 +1391,14 @@ function StatCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
+    <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium text-gray-500 sm:text-sm">
             {title}
           </p>
 
-          <h3 className="mt-2 text-2xl font-bold text-[#1B1934] sm:text-3xl">
+          <h3 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
             {value}
           </h3>
         </div>
@@ -1418,7 +1419,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-xs text-gray-500">{label}</span>
-      <span className="text-xs font-bold text-[#1B1934]">{value}</span>
+      <span className="text-xs font-bold text-ink">{value}</span>
     </div>
   );
 }
@@ -1436,7 +1437,7 @@ function OverviewRow({
     <div>
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs text-gray-500">{label}</span>
-        <span className="text-sm font-bold text-[#1B1934]">{value}</span>
+        <span className="text-sm font-bold text-ink">{value}</span>
       </div>
 
       <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
@@ -1462,12 +1463,12 @@ function Guideline({
 }) {
   return (
     <div className="flex gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F3EB] text-[#FF5F2E]">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-[#FF5F2E]">
         {icon}
       </div>
 
       <div>
-        <p className="text-sm font-semibold text-[#1B1934]">{title}</p>
+        <p className="text-sm font-semibold text-ink">{title}</p>
 
         <p className="mt-1 text-xs leading-5 text-gray-400">{text}</p>
       </div>

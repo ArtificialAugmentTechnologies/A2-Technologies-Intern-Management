@@ -957,6 +957,7 @@
 .pr-github td {
   height: 25.6px;
   padding: 0 24px 0 0;
+  white-space: normal;
   color: #37344d;
   font-size: 10.7px;
   font-weight: 400;

@@ -220,11 +220,11 @@ const MyAttendance = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F6F3EC] flex items-center justify-center">
+      <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <LoaderCircle className="w-10 h-10 text-[#FF5F2E] animate-spin" />
 
-          <p className="text-sm font-semibold text-[#1B1934]">
+          <p className="text-sm font-semibold text-ink">
             Loading attendance...
           </p>
         </div>
@@ -244,7 +244,7 @@ const MyAttendance = () => {
   // ==========================================
 
   return (
-    <div className="min-h-screen bg-[#F6F3EC] p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-surface p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-7">
         {/* HEADER */}
 
@@ -260,11 +260,11 @@ const MyAttendance = () => {
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-[#1B1934]">
+            <h1 className="text-2xl sm:text-3xl font-black text-ink">
               My Attendance
             </h1>
 
-            <p className="text-sm text-[#5F5C72] mt-2">
+            <p className="text-sm text-gray-500 mt-2">
               Track your attendance and monitor your progress.
             </p>
           </div>
@@ -272,7 +272,7 @@ const MyAttendance = () => {
           <button
             onClick={() => fetchAttendance()}
             disabled={refreshing}
-            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-[#E8E3DA] text-[#1B1934] text-sm font-bold hover:border-[#FF5F2E] transition disabled:opacity-50"
+            className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface border border-line text-ink text-sm font-bold hover:border-[#FF5F2E] transition disabled:opacity-50"
           >
             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
             Refresh
@@ -281,7 +281,7 @@ const MyAttendance = () => {
 
         {/* STATUS BANNER */}
 
-        <div className="relative overflow-hidden rounded-3xl bg-[#1B1934] p-6 sm:p-8 text-white">
+        <div className="relative overflow-hidden rounded-3xl bg-navy p-6 sm:p-8 text-white">
           <div className="absolute -right-16 -top-24 w-72 h-72 rounded-full bg-[#FF5F2E]/20 blur-3xl" />
 
           <div className="absolute right-32 bottom-[-100px] w-60 h-60 rounded-full bg-[#C9C6D8]/10 blur-3xl" />
@@ -334,27 +334,27 @@ const MyAttendance = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {/* TOTAL DAYS */}
 
-          <div className="bg-white rounded-2xl p-5 border border-[#EAE5DC] shadow-sm">
+          <div className="bg-card rounded-2xl p-5 border border-line shadow-sm">
             <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-xl bg-[#1B1934]/10 flex items-center justify-center">
-                <CalendarDays className="text-[#1B1934]" size={21} />
+              <div className="w-11 h-11 rounded-xl bg-ink/10 flex items-center justify-center">
+                <CalendarDays className="text-ink" size={21} />
               </div>
 
-              <span className="text-[10px] uppercase tracking-wider font-bold text-[#5F5C72]">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-gray-500">
                 Working Days
               </span>
             </div>
 
-            <h3 className="text-3xl font-black text-[#1B1934] mt-5">
+            <h3 className="text-3xl font-black text-ink mt-5">
               {stats.totalWorkingDays}
             </h3>
 
-            <p className="text-xs text-[#5F5C72] mt-1">Total scheduled days</p>
+            <p className="text-xs text-gray-500 mt-1">Total scheduled days</p>
           </div>
 
           {/* PRESENT DAYS */}
 
-          <div className="bg-white rounded-2xl p-5 border border-[#EAE5DC] shadow-sm">
+          <div className="bg-card rounded-2xl p-5 border border-line shadow-sm">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center">
                 <CheckCircle2 className="text-emerald-600" size={21} />
@@ -365,16 +365,16 @@ const MyAttendance = () => {
               </span>
             </div>
 
-            <h3 className="text-3xl font-black text-[#1B1934] mt-5">
+            <h3 className="text-3xl font-black text-ink mt-5">
               {stats.presentDays}
             </h3>
 
-            <p className="text-xs text-[#5F5C72] mt-1">Days attended</p>
+            <p className="text-xs text-gray-500 mt-1">Days attended</p>
           </div>
 
           {/* ABSENT DAYS */}
 
-          <div className="bg-white rounded-2xl p-5 border border-[#EAE5DC] shadow-sm">
+          <div className="bg-card rounded-2xl p-5 border border-line shadow-sm">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center">
                 <XCircle className="text-red-500" size={21} />
@@ -385,16 +385,16 @@ const MyAttendance = () => {
               </span>
             </div>
 
-            <h3 className="text-3xl font-black text-[#1B1934] mt-5">
+            <h3 className="text-3xl font-black text-ink mt-5">
               {stats.absentDays}
             </h3>
 
-            <p className="text-xs text-[#5F5C72] mt-1">Days missed</p>
+            <p className="text-xs text-gray-500 mt-1">Days missed</p>
           </div>
 
           {/* PERCENTAGE */}
 
-          <div className="bg-white rounded-2xl p-5 border border-[#EAE5DC] shadow-sm">
+          <div className="bg-card rounded-2xl p-5 border border-line shadow-sm">
             <div className="flex items-center justify-between">
               <div className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
                 <TrendingUp className="text-[#FF5F2E]" size={21} />
@@ -405,11 +405,11 @@ const MyAttendance = () => {
               </span>
             </div>
 
-            <h3 className="text-3xl font-black text-[#1B1934] mt-5">
+            <h3 className="text-3xl font-black text-ink mt-5">
               {stats.attendancePercentage}%
             </h3>
 
-            <p className="text-xs text-[#5F5C72] mt-1">Overall attendance</p>
+            <p className="text-xs text-gray-500 mt-1">Overall attendance</p>
           </div>
         </div>
 
@@ -418,19 +418,19 @@ const MyAttendance = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* OTP SECTION */}
 
-          <div className="lg:col-span-2 bg-white rounded-3xl border border-[#EAE5DC] shadow-sm overflow-hidden">
+          <div className="lg:col-span-2 bg-card rounded-3xl border border-line shadow-sm overflow-hidden">
             <div className="p-6 sm:p-7">
               <div className="flex items-center justify-between gap-3 mb-6">
                 <div>
                   <div className="flex items-center gap-2">
                     <LockKeyhole size={18} className="text-[#FF5F2E]" />
 
-                    <h2 className="text-lg font-black text-[#1B1934]">
+                    <h2 className="text-lg font-black text-ink">
                       Mark Your Attendance
                     </h2>
                   </div>
 
-                  <p className="text-xs text-[#5F5C72] mt-2">
+                  <p className="text-xs text-gray-500 mt-2">
                     Enter the OTP provided by your supervisor.
                   </p>
                 </div>
@@ -481,14 +481,14 @@ const MyAttendance = () => {
                     Your attendance has been successfully recorded.
                   </p>
 
-                  <div className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-white text-emerald-700 text-xs font-bold">
+                  <div className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-card text-emerald-700 text-xs font-bold">
                     <Clock3 size={14} />
                     {formatTime(todayAttendance.markedAt)}
                   </div>
                 </div>
               ) : (
                 <div>
-                  <label className="text-xs font-bold text-[#5F5C72] block mb-3">
+                  <label className="text-xs font-bold text-gray-500 block mb-3">
                     ENTER 6-DIGIT OTP
                   </label>
 
@@ -500,10 +500,10 @@ const MyAttendance = () => {
                     value={otp}
                     onChange={(e) => handleOTPChange(e.target.value)}
                     placeholder="000000"
-                    className="w-full text-center tracking-[0.65em] text-2xl sm:text-3xl font-black text-[#1B1934] bg-[#F8F6F1] border-2 border-[#E8E3DA] focus:border-[#FF5F2E] focus:outline-none rounded-2xl py-5 transition placeholder:text-[#C9C6D8]"
+                    className="w-full text-center tracking-[0.65em] text-2xl sm:text-3xl font-black text-ink bg-surface border-2 border-line focus:border-[#FF5F2E] focus:outline-none rounded-2xl py-5 transition placeholder:text-[#C9C6D8]"
                   />
 
-                  <div className="flex items-center gap-2 mt-3 text-xs text-[#5F5C72]">
+                  <div className="flex items-center gap-2 mt-3 text-xs text-gray-500">
                     <Info size={14} />
 
                     <span>Enter the OTP shared by your supervisor.</span>
@@ -533,10 +533,10 @@ const MyAttendance = () => {
 
             {/* FOOTER */}
 
-            <div className="px-6 py-4 bg-[#FAF9F6] border-t border-[#EAE5DC] flex items-center gap-2">
+            <div className="px-6 py-4 bg-surface border-t border-line flex items-center gap-2">
               <ShieldCheck size={15} className="text-emerald-600" />
 
-              <p className="text-[11px] text-[#5F5C72]">
+              <p className="text-[11px] text-gray-500">
                 Your attendance is securely verified and stored.
               </p>
             </div>
@@ -544,11 +544,11 @@ const MyAttendance = () => {
 
           {/* ATTENDANCE OVERVIEW */}
 
-          <div className="bg-white rounded-3xl border border-[#EAE5DC] shadow-sm p-6">
+          <div className="bg-card rounded-3xl border border-line shadow-sm p-6">
             <div className="flex items-center gap-2 mb-6">
               <TrendingUp size={19} className="text-[#FF5F2E]" />
 
-              <h2 className="text-lg font-black text-[#1B1934]">
+              <h2 className="text-lg font-black text-ink">
                 Attendance Overview
               </h2>
             </div>
@@ -561,7 +561,7 @@ const MyAttendance = () => {
                     cy="80"
                     r="66"
                     fill="none"
-                    stroke="#F0ECE5"
+                    stroke="var(--color-gray-200)"
                     strokeWidth="13"
                   />
 
@@ -579,11 +579,11 @@ const MyAttendance = () => {
                 </svg>
 
                 <div className="absolute text-center">
-                  <h3 className="text-4xl font-black text-[#1B1934]">
+                  <h3 className="text-4xl font-black text-ink">
                     {stats.attendancePercentage}%
                   </h3>
 
-                  <p className="text-[10px] text-[#5F5C72] font-bold uppercase tracking-wider mt-1">
+                  <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mt-1">
                     Attendance
                   </p>
                 </div>
@@ -594,38 +594,38 @@ const MyAttendance = () => {
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F2E]" />
 
-                    <span className="text-xs font-semibold text-[#5F5C72]">
+                    <span className="text-xs font-semibold text-gray-500">
                       Present
                     </span>
                   </div>
 
-                  <span className="text-sm font-black text-[#1B1934]">
+                  <span className="text-sm font-black text-ink">
                     {stats.presentDays}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#E6E0D6]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-gray-200" />
 
-                    <span className="text-xs font-semibold text-[#5F5C72]">
+                    <span className="text-xs font-semibold text-gray-500">
                       Absent
                     </span>
                   </div>
 
-                  <span className="text-sm font-black text-[#1B1934]">
+                  <span className="text-sm font-black text-ink">
                     {stats.absentDays}
                   </span>
                 </div>
 
-                <div className="h-px bg-[#EEEAE3]" />
+                <div className="h-px bg-gray-200" />
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#5F5C72]">
+                  <span className="text-xs font-bold text-gray-500">
                     Total Working Days
                   </span>
 
-                  <span className="text-sm font-black text-[#1B1934]">
+                  <span className="text-sm font-black text-ink">
                     {stats.totalWorkingDays}
                   </span>
                 </div>
@@ -636,12 +636,12 @@ const MyAttendance = () => {
               <div className="flex items-center gap-2">
                 <Sparkles size={15} className="text-[#FF5F2E]" />
 
-                <span className="text-xs font-black text-[#1B1934]">
+                <span className="text-xs font-black text-ink">
                   Attendance Goal
                 </span>
               </div>
 
-              <p className="text-xs text-[#5F5C72] mt-2 leading-relaxed">
+              <p className="text-xs text-gray-500 mt-2 leading-relaxed">
                 Maintain at least 75% attendance to stay eligible for program
                 completion.
               </p>
@@ -651,19 +651,19 @@ const MyAttendance = () => {
 
         {/* ATTENDANCE HISTORY */}
 
-        <div className="bg-white rounded-3xl border border-[#EAE5DC] shadow-sm overflow-hidden">
+        <div className="bg-card rounded-3xl border border-line shadow-sm overflow-hidden">
           <div className="p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#1B1934]/10 flex items-center justify-center">
-                <History size={20} className="text-[#1B1934]" />
+              <div className="w-10 h-10 rounded-xl bg-ink/10 flex items-center justify-center">
+                <History size={20} className="text-ink" />
               </div>
 
               <div>
-                <h2 className="text-lg font-black text-[#1B1934]">
+                <h2 className="text-lg font-black text-ink">
                   Attendance History
                 </h2>
 
-                <p className="text-xs text-[#5F5C72] mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Your recorded attendance details
                 </p>
               </div>
@@ -675,22 +675,22 @@ const MyAttendance = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="data-table w-full text-left">
               <thead>
-                <tr className="bg-[#FAF9F6] border-y border-[#EEEAE3]">
-                  <th className="px-6 py-4 text-[10px] uppercase tracking-wider font-black text-[#5F5C72]">
+                <tr>
+                  <th className="px-6 py-4">
                     Date
                   </th>
 
-                  <th className="px-6 py-4 text-[10px] uppercase tracking-wider font-black text-[#5F5C72]">
+                  <th className="px-6 py-4">
                     Status
                   </th>
 
-                  <th className="px-6 py-4 text-[10px] uppercase tracking-wider font-black text-[#5F5C72]">
+                  <th className="px-6 py-4">
                     Marked Time
                   </th>
 
-                  <th className="px-6 py-4 text-[10px] uppercase tracking-wider font-black text-[#5F5C72]">
+                  <th className="px-6 py-4">
                     Verification
                   </th>
                 </tr>
@@ -701,15 +701,12 @@ const MyAttendance = () => {
                   history.map((record) => (
                     <tr
                       key={record._id}
-                      className="border-b border-[#F0ECE5] hover:bg-[#FAF9F6] transition"
+                      className="border-b border-gray-200 hover:bg-card transition"
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <CalendarDays size={15} className="text-[#5F5C72]" />
-
-                          <span className="text-sm font-bold text-[#1B1934] whitespace-nowrap">
-                            {formatDate(record.attendanceDate)}
-                          </span>
+                          <CalendarDays size={15} />
+                          {formatDate(record.attendanceDate)}
                         </div>
                       </td>
 
@@ -732,20 +729,15 @@ const MyAttendance = () => {
                       </td>
 
                       <td className="px-6 py-4">
-                        <span className="text-xs font-semibold text-[#5F5C72] whitespace-nowrap">
-                          {record.status === "Present"
-                            ? formatTime(record.markedAt)
-                            : "-"}
-                        </span>
+                        {record.status === "Present"
+                          ? formatTime(record.markedAt)
+                          : "-"}
                       </td>
 
                       <td className="px-6 py-4">
-                        <div className="flex items-center gap-1.5 text-emerald-600">
+                        <div className="flex items-center gap-1.5">
                           <ShieldCheck size={15} />
-
-                          <span className="text-xs font-semibold">
-                            Verified
-                          </span>
+                          Verified
                         </div>
                       </td>
                     </tr>
@@ -753,15 +745,15 @@ const MyAttendance = () => {
                 ) : (
                   <tr>
                     <td colSpan={4} className="px-6 py-14 text-center">
-                      <div className="w-14 h-14 rounded-2xl bg-[#F6F3EC] flex items-center justify-center mx-auto mb-3">
-                        <ClipboardCheck size={25} className="text-[#5F5C72]" />
+                      <div className="w-14 h-14 rounded-2xl bg-surface flex items-center justify-center mx-auto mb-3">
+                        <ClipboardCheck size={25} className="text-gray-500" />
                       </div>
 
-                      <p className="text-sm font-bold text-[#1B1934]">
+                      <p className="text-sm font-bold text-ink">
                         No attendance records yet
                       </p>
 
-                      <p className="text-xs text-[#5F5C72] mt-2">
+                      <p className="text-xs text-gray-500 mt-2">
                         Your attendance history will appear here.
                       </p>
                     </td>
@@ -773,10 +765,10 @@ const MyAttendance = () => {
 
           {/* HISTORY FOOTER */}
 
-          <div className="px-6 py-4 bg-[#FAF9F6] border-t border-[#EEEAE3] flex items-center gap-2">
-            <Info size={14} className="text-[#5F5C72]" />
+          <div className="px-6 py-4 bg-surface border-t border-line flex items-center gap-2">
+            <Info size={14} className="text-gray-500" />
 
-            <p className="text-[11px] text-[#5F5C72]">
+            <p className="text-[11px] text-gray-500">
               Attendance records are fetched directly from the server.
             </p>
           </div>
@@ -785,49 +777,49 @@ const MyAttendance = () => {
         {/* GUIDELINES */}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="flex gap-3 p-5 bg-white rounded-2xl border border-[#EAE5DC]">
+          <div className="flex gap-3 p-5 bg-card rounded-2xl border border-line">
             <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
               <Timer size={19} className="text-[#FF5F2E]" />
             </div>
 
             <div>
-              <h3 className="text-sm font-black text-[#1B1934]">
+              <h3 className="text-sm font-black text-ink">
                 OTP Verification
               </h3>
 
-              <p className="text-xs text-[#5F5C72] mt-1 leading-relaxed">
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                 Use the OTP shared by your supervisor.
               </p>
             </div>
           </div>
 
-          <div className="flex gap-3 p-5 bg-white rounded-2xl border border-[#EAE5DC]">
+          <div className="flex gap-3 p-5 bg-card rounded-2xl border border-line">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
               <ShieldCheck size={19} className="text-emerald-600" />
             </div>
 
             <div>
-              <h3 className="text-sm font-black text-[#1B1934]">
+              <h3 className="text-sm font-black text-ink">
                 Secure Records
               </h3>
 
-              <p className="text-xs text-[#5F5C72] mt-1 leading-relaxed">
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                 Your attendance is stored securely.
               </p>
             </div>
           </div>
 
-          <div className="flex gap-3 p-5 bg-white rounded-2xl border border-[#EAE5DC]">
-            <div className="w-10 h-10 rounded-xl bg-[#F0EFF4] flex items-center justify-center shrink-0">
-              <TrendingUp size={19} className="text-[#1B1934]" />
+          <div className="flex gap-3 p-5 bg-card rounded-2xl border border-line">
+            <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+              <TrendingUp size={19} className="text-ink" />
             </div>
 
             <div>
-              <h3 className="text-sm font-black text-[#1B1934]">
+              <h3 className="text-sm font-black text-ink">
                 Track Progress
               </h3>
 
-              <p className="text-xs text-[#5F5C72] mt-1 leading-relaxed">
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                 Monitor your attendance percentage regularly.
               </p>
             </div>

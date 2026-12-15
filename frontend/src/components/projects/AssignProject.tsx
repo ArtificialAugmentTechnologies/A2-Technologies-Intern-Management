@@ -487,12 +487,12 @@ export default function AssignProject() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F3EB]">
+    <div className="min-h-screen bg-surface">
       {/* HEADER */}
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1B1934] text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-navy text-white">
               <FolderPlus size={17} />
             </div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF5F2E]">
@@ -500,7 +500,7 @@ export default function AssignProject() {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#1B1934] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Assign Project
           </h1>
 
@@ -509,13 +509,13 @@ export default function AssignProject() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 self-start rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm sm:self-auto">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0E9] text-[#FF5F2E]">
+        <div className="flex items-center gap-3 self-start rounded-2xl border border-gray-200 bg-card px-4 py-3 shadow-sm sm:self-auto">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#FF5F2E]">
             <Users size={20} />
           </div>
           <div>
             <p className="text-[11px] text-gray-400">Selected Interns</p>
-            <p className="text-xl font-bold text-[#1B1934]">
+            <p className="text-xl font-bold text-ink">
               {selectedInterns.length}
             </p>
           </div>
@@ -525,10 +525,10 @@ export default function AssignProject() {
       {/* MAIN LAYOUT */}
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[0.85fr_1.75fr]">
         {/* LEFT PANEL */}
-        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-100 p-5">
+        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-card shadow-sm">
+          <div className="flex items-center justify-between border-b border-gray-200 p-5">
             <div>
-              <h2 className="text-sm font-bold text-[#1B1934]">
+              <h2 className="text-sm font-bold text-ink">
                 Select Interns
               </h2>
               <p className="mt-1 text-xs text-gray-400">
@@ -536,12 +536,12 @@ export default function AssignProject() {
               </p>
             </div>
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0E9] text-[#FF5F2E]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-[#FF5F2E]">
               <Users size={18} />
             </div>
           </div>
 
-          <div className="border-b border-gray-100 p-4">
+          <div className="border-b border-gray-200 p-4">
             <div className="relative">
               <Search
                 size={16}
@@ -551,7 +551,7 @@ export default function AssignProject() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email or ID..."
-                className="w-full rounded-xl border border-gray-200 bg-[#FAFAF9] py-3 pl-10 pr-4 text-xs outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-xl border border-gray-200 bg-surface py-3 pl-10 pr-4 text-xs outline-none transition focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100"
               />
             </div>
 
@@ -600,8 +600,8 @@ export default function AssignProject() {
                       onClick={() => toggleIntern(intern.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                         selected
-                          ? "border-[#FF5F2E] bg-[#FFF8F4]"
-                          : "border-gray-100 bg-white hover:border-gray-300 hover:bg-gray-50"
+                          ? "border-[#FF5F2E] bg-orange-50"
+                          : "border-gray-200 bg-surface hover:border-gray-300 hover:bg-gray-50"
                       }`}
                     >
                       <div
@@ -616,12 +616,12 @@ export default function AssignProject() {
                         )}
                       </div>
 
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1B1934] text-sm font-bold text-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
                         {intern.avatar}
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[#1B1934]">
+                        <p className="truncate text-xs font-bold text-ink">
                           {intern.name}
                         </p>
                         <p className="mt-1 truncate text-[11px] text-gray-500">
@@ -660,10 +660,10 @@ export default function AssignProject() {
             )}
           </div>
 
-          <div className="border-t border-gray-100 bg-[#FAFAF9] px-5 py-4">
+          <div className="border-t border-gray-200 bg-surface px-5 py-4">
             <div className="flex items-center justify-between">
               <span className="text-xs text-gray-500">Selected recipients</span>
-              <span className="rounded-full bg-[#FFF0E9] px-3 py-1 text-xs font-bold text-[#FF5F2E]">
+              <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-[#FF5F2E]">
                 {selectedInterns.length} Selected
               </span>
             </div>
@@ -671,13 +671,13 @@ export default function AssignProject() {
         </section>
 
         {/* RIGHT PANEL */}
-        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center gap-3 border-b border-gray-100 p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0E9] text-[#FF5F2E]">
+        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-card shadow-sm">
+          <div className="flex items-center gap-3 border-b border-gray-200 p-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#FF5F2E]">
               <FolderKanban size={20} />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#1B1934]">
+              <h2 className="text-sm font-bold text-ink">
                 Project Details
               </h2>
               <p className="mt-1 text-xs text-gray-400">
@@ -691,7 +691,7 @@ export default function AssignProject() {
             <div>
               <div className="mb-4 flex items-center gap-2">
                 <div className="h-5 w-1 rounded-full bg-[#FF5F2E]" />
-                <h3 className="text-sm font-bold text-[#1B1934]">
+                <h3 className="text-sm font-bold text-ink">
                   Project Information
                 </h3>
               </div>
@@ -705,7 +705,7 @@ export default function AssignProject() {
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
                     placeholder="Example: E-Commerce Website"
-                    className="w-full rounded-xl border border-gray-200 bg-[#FAFAF9] px-4 py-3 text-sm outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100"
+                    className="w-full rounded-xl border border-gray-200 bg-surface px-4 py-3 text-sm outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100"
                   />
                 </div>
 
@@ -718,7 +718,7 @@ export default function AssignProject() {
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
                     placeholder="Describe project objectives and expected outcomes..."
-                    className="w-full resize-none rounded-xl border border-gray-200 bg-[#FAFAF9] px-4 py-3 text-sm outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100"
+                    className="w-full resize-none rounded-xl border border-gray-200 bg-surface px-4 py-3 text-sm outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-orange-100"
                   />
                 </div>
 
@@ -735,7 +735,7 @@ export default function AssignProject() {
                       <select
                         value={duration}
                         onChange={(e) => setDuration(e.target.value)}
-                        className="w-full appearance-none rounded-xl border border-gray-200 bg-[#FAFAF9] py-3 pl-10 pr-9 text-sm outline-none focus:border-[#FF5F2E]"
+                        className="w-full appearance-none rounded-xl border border-gray-200 bg-surface py-3 pl-10 pr-9 text-sm outline-none focus:border-[#FF5F2E]"
                       >
                         <option value="15">15 Days</option>
                         <option value="30">30 Days</option>
@@ -763,7 +763,7 @@ export default function AssignProject() {
                         value={technology}
                         onChange={(e) => setTechnology(e.target.value)}
                         placeholder="React, Node.js, MongoDB..."
-                        className="w-full rounded-xl border border-gray-200 bg-[#FAFAF9] py-3 pl-10 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
+                        className="w-full rounded-xl border border-gray-200 bg-surface py-3 pl-10 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
                       />
                     </div>
                     <p className="mt-1 text-[10px] text-gray-400">
@@ -786,7 +786,7 @@ export default function AssignProject() {
                         type="date"
                         value={startDate}
                         onChange={(e) => setStartDate(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-[#FAFAF9] py-3 pl-10 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
+                        className="w-full rounded-xl border border-gray-200 bg-surface py-3 pl-10 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
                       />
                     </div>
                   </div>
@@ -805,7 +805,7 @@ export default function AssignProject() {
                         min={startDate || undefined}
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 bg-[#FAFAF9] py-3 pl-10 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
+                        className="w-full rounded-xl border border-gray-200 bg-surface py-3 pl-10 pr-3 text-sm outline-none focus:border-[#FF5F2E]"
                       />
                     </div>
                   </div>
@@ -819,7 +819,7 @@ export default function AssignProject() {
                 <div>
                   <div className="flex items-center gap-2">
                     <div className="h-5 w-1 rounded-full bg-[#FF5F2E]" />
-                    <h3 className="text-sm font-bold text-[#1B1934]">
+                    <h3 className="text-sm font-bold text-ink">
                       Individual Task Assignment
                     </h3>
                   </div>
@@ -828,7 +828,7 @@ export default function AssignProject() {
                   </p>
                 </div>
 
-                <span className="w-fit rounded-full bg-[#FFF0E9] px-3 py-1.5 text-[10px] font-bold text-[#FF5F2E]">
+                <span className="w-fit rounded-full bg-orange-50 px-3 py-1.5 text-[10px] font-bold text-[#FF5F2E]">
                   {selectedInterns.length} Interns
                 </span>
               </div>
@@ -858,15 +858,15 @@ export default function AssignProject() {
                           onClick={() => setActiveIntern(intern.id)}
                           className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
                             isActive
-                              ? "border-[#FF5F2E] bg-[#FFF8F4]"
-                              : "border-gray-200 bg-white hover:bg-gray-50"
+                              ? "border-[#FF5F2E] bg-orange-50"
+                              : "border-gray-200 bg-surface hover:bg-gray-50"
                           }`}
                         >
                           <div
                             className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                               isActive
                                 ? "bg-[#FF5F2E] text-white"
-                                : "bg-[#1B1934] text-white"
+                                : "bg-navy text-white"
                             }`}
                           >
                             {intern.avatar}
@@ -875,7 +875,7 @@ export default function AssignProject() {
                           <div>
                             <p
                               className={`text-xs font-bold ${
-                                isActive ? "text-[#FF5F2E]" : "text-[#1B1934]"
+                                isActive ? "text-[#FF5F2E]" : "text-ink"
                               }`}
                             >
                               {intern.name}
@@ -891,7 +891,7 @@ export default function AssignProject() {
 
                   {currentIntern && (
                     <div className="overflow-hidden rounded-2xl border border-gray-200">
-                      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B1934] p-4 text-white">
+                      <div className="flex flex-wrap items-center justify-between gap-3 bg-navy p-4 text-white">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
                             <UserRound size={19} />
@@ -900,7 +900,7 @@ export default function AssignProject() {
                             <p className="text-sm font-bold">
                               {currentIntern.name}
                             </p>
-                            <p className="mt-1 text-[10px] text-gray-300">
+                            <p className="mt-1 text-[10px] text-[#C9C6D8]">
                               {currentIntern.internCode || currentIntern.id} ·{" "}
                               {currentIntern.department}
                             </p>
@@ -924,7 +924,7 @@ export default function AssignProject() {
                       </div>
 
                       {showCopy && (
-                        <div className="border-b border-gray-100 bg-[#FFF8F4] p-4">
+                        <div className="border-b border-gray-200 bg-orange-50 p-4">
                           <div className="flex flex-wrap items-end gap-3">
                             <div className="min-w-0 flex-1">
                               <label className="mb-2 block text-[10px] font-bold text-gray-600">
@@ -933,7 +933,7 @@ export default function AssignProject() {
                               <select
                                 value={copySource}
                                 onChange={(e) => setCopySource(e.target.value)}
-                                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-[#FF5F2E]"
+                                className="w-full rounded-lg border border-gray-200 bg-surface px-3 py-2.5 text-xs outline-none focus:border-[#FF5F2E]"
                               >
                                 <option value="">Select intern</option>
                                 {selectedInternDetails
@@ -967,9 +967,9 @@ export default function AssignProject() {
                         </div>
                       )}
 
-                      <div className="space-y-3 bg-[#FCFBF9] p-4">
+                      <div className="space-y-3 bg-surface p-4">
                         {!currentTasks.length && (
-                          <div className="rounded-xl border border-dashed border-gray-300 bg-white py-9 text-center">
+                          <div className="rounded-xl border border-dashed border-gray-300 bg-card py-9 text-center">
                             <ListTodo
                               size={28}
                               className="mx-auto mb-2 text-gray-300"
@@ -986,10 +986,10 @@ export default function AssignProject() {
                         {currentTasks.map((task, index) => (
                           <div
                             key={task.id}
-                            className="overflow-hidden rounded-xl border border-gray-200 bg-white"
+                            className="overflow-hidden rounded-xl border border-gray-200 bg-card"
                           >
                             <div className="flex items-center gap-3 p-3 sm:p-4">
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF0E9] text-[#FF5F2E]">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#FF5F2E]">
                                 <ClipboardList size={17} />
                               </div>
 
@@ -1014,7 +1014,7 @@ export default function AssignProject() {
                                     {task.title.trim() ? "Added" : "Incomplete"}
                                   </span>
                                 </div>
-                                <p className="mt-1 truncate text-xs font-semibold text-[#1B1934]">
+                                <p className="mt-1 truncate text-xs font-semibold text-ink">
                                   {task.title || "Untitled task"}
                                 </p>
                               </button>
@@ -1045,7 +1045,7 @@ export default function AssignProject() {
                             </div>
 
                             {task.expanded && (
-                              <div className="space-y-3 border-t border-gray-100 bg-[#FAFAF9] p-4">
+                              <div className="space-y-3 border-t border-gray-200 bg-surface p-4">
                                 <div>
                                   <label className="mb-2 block text-[10px] font-bold text-gray-600">
                                     Task Title *
@@ -1061,7 +1061,7 @@ export default function AssignProject() {
                                       )
                                     }
                                     placeholder="Enter task title..."
-                                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-[#FF5F2E]"
+                                    className="w-full rounded-lg border border-gray-200 bg-surface px-3 py-2.5 text-xs outline-none focus:border-[#FF5F2E]"
                                   />
                                 </div>
 
@@ -1081,7 +1081,7 @@ export default function AssignProject() {
                                     }
                                     rows={2}
                                     placeholder="Explain task requirements..."
-                                    className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-[#FF5F2E]"
+                                    className="w-full resize-none rounded-lg border border-gray-200 bg-surface px-3 py-2.5 text-xs outline-none focus:border-[#FF5F2E]"
                                   />
                                 </div>
                               </div>
@@ -1092,7 +1092,7 @@ export default function AssignProject() {
                         <button
                           type="button"
                           onClick={() => addTask(activeIntern)}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-white py-3.5 text-xs font-semibold text-[#FF5F2E] transition hover:border-[#FF5F2E] hover:bg-[#FFF8F4]"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-surface py-3.5 text-xs font-semibold text-[#FF5F2E] transition hover:border-[#FF5F2E] hover:bg-orange-50"
                         >
                           <Plus size={15} />
                           Add Task for {currentIntern.name}
@@ -1105,10 +1105,10 @@ export default function AssignProject() {
             </div>
 
             {/* SUMMARY */}
-            <div className="rounded-xl border border-gray-200 bg-[#FAFAF9] p-4">
+            <div className="rounded-xl border border-gray-200 bg-surface p-4">
               <div className="mb-4 flex items-center gap-2">
                 <Sparkles size={16} className="text-[#FF5F2E]" />
-                <h3 className="text-xs font-bold text-[#1B1934]">
+                <h3 className="text-xs font-bold text-ink">
                   Assignment Summary
                 </h3>
               </div>
@@ -1116,28 +1116,28 @@ export default function AssignProject() {
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
                   <p className="text-[10px] text-gray-400">Interns</p>
-                  <p className="mt-1 text-lg font-bold text-[#1B1934]">
+                  <p className="mt-1 text-lg font-bold text-ink">
                     {selectedInterns.length}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-[10px] text-gray-400">Total Tasks</p>
-                  <p className="mt-1 text-lg font-bold text-[#1B1934]">
+                  <p className="mt-1 text-lg font-bold text-ink">
                     {totalTasks}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-[10px] text-gray-400">Completed Details</p>
-                  <p className="mt-1 text-lg font-bold text-[#1B1934]">
+                  <p className="mt-1 text-lg font-bold text-ink">
                     {completedTaskDetails}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-[10px] text-gray-400">Duration</p>
-                  <p className="mt-1 text-sm font-bold text-[#1B1934]">
+                  <p className="mt-1 text-sm font-bold text-ink">
                     {duration} Days
                   </p>
                 </div>
@@ -1154,13 +1154,13 @@ export default function AssignProject() {
                   return (
                     <div
                       key={intern.id}
-                      className="flex items-center justify-between rounded-lg bg-white px-3 py-2.5"
+                      className="flex items-center justify-between rounded-lg bg-card px-3 py-2.5"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B1934] text-[10px] font-bold text-white">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-navy text-[10px] font-bold text-white">
                           {intern.avatar}
                         </div>
-                        <span className="text-xs font-semibold text-[#1B1934]">
+                        <span className="text-xs font-semibold text-ink">
                           {intern.name}
                         </span>
                       </div>
@@ -1224,12 +1224,12 @@ export default function AssignProject() {
             )}
 
             {/* FOOTER */}
-            <div className="flex flex-col-reverse justify-end gap-3 border-t border-gray-100 pt-5 sm:flex-row">
+            <div className="flex flex-col-reverse justify-end gap-3 border-t border-gray-200 pt-5 sm:flex-row">
               <button
                 type="button"
                 onClick={resetForm}
                 disabled={isSubmitting}
-                className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+                className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-surface px-5 py-3 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
               >
                 <RotateCcw size={15} />
                 Reset

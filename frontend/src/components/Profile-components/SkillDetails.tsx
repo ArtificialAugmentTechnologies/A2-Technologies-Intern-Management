@@ -225,37 +225,37 @@ export default function SkillsDetails() {
   );
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-[#EAE6DE] bg-white shadow-[0_4px_20px_rgba(27,25,52,0.05)]">
+    <div className="relative w-full overflow-hidden rounded-2xl border border-line bg-card shadow-[0_4px_20px_rgba(27,25,52,0.05)]">
       {/* BACKGROUND DECORATION */}
 
       <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#FF5F2E]/[0.035] blur-[90px]" />
 
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-[#1B1934]/[0.035] blur-[90px]" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-ink/[0.035] blur-[90px]" />
 
       {/* HEADER */}
 
-      <div className="relative flex flex-col gap-4 border-b border-[#EAE6DE] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative flex flex-col gap-4 border-b border-line bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           {/* HEADER ICON - ORANGE */}
 
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-[0_4px_12px_rgba(255,95,46,0.18)]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-white shadow-[0_4px_12px_rgba(255,95,46,0.18)]">
             <Sparkles size={21} />
           </div>
 
           <div>
-            <h2 className="text-base font-extrabold text-[#1B1934]">
+            <h2 className="text-base font-extrabold text-ink">
               Skills & Technologies
             </h2>
 
-            <p className="mt-1 text-[11px] text-[#5F5C72]">
+            <p className="mt-1 text-[11px] text-gray-500">
               Manage your technical and professional skills.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="rounded-xl border border-[#FF5F2E]/15 bg-[#FFF1EB] px-4 py-2">
-            <p className="text-[10px] font-semibold text-[#5F5C72]">
+          <div className="rounded-xl border border-[#FF5F2E]/15 bg-orange-50 px-4 py-2">
+            <p className="text-[10px] font-semibold text-gray-500">
               Total Skills
             </p>
 
@@ -271,8 +271,8 @@ export default function SkillsDetails() {
             title={isEditing ? "Lock details" : "Edit details"}
             className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-300 disabled:opacity-50 ${
               isEditing
-                ? "border-[#1B1934] bg-[#1B1934] text-white hover:bg-[#2E2B4A]"
-                : "border-[#FF5F2E]/20 bg-[#FFF1EB] text-[#FF5F2E] hover:border-[#FF5F2E]/50 hover:bg-[#FFE7DC]"
+                ? "border-ink bg-navy text-white hover:bg-[#2E2B4A]"
+                : "border-[#FF5F2E]/20 bg-orange-50 text-[#FF5F2E] hover:border-[#FF5F2E]/50 hover:bg-orange-100"
             }`}
           >
             {isEditing ? <Lock size={15} /> : <Pencil size={15} />}
@@ -290,7 +290,7 @@ export default function SkillsDetails() {
           return (
             <div
               key={category.key}
-              className="group rounded-2xl border border-[#EAE6DE] bg-white p-4 transition-all duration-300 hover:border-[#1B1934]/20 hover:shadow-[0_5px_18px_rgba(27,25,52,0.05)] sm:p-5"
+              className="group rounded-2xl border border-line bg-card p-4 transition-all duration-300 hover:border-ink/20 hover:shadow-[0_5px_18px_rgba(27,25,52,0.05)] sm:p-5"
             >
               {/* CATEGORY HEADER */}
 
@@ -298,22 +298,22 @@ export default function SkillsDetails() {
                 <div className="flex min-w-0 items-center gap-3">
                   {/* CATEGORY ICON - NAVY */}
 
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-[0_3px_10px_rgba(27,25,52,0.15)] transition-transform duration-300 group-hover:scale-105">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white shadow-[0_3px_10px_rgba(27,25,52,0.15)] transition-transform duration-300 group-hover:scale-105">
                     <Icon size={18} />
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-[#1B1934]">
+                    <h3 className="text-sm font-bold text-ink">
                       {category.title}
                     </h3>
 
-                    <p className="mt-1 text-[10px] text-[#5F5C72]">
+                    <p className="mt-1 text-[10px] text-gray-500">
                       {category.description}
                     </p>
                   </div>
                 </div>
 
-                <span className="shrink-0 rounded-lg border border-[#EAE6DE] bg-[#F6F3EC] px-2.5 py-1 text-[10px] font-bold text-[#1B1934]">
+                <span className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1 text-[10px] font-bold text-ink">
                   {skills.length} Skills
                 </span>
               </div>
@@ -324,11 +324,11 @@ export default function SkillsDetails() {
                 {skills.map((skill, skillIndex) => (
                   <span
                     key={`${skill}-${skillIndex}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#1B1934]/10 bg-[#F0EFF4] px-3 py-2 text-xs font-semibold text-[#1B1934] transition-all hover:border-[#1B1934]/25"
+                    className="inline-flex items-center gap-2 rounded-lg border border-ink/10 bg-gray-100 px-3 py-2 text-xs font-semibold text-ink transition-all hover:border-ink/25"
                   >
                     <CheckCircle2
                       size={12}
-                      className="shrink-0 text-[#1B1934]"
+                      className="shrink-0 text-ink"
                     />
 
                     {skill}
@@ -340,7 +340,7 @@ export default function SkillsDetails() {
                         onClick={() =>
                           handleRemoveSkill(category.key, skillIndex)
                         }
-                        className="ml-1 text-[#5F5C72] transition hover:text-red-500 disabled:opacity-40"
+                        className="ml-1 text-gray-500 transition hover:text-red-500 disabled:opacity-40"
                         title="Remove skill"
                       >
                         <X size={13} />
@@ -350,8 +350,8 @@ export default function SkillsDetails() {
                 ))}
 
                 {skills.length === 0 && (
-                  <div className="flex w-full items-center justify-center rounded-xl border border-dashed border-[#DEDAD1] bg-[#F6F3EC]/50 py-5">
-                    <p className="text-xs font-medium text-[#5F5C72]">
+                  <div className="flex w-full items-center justify-center rounded-xl border border-dashed border-line bg-surface py-5">
+                    <p className="text-xs font-medium text-gray-500">
                       No skills added yet
                     </p>
                   </div>
@@ -361,8 +361,8 @@ export default function SkillsDetails() {
               {/* ADD SKILL */}
 
               {isEditing && (
-                <div className="mt-4 border-t border-[#EAE6DE] pt-4">
-                  <label className="mb-2 block text-[11px] font-bold text-[#5F5C72]">
+                <div className="mt-4 border-t border-line pt-4">
+                  <label className="mb-2 block text-[11px] font-bold text-gray-500">
                     Add New Skill
                   </label>
 
@@ -384,7 +384,7 @@ export default function SkillsDetails() {
                         }
                       }}
                       placeholder={`Enter ${category.title.toLowerCase()}...`}
-                      className="h-11 min-w-0 flex-1 rounded-xl border border-[#E8E5DE] bg-[#F6F3EC]/70 px-4 text-xs font-medium text-[#1B1934] outline-none transition-all placeholder:text-[#5F5C72]/70 focus:border-[#1B1934]/40 focus:bg-white focus:ring-2 focus:ring-[#1B1934]/10 disabled:opacity-50"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-xs font-medium text-ink outline-none transition-all placeholder:text-gray-500/70 focus:border-ink/40 focus:bg-surface focus:ring-2 focus:ring-ink/10 disabled:opacity-50"
                     />
 
                     {/* ADD BUTTON - NAVY */}
@@ -393,7 +393,7 @@ export default function SkillsDetails() {
                       type="button"
                       disabled={loading || !newSkills[category.key].trim()}
                       onClick={() => handleAddSkill(category.key)}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-white shadow-[0_3px_10px_rgba(27,25,52,0.15)] transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-white shadow-[0_3px_10px_rgba(27,25,52,0.15)] transition-all hover:-translate-y-0.5 hover:bg-[#2E2B4A] disabled:cursor-not-allowed disabled:opacity-40"
                       title="Add skill"
                     >
                       <Plus size={18} />
@@ -409,12 +409,12 @@ export default function SkillsDetails() {
       {/* EDIT MODE INFO */}
 
       {isEditing && (
-        <div className="relative mx-5 mb-5 flex items-start gap-3 rounded-xl border border-[#1B1934]/10 bg-[#F0EFF4] p-4 sm:mx-6">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1B1934] text-white">
+        <div className="relative mx-5 mb-5 flex items-start gap-3 rounded-xl border border-ink/10 bg-gray-100 p-4 sm:mx-6">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-navy text-white">
             <Sparkles size={15} />
           </div>
 
-          <p className="text-xs leading-5 text-[#5F5C72]">
+          <p className="text-xs leading-5 text-gray-500">
             Add or remove skills from each category. Your changes will be saved
             to your profile once you click Save Changes.
           </p>
@@ -424,12 +424,12 @@ export default function SkillsDetails() {
       {/* ACTION BUTTONS */}
 
       {isEditing && (
-        <div className="relative flex flex-col-reverse gap-3 border-t border-[#EAE6DE] px-5 py-5 sm:flex-row sm:justify-end sm:px-6">
+        <div className="relative flex flex-col-reverse gap-3 border-t border-line px-5 py-5 sm:flex-row sm:justify-end sm:px-6">
           <button
             type="button"
             onClick={handleCancel}
             disabled={loading}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#E5E2DB] bg-white px-6 text-xs font-bold text-[#5F5C72] transition-all hover:bg-[#F6F3EC] disabled:opacity-50"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 text-xs font-bold text-gray-500 transition-all hover:bg-card disabled:opacity-50"
           >
             Cancel
           </button>
@@ -455,12 +455,12 @@ export default function SkillsDetails() {
       {/* FOOTER */}
 
       {!isEditing && (
-        <div className="relative flex items-center gap-3 border-t border-[#EAE6DE] px-5 py-4 sm:px-6">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1B1934] text-white">
+        <div className="relative flex items-center gap-3 border-t border-line px-5 py-4 sm:px-6">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-navy text-white">
             <Lock size={12} />
           </div>
 
-          <p className="text-[11px] font-medium text-[#5F5C72]">
+          <p className="text-[11px] font-medium text-gray-500">
             Your skills are displayed on your professional profile.
           </p>
         </div>

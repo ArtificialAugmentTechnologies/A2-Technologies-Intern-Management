@@ -247,7 +247,7 @@ const CourseDetails = () => {
         <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <div className="mb-4 flex flex-wrap gap-2">
-              <span className="rounded-full border border-orange-300/20 bg-orange-500/15 px-3 py-1 text-xs font-medium text-orange-200">
+              <span className="rounded-full border border-orange-300/20 bg-orange-500/15 px-3 py-1 text-xs font-medium text-[#FFC8B3]">
                 {course.category}
               </span>
 
@@ -591,13 +591,13 @@ const CourseDetails = () => {
             <h2 className="mb-5 font-bold">Attendance History</h2>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[550px] text-left text-sm">
+              <table className="data-table w-full min-w-[550px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#36344F] text-xs text-[#C9C6D8]">
-                    <th className="px-4 py-3 font-medium">Date</th>
-                    <th className="px-4 py-3 font-medium">Session</th>
-                    <th className="px-4 py-3 font-medium">Duration</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                  <tr>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Session</th>
+                    <th className="px-4 py-3">Duration</th>
+                    <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
 
@@ -605,17 +605,17 @@ const CourseDetails = () => {
                   {attendanceRecords.map((record, index) => (
                     <tr
                       key={index}
-                      className="border-b border-[#36344F]/60 last:border-0"
+                      className="border-b border-gray-200 last:border-0"
                     >
-                      <td className="px-4 py-4 text-[#C9C6D8]">
+                      <td className="px-4 py-4">
                         {record.date}
                       </td>
 
-                      <td className="px-4 py-4 text-[#F6F3EC]">
+                      <td className="px-4 py-4">
                         {record.session}
                       </td>
 
-                      <td className="px-4 py-4 text-[#C9C6D8]">
+                      <td className="px-4 py-4">
                         {record.duration}
                       </td>
 
@@ -623,8 +623,8 @@ const CourseDetails = () => {
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-medium ${
                             record.status === "Present"
-                              ? "bg-[#00C99A]/10 text-[#00C99A]"
-                              : "bg-red-500/10 text-red-400"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-red-100 text-red-600"
                           }`}
                         >
                           {record.status}

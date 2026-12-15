@@ -44,7 +44,7 @@ const ReportOverlay = ({
       aria-label={`Progress report of ${report.intern.name}`}
       className="report-overlay fixed inset-0 z-[60] flex flex-col bg-[#C9C6D8] print:static print:block print:bg-white"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B1934] px-5 py-3 text-white print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-navy px-5 py-3 text-white print:hidden">
         <div>
           <p className="font-bold">{report.intern.name}</p>
           <p className="text-xs text-[#C9C6D8]">
@@ -67,7 +67,7 @@ const ReportOverlay = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#1B1934]"
+            className="flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-bold text-ink"
           >
             <X size={17} />
             Close
@@ -82,7 +82,7 @@ const ReportOverlay = ({
           </div>
         </div>
         {side && (
-          <aside className="min-h-0 flex-1 overflow-y-auto border-l border-[#C9C6D8] bg-white text-[#1B1934] lg:max-w-[430px] print:hidden">
+          <aside className="min-h-0 flex-1 overflow-y-auto border-l border-gray-300 bg-card text-ink lg:max-w-[430px] print:hidden">
             {side}
           </aside>
         )}

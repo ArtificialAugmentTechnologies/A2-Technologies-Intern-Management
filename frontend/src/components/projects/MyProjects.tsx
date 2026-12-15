@@ -191,13 +191,13 @@ function SummaryCard({
   color: "orange" | "green" | "blue";
 }) {
   const colors = {
-    orange: "bg-[#FFF0E9] text-[#FF5F2E]",
+    orange: "bg-orange-50 text-[#FF5F2E]",
     green: "bg-emerald-50 text-emerald-600",
     blue: "bg-blue-50 text-blue-600",
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-[#EAE9E5] bg-white p-5">
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-card p-5">
       <div
         className={`flex h-12 w-12 items-center justify-center rounded-xl ${colors[color]}`}
       >
@@ -205,8 +205,8 @@ function SummaryCard({
       </div>
 
       <div>
-        <p className="text-sm text-[#5F5C72]">{label}</p>
-        <h2 className="text-2xl font-bold text-[#1B1934]">{value}</h2>
+        <p className="text-sm text-gray-500">{label}</p>
+        <h2 className="text-2xl font-bold text-ink">{value}</h2>
       </div>
     </div>
   );
@@ -539,7 +539,7 @@ export default function MyProjects() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <Loader2 className="animate-spin text-[#FF5F2E]" size={38} />
-        <p className="text-sm font-medium text-[#5F5C72]">
+        <p className="text-sm font-medium text-gray-500">
           Loading your assigned projects...
         </p>
       </div>
@@ -557,15 +557,15 @@ export default function MyProjects() {
           <AlertCircle size={30} />
         </div>
 
-        <h2 className="text-xl font-bold text-[#1B1934]">
+        <h2 className="text-xl font-bold text-ink">
           Unable to Load Projects
         </h2>
 
-        <p className="mt-2 max-w-md text-sm text-[#5F5C72]">{fetchError}</p>
+        <p className="mt-2 max-w-md text-sm text-gray-500">{fetchError}</p>
 
         <button
           onClick={fetchMyProjects}
-          className="mt-5 flex items-center gap-2 rounded-xl bg-[#1B1934] px-5 py-3 text-sm font-semibold text-white hover:bg-[#FF5F2E]"
+          className="mt-5 flex items-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-[#FF5F2E]"
         >
           <RefreshCw size={16} />
           Try Again
@@ -586,32 +586,32 @@ export default function MyProjects() {
             Intern Workspace
           </p>
 
-          <h1 className="text-3xl font-extrabold text-[#1B1934] sm:text-4xl">
+          <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">
             My Projects
           </h1>
 
-          <p className="mt-2 text-sm text-[#5F5C72]">
+          <p className="mt-2 text-sm text-gray-500">
             Manage your assigned projects and submit completed tasks.
           </p>
         </div>
 
-        <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#DEDAD1] bg-white px-5 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF0E9] text-[#FF5F2E]">
+        <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card px-5 text-center">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-[#FF5F2E]">
             <Inbox size={32} />
           </div>
 
-          <h2 className="text-xl font-bold text-[#1B1934]">
+          <h2 className="text-xl font-bold text-ink">
             No Projects Assigned Yet
           </h2>
 
-          <p className="mt-2 max-w-md text-sm leading-6 text-[#5F5C72]">
+          <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
             Your assigned projects will appear here once your administrator
             assigns a project to you.
           </p>
 
           <button
             onClick={fetchMyProjects}
-            className="mt-5 flex items-center gap-2 rounded-xl border border-[#EAE9E5] px-4 py-2.5 text-sm font-semibold text-[#5F5C72] hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
+            className="mt-5 flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-gray-500 hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
           >
             <RefreshCw size={15} />
             Refresh Projects
@@ -626,7 +626,7 @@ export default function MyProjects() {
   // ======================================================
 
   return (
-    <div className="min-h-screen bg-[#F7F3EB]">
+    <div className="min-h-screen bg-surface">
       {!selectedProject ? (
         <>
           {/* PAGE HEADER */}
@@ -637,18 +637,18 @@ export default function MyProjects() {
                 Intern Workspace
               </p>
 
-              <h1 className="text-3xl font-extrabold text-[#1B1934] sm:text-4xl">
+              <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">
                 My Projects
               </h1>
 
-              <p className="mt-2 text-sm text-[#5F5C72]">
+              <p className="mt-2 text-sm text-gray-500">
                 Manage your assigned projects and submit completed tasks.
               </p>
             </div>
 
             <button
               onClick={fetchMyProjects}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#EAE9E5] bg-white px-4 py-2.5 text-xs font-semibold text-[#5F5C72] hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
+              className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2.5 text-xs font-semibold text-gray-500 hover:border-[#FF5F2E] hover:text-[#FF5F2E]"
             >
               <RefreshCw size={14} />
               Refresh Projects
@@ -708,10 +708,10 @@ export default function MyProjects() {
               return (
                 <div
                   key={project._id}
-                  className="rounded-2xl border border-[#EAE9E5] bg-white p-5 shadow-sm transition hover:shadow-md sm:p-6"
+                  className="rounded-2xl border border-line bg-card p-5 shadow-sm transition hover:shadow-md sm:p-6"
                 >
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#FFF0E9] text-[#FF5F2E]">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-[#FF5F2E]">
                       <Code2 size={30} />
                     </div>
 
@@ -728,11 +728,11 @@ export default function MyProjects() {
                         )}
                       </div>
 
-                      <h2 className="text-lg font-bold text-[#1B1934]">
+                      <h2 className="text-lg font-bold text-ink">
                         {project.projectName}
                       </h2>
 
-                      <p className="mt-1 text-sm leading-6 text-[#5F5C72]">
+                      <p className="mt-1 text-sm leading-6 text-gray-500">
                         {project.description}
                       </p>
 
@@ -740,14 +740,14 @@ export default function MyProjects() {
                         {(project.technologies || []).map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-lg border border-[#EAE9E5] bg-[#FCFBF9] px-2.5 py-1 text-xs text-[#5F5C72]"
+                            className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-gray-500"
                           >
                             {tech}
                           </span>
                         ))}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#5F5C72]">
+                      <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">
                         <span className="flex items-center gap-1.5">
                           <CalendarDays size={14} />
                           {formatDate(project.startDate)} -{" "}
@@ -764,13 +764,13 @@ export default function MyProjects() {
                     <div className="flex shrink-0 flex-col gap-3 lg:w-40">
                       <div>
                         <div className="mb-2 flex justify-between text-xs">
-                          <span className="text-[#5F5C72]">Progress</span>
-                          <span className="font-bold text-[#1B1934]">
+                          <span className="text-gray-500">Progress</span>
+                          <span className="font-bold text-ink">
                             {progress}%
                           </span>
                         </div>
 
-                        <div className="h-2 overflow-hidden rounded-full bg-[#EAE9E5]">
+                        <div className="h-2 overflow-hidden rounded-full bg-gray-200">
                           <div
                             className="h-full rounded-full bg-[#FF5F2E] transition-all"
                             style={{ width: `${progress}%` }}
@@ -783,7 +783,7 @@ export default function MyProjects() {
                           setSelectedProjectId(project._id);
                           setExpandedTask(project.tasks[0]?._id || null);
                         }}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-[#1B1934] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
+                        className="flex items-center justify-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
                       >
                         View Project
                         <ArrowRight size={16} />
@@ -813,22 +813,22 @@ export default function MyProjects() {
 
           {/* PROJECT HEADER */}
 
-          <div className="mb-6 rounded-2xl border border-[#EAE9E5] bg-white p-6 shadow-sm sm:p-7">
+          <div className="mb-6 rounded-2xl border border-line bg-card p-6 shadow-sm sm:p-7">
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
               <div>
                 <span className="mb-3 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                   Assigned Project
                 </span>
 
-                <h1 className="text-2xl font-extrabold text-[#1B1934] sm:text-3xl">
+                <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">
                   {selectedProject.projectName}
                 </h1>
 
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F5C72]">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
                   {selectedProject.description}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#5F5C72]">
+                <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">
                   <span className="flex items-center gap-2">
                     <CalendarDays size={15} className="text-[#FF5F2E]" />
                     {formatDate(selectedProject.startDate)} -{" "}
@@ -842,12 +842,12 @@ export default function MyProjects() {
                 </div>
               </div>
 
-              <div className="flex h-28 w-28 shrink-0 flex-col items-center justify-center self-start rounded-2xl bg-[#FFF0E9] lg:self-center">
+              <div className="flex h-28 w-28 shrink-0 flex-col items-center justify-center self-start rounded-2xl bg-orange-50 lg:self-center">
                 <span className="text-3xl font-extrabold text-[#FF5F2E]">
                   {projectProgress}%
                 </span>
 
-                <span className="mt-1 text-xs text-[#5F5C72]">Approved</span>
+                <span className="mt-1 text-xs text-gray-500">Approved</span>
               </div>
             </div>
 
@@ -855,16 +855,16 @@ export default function MyProjects() {
 
             <div className="mt-6">
               <div className="mb-2 flex justify-between text-xs">
-                <span className="font-medium text-[#5F5C72]">
+                <span className="font-medium text-gray-500">
                   Overall Project Progress
                 </span>
 
-                <span className="font-bold text-[#1B1934]">
+                <span className="font-bold text-ink">
                   {completedTasks} of {totalTasks} tasks approved
                 </span>
               </div>
 
-              <div className="h-2.5 overflow-hidden rounded-full bg-[#EAE9E5]">
+              <div className="h-2.5 overflow-hidden rounded-full bg-gray-200">
                 <div
                   className="h-full rounded-full bg-[#FF5F2E] transition-all duration-500"
                   style={{ width: `${projectProgress}%` }}
@@ -876,7 +876,7 @@ export default function MyProjects() {
               {(selectedProject.technologies || []).map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-lg border border-[#EAE9E5] bg-[#FCFBF9] px-3 py-1.5 text-xs font-medium text-[#5F5C72]"
+                  className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-gray-500"
                 >
                   {tech}
                 </span>
@@ -888,11 +888,11 @@ export default function MyProjects() {
 
           <div>
             <div className="mb-5">
-              <h2 className="text-xl font-bold text-[#1B1934]">
+              <h2 className="text-xl font-bold text-ink">
                 Project Tasks
               </h2>
 
-              <p className="mt-1 text-sm text-[#5F5C72]">
+              <p className="mt-1 text-sm text-gray-500">
                 Complete your tasks and submit the GitHub repository for Admin
                 verification.
               </p>
@@ -922,7 +922,7 @@ export default function MyProjects() {
                 return (
                   <div
                     key={task._id}
-                    className="overflow-hidden rounded-2xl border border-[#EAE9E5] bg-white shadow-sm"
+                    className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm"
                   >
                     {/* TASK HEADER */}
 
@@ -940,7 +940,7 @@ export default function MyProjects() {
                               ? "bg-orange-50 text-orange-600"
                               : status === "Submitted"
                                 ? "bg-blue-50 text-blue-600"
-                                : "bg-[#FFF0E9] text-[#FF5F2E]"
+                                : "bg-orange-50 text-[#FF5F2E]"
                         }`}
                       >
                         {status === "Completed" ? (
@@ -959,11 +959,11 @@ export default function MyProjects() {
                           TASK {selectedProject.tasks.indexOf(task) + 1}
                         </p>
 
-                        <h3 className="mt-1 font-bold text-[#1B1934]">
+                        <h3 className="mt-1 font-bold text-ink">
                           {task.title}
                         </h3>
 
-                        <p className="mt-1 text-xs text-[#5F5C72]">
+                        <p className="mt-1 text-xs text-gray-500">
                           {status === "Completed"
                             ? "Approved by Admin"
                             : status === "Submitted"
@@ -982,7 +982,7 @@ export default function MyProjects() {
 
                       <ArrowRight
                         size={18}
-                        className={`shrink-0 text-[#5F5C72] transition ${
+                        className={`shrink-0 text-gray-500 transition ${
                           isExpanded ? "rotate-90" : ""
                         }`}
                       />
@@ -991,20 +991,20 @@ export default function MyProjects() {
                     {/* TASK CONTENT */}
 
                     {isExpanded && (
-                      <div className="border-t border-[#F0EFEC] bg-[#FCFBF9] p-5 sm:p-6">
-                        <h4 className="mb-2 text-sm font-bold text-[#1B1934]">
+                      <div className="border-t border-line bg-surface p-5 sm:p-6">
+                        <h4 className="mb-2 text-sm font-bold text-ink">
                           Task Description
                         </h4>
 
-                        <p className="text-sm leading-6 text-[#5F5C72]">
+                        <p className="text-sm leading-6 text-gray-500">
                           {task.description || "No description provided."}
                         </p>
 
                         {/* REQUIREMENTS */}
 
                         {!!task.requirements?.length && (
-                          <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4">
-                            <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#1B1934]">
+                          <div className="mt-5 rounded-xl border border-line bg-card p-4">
+                            <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
                               <ClipboardList
                                 size={17}
                                 className="text-[#FF5F2E]"
@@ -1016,7 +1016,7 @@ export default function MyProjects() {
                               {task.requirements.map((requirement, index) => (
                                 <div
                                   key={index}
-                                  className="flex items-start gap-2 text-sm text-[#5F5C72]"
+                                  className="flex items-start gap-2 text-sm text-gray-500"
                                 >
                                   <Check
                                     size={15}
@@ -1039,7 +1039,7 @@ export default function MyProjects() {
                             onClick={() =>
                               setInProgress(task._id, !task.inProgress)
                             }
-                            className="mt-4 rounded-xl bg-[#1B1934] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
+                            className="mt-4 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF5F2E]"
                           >
                             {task.inProgress
                               ? "Mark as Not Started"
@@ -1071,7 +1071,7 @@ export default function MyProjects() {
                             </div>
 
                             <div className="p-4 sm:p-5">
-                              <div className="rounded-xl border border-orange-200 bg-white p-4">
+                              <div className="rounded-xl border border-orange-200 bg-card p-4">
                                 <div className="mb-3 flex items-center gap-2">
                                   <FileText
                                     size={17}
@@ -1082,7 +1082,7 @@ export default function MyProjects() {
                                   </p>
                                 </div>
 
-                                <p className="whitespace-pre-wrap text-sm leading-7 text-[#5F5C72]">
+                                <p className="whitespace-pre-wrap text-sm leading-7 text-gray-500">
                                   {adminFeedback ||
                                     "Admin requested changes. Please contact your supervisor for details."}
                                 </p>
@@ -1128,9 +1128,9 @@ export default function MyProjects() {
                         {/* LATEST SUBMISSION */}
 
                         {repoUrl && (
-                          <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
+                          <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-5">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                              <h4 className="flex items-center gap-2 text-sm font-bold text-[#1B1934]">
+                              <h4 className="flex items-center gap-2 text-sm font-bold text-ink">
                                 <Code2 size={18} className="text-[#FF5F2E]" />
                                 Latest Submission
                               </h4>
@@ -1138,7 +1138,7 @@ export default function MyProjects() {
                               <StatusBadge status={status} />
                             </div>
 
-                            <p className="mt-3 text-xs text-[#5F5C72]">
+                            <p className="mt-3 text-xs text-gray-500">
                               Submitted on: {formatDateTime(task.submittedAt)}
                             </p>
 
@@ -1157,8 +1157,8 @@ export default function MyProjects() {
                         {/* SUBMISSION HISTORY */}
 
                         {attempts.length > 0 && (
-                          <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
-                            <h4 className="flex items-center gap-2 text-sm font-bold text-[#1B1934]">
+                          <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-5">
+                            <h4 className="flex items-center gap-2 text-sm font-bold text-ink">
                               <History size={18} className="text-[#FF5F2E]" />
                               Submission History
                             </h4>
@@ -1167,10 +1167,10 @@ export default function MyProjects() {
                               {[...attempts].reverse().map((attempt) => (
                                 <div
                                   key={attempt.attempt}
-                                  className="rounded-xl border border-[#F0EFEC] bg-[#FCFBF9] p-3"
+                                  className="rounded-xl border border-line bg-surface p-3"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="text-sm font-bold text-[#1B1934]">
+                                    <p className="text-sm font-bold text-ink">
                                       Attempt {attempt.attempt}
                                     </p>
 
@@ -1186,13 +1186,13 @@ export default function MyProjects() {
                                     {attempt.repoUrl}
                                   </a>
 
-                                  <p className="mt-2 text-xs text-[#5F5C72]">
+                                  <p className="mt-2 text-xs text-gray-500">
                                     Submitted:{" "}
                                     {formatDateTime(attempt.submittedAt)}
                                   </p>
 
                                   {attempt.reviewedAt && (
-                                    <p className="mt-1 text-xs text-[#5F5C72]">
+                                    <p className="mt-1 text-xs text-gray-500">
                                       Reviewed:{" "}
                                       {formatDateTime(attempt.reviewedAt)}
                                     </p>
@@ -1200,7 +1200,7 @@ export default function MyProjects() {
 
                                   {attempt.score !== undefined &&
                                     attempt.score !== null && (
-                                      <p className="mt-2 text-xs font-semibold text-[#1B1934]">
+                                      <p className="mt-2 text-xs font-semibold text-ink">
                                         Score: {attempt.score}/20
                                       </p>
                                     )}
@@ -1257,9 +1257,9 @@ export default function MyProjects() {
                         {/* SUBMISSION FORM */}
 
                         {showSubmissionForm && (
-                          <div className="mt-5 rounded-xl border border-[#EAE9E5] bg-white p-4 sm:p-5">
+                          <div className="mt-5 rounded-xl border border-line bg-card p-4 sm:p-5">
                             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                              <label className="flex items-center gap-2 text-sm font-bold text-[#1B1934]">
+                              <label className="flex items-center gap-2 text-sm font-bold text-ink">
                                 <GitBranch
                                   size={18}
                                   className="text-[#FF5F2E]"
@@ -1277,7 +1277,7 @@ export default function MyProjects() {
                             <div className="relative">
                               <Link2
                                 size={17}
-                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5F5C72]"
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
                               />
 
                               <input
@@ -1300,7 +1300,7 @@ export default function MyProjects() {
                                   }));
                                 }}
                                 placeholder="https://github.com/username/repository"
-                                className="w-full rounded-xl border border-[#EAE9E5] bg-[#FCFBF9] py-3 pl-10 pr-4 text-sm text-[#1B1934] outline-none transition focus:border-[#FF5F2E]"
+                                className="w-full rounded-xl border border-line bg-surface py-3 pl-10 pr-4 text-sm text-ink outline-none transition focus:border-[#FF5F2E]"
                               />
                             </div>
 
@@ -1318,7 +1318,7 @@ export default function MyProjects() {
                               </p>
                             )}
 
-                            <p className="mt-2 text-xs text-[#5F5C72]">
+                            <p className="mt-2 text-xs text-gray-500">
                               {canEdit
                                 ? "Update your repository URL after completing the requested changes."
                                 : "Submit your GitHub repository link after completing this task."}
@@ -1352,7 +1352,7 @@ export default function MyProjects() {
                                   onClick={() =>
                                     cancelEditing(selectedProject._id, task._id)
                                   }
-                                  className="flex items-center justify-center gap-2 rounded-xl border border-[#EAE9E5] px-5 py-3 text-sm font-semibold text-[#5F5C72] transition hover:bg-gray-50"
+                                  className="flex items-center justify-center gap-2 rounded-xl border border-line px-5 py-3 text-sm font-semibold text-gray-500 transition hover:bg-gray-50"
                                 >
                                   <X size={16} />
                                   Cancel

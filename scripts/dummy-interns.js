@@ -3,8 +3,8 @@
 //   node scripts/dummy-interns.js add
 //   node scripts/dummy-interns.js remove     deletes only the demo data
 //
-// Every demo row is tagged legacy = {"dummy": true}, every name ends in "(Demo)"
-// and the example.com addresses cannot sign in with Google.
+// Every demo row is tagged legacy = {"dummy": true}, and the example.com
+// addresses cannot sign in with Google.
 const path = require("path");
 const backend = path.join(__dirname, "..", "backend");
 require(path.join(backend, "node_modules", "dotenv")).config({
@@ -77,16 +77,16 @@ const toSpec = ([name, type, domain, joined, end, absent, progress, tasks, score
 
   return {
     user: {
-      fullName: `${name} (Demo)`,
-      email: `${name.toLowerCase().replace(/\W+/g, ".")}.demo@example.com`,
-      internId: `DEMO-${code}D-${domain}-90${index + 1}`,
+      fullName: name,
+      email: `${name.toLowerCase().replace(/\W+/g, ".")}@example.com`,
+      // the only one of this type and domain, so always number 001
+      internId: `A2T-C${code.padStart(2, "0")}-${domain}-2612-001`,
       phone: `900000000${index + 1}`,
       internshipDuration: type,
       internshipDomain: domain,
       internshipRole: ROLES[domain],
       internshipType: "Online",
       internshipStatus: end <= WEEK_END ? "Completed" : "Active",
-      collegeName: "Demo College of Engineering, Salem",
       degree: "B.E",
       educationDepartment: "CSE",
       currentYear: "3rd Year",
@@ -98,12 +98,12 @@ const toSpec = ([name, type, domain, joined, end, absent, progress, tasks, score
     attendanceUntil: end < WEEK_END ? end : WEEK_END,
     absent,
     learning: {
-      name: `${code} Days learning plan (Demo)`,
+      name: `${code} Days learning plan`,
       modules: track.modules.map((title, i) => [title, progress[i]]),
     },
     projects: [
       {
-        name: `${projectName} (Demo)`,
+        name: projectName,
         description: "Practice project",
         technologies,
         tasks: track.tasks.map((title, i) => [title, TASK_STATUS[tasks[i]]]),
@@ -114,7 +114,7 @@ const toSpec = ([name, type, domain, joined, end, absent, progress, tasks, score
         weekStart: "2026-12-07",
         score,
         focus: "HR + technical basics",
-        feedback: "Demo feedback: good basics, practise more examples.",
+        feedback: "Good basics, practise more examples.",
         breakdown: ["Communication", "Technical basics", "Problem Solving"].map((skill) => [skill, Math.round(score)]),
       },
     ],

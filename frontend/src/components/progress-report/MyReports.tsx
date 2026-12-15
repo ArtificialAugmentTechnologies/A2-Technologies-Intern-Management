@@ -36,14 +36,14 @@ export default function MyReports() {
 
   if (error || !reports?.length) {
     return (
-      <p className="rounded-2xl bg-white p-10 text-center text-sm text-gray-500">
+      <p className="rounded-2xl bg-card p-10 text-center text-sm text-gray-500">
         {error || (reports ? "No progress report yet." : "Loading reports...")}
       </p>
     );
   }
 
   return (
-    <div className="space-y-4 text-[#1B1934]">
+    <div className="space-y-4 text-ink">
       <h2 className="text-lg font-bold">My Progress Reports</h2>
 
       {reports.map((report) => (
@@ -51,22 +51,22 @@ export default function MyReports() {
           key={report.weekEnd}
           type="button"
           onClick={() => setSelected(report)}
-          className="flex w-full items-center gap-4 rounded-2xl border border-[#C9C6D8] bg-white p-5 text-left transition hover:border-orange-300 hover:shadow-lg"
+          className="flex w-full items-center gap-4 rounded-2xl border border-gray-300 bg-card p-5 text-left transition hover:border-orange-300 hover:shadow-lg"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B1934] text-white">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
             <FileText size={21} />
           </span>
           <span className="flex-1">
             <span className="block font-bold">
               Week ending {formatDate(report.weekEnd)}
             </span>
-            <span className="block text-sm text-[#5F5C72]">
+            <span className="block text-sm text-gray-500">
               {report.scores.rating}
             </span>
           </span>
           <span className="text-2xl font-bold">
             {report.scores.overall}
-            <span className="text-sm text-[#5F5C72]"> / 100</span>
+            <span className="text-sm text-gray-500"> / 100</span>
           </span>
         </button>
       ))}

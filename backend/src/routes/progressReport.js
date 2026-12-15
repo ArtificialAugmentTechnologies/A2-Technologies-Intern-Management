@@ -21,6 +21,9 @@ const progressReport = express.Router();
 const fail = (res, message, status = 400) =>
   res.status(status).json({ success: false, message });
 
+// Reports are only made for the full time interns.
+const hasReport = (user) => getInternCategory(user.internshipDuration) === "fulltime";
+
 // Loads the intern of an admin request, or sends the error and returns null.
 const loadIntern = async (req, res, weekEnd) => {
   if (!isValidId(req.params.internId)) {
@@ -34,6 +37,10 @@ const loadIntern = async (req, res, weekEnd) => {
 
   if (!intern) {
     fail(res, "Intern not found.", 404);
+    return null;
+  }
+  if (!hasReport(intern)) {
+    fail(res, "Reports are only made for full time interns.");
     return null;
   }
   if (getJoinDate(intern) > weekEnd) {
@@ -72,15 +79,11 @@ progressReport.get("/getProgressReports", userAuth, adminAuth, async (req, res) 
       week,
       latestWeek,
       interns: users
-        .filter(
-          (user) =>
-            getInternCategory(user.internshipDuration) && getJoinDate(user) <= week,
-        )
+        .filter((user) => hasReport(user) && getJoinDate(user) <= week)
         .map((user) => ({
           _id: user.id,
           name: user.fullName,
           internId: user.internId || "",
-          category: getInternCategory(user.internshipDuration),
           domain: user.internshipDomain || "",
           college: user.collegeName || "",
           savedOn: reportByIntern.get(user.id)?.reportDate ?? null,

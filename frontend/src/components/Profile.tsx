@@ -20,6 +20,7 @@ import type { RootState } from "./store/store";
 import { updateUser } from "./store/userSlice";
 import BASE_URL from "./constant";
 import ProfilePhoto from "./ProfilePhoto";
+import AdminProfile from "./AdminProfile";
 
 import Overview from "./Profile-components/Overview";
 import PersonalDetails from "./Profile-components/PersonalDetails";
@@ -92,13 +93,17 @@ export default function Profile() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#1B1934]/10 border-t-[#1B1934]" />
-          <p className="text-sm font-semibold text-[#5F5C72]">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-ink/10 border-t-ink" />
+          <p className="text-sm font-semibold text-gray-500">
             Loading profile...
           </p>
         </div>
       </div>
     );
+  }
+
+  if (user.role !== "intern") {
+    return <AdminProfile user={user} />;
   }
 
   const personal = user.personalDetails || {};
@@ -116,23 +121,17 @@ export default function Profile() {
     .join("")
     .toUpperCase();
 
-  const isIntern = user.role === "intern";
-
   const profileInformation = [
-    ...(isIntern
-      ? [
-          {
-            icon: IdCard,
-            value: personal.internId || "ID unavailable",
-          },
-          {
-            icon: CalendarDays,
-            value: internship.joiningDate
-              ? `Joined ${formatDate(internship.joiningDate)}`
-              : "Joining date unavailable",
-          },
-        ]
-      : []),
+    {
+      icon: IdCard,
+      value: personal.internId || "ID unavailable",
+    },
+    {
+      icon: CalendarDays,
+      value: internship.joiningDate
+        ? `Joined ${formatDate(internship.joiningDate)}`
+        : "Joining date unavailable",
+    },
     {
       icon: Mail,
       value: personal.personalEmail || user.email || "Email unavailable",
@@ -148,11 +147,7 @@ export default function Profile() {
   ];
 
   const internshipStatus = internship.status || "Status unavailable";
-  const role = isIntern
-    ? internship.internshipRole || "Intern"
-    : user.role === "hr"
-      ? "HR"
-      : "Admin";
+  const role = internship.internshipRole || "Intern";
   const isActive = user.isActive;
 
   return (
@@ -160,21 +155,21 @@ export default function Profile() {
       <div className="mx-auto max-w-[1600px] space-y-6">
         {/* PROFILE HERO SECTION */}
 
-        <div className="relative isolate overflow-hidden rounded-3xl border border-[#1B1934]/[0.08] bg-white p-6 shadow-[0_8px_30px_rgba(27,25,52,0.045)] sm:p-8">
+        <div className="relative isolate overflow-hidden rounded-3xl border border-ink/[0.08] bg-card p-6 shadow-[0_8px_30px_rgba(27,25,52,0.045)] sm:p-8">
           {/* Subtle Background Decorations */}
 
-          <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#1B1934]/[0.025] blur-[100px]" />
+          <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-ink/[0.025] blur-[100px]" />
 
           <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#C9C6D8]/[0.15] blur-[100px]" />
 
-          <div className="pointer-events-none absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-[#F6F5F2]/70 to-transparent" />
+          <div className="pointer-events-none absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-surface/70 to-transparent" />
 
           <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center">
             {/* PROFILE AVATAR */}
 
             <div className="relative mx-auto shrink-0 lg:mx-0">
-              <div className="h-28 w-28 rounded-full bg-[#1B1934] p-[3px] shadow-[0_8px_25px_rgba(27,25,52,0.15)] sm:h-36 sm:w-36">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-[#1B1934] text-4xl font-extrabold tracking-wide text-white">
+              <div className="h-28 w-28 rounded-full bg-navy p-[3px] shadow-[0_8px_25px_rgba(27,25,52,0.15)] sm:h-36 sm:w-36">
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-navy text-4xl font-extrabold tracking-wide text-white">
                   <ProfilePhoto
                     src={profilePhoto}
                     alt={fullName}
@@ -195,14 +190,14 @@ export default function Profile() {
 
             <div className="min-w-0 flex-1 text-center lg:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                <h1 className="text-2xl font-extrabold tracking-wide text-[#1B1934] sm:text-3xl">
+                <h1 className="text-2xl font-extrabold tracking-wide text-ink sm:text-3xl">
                   {fullName.toUpperCase()}
                 </h1>
 
                 <Sparkles size={18} className="text-[#FF5F2E]" />
               </div>
 
-              <p className="mt-1 text-sm font-medium text-[#5F5C72]">{role}</p>
+              <p className="mt-1 text-sm font-medium text-gray-500">{role}</p>
 
               {/* STATUS BADGES */}
 
@@ -212,7 +207,7 @@ export default function Profile() {
                   {internshipStatus}
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#1B1934]/[0.09] bg-[#F4F3F6] px-4 py-1.5 text-xs font-semibold text-[#5F5C72]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-ink/[0.09] bg-gray-100 px-4 py-1.5 text-xs font-semibold text-gray-500">
                   <BriefcaseBusiness size={13} />
                   {role}
                 </span>
@@ -220,7 +215,7 @@ export default function Profile() {
 
               {/* DIVIDER */}
 
-              <div className="my-5 h-px w-full bg-gradient-to-r from-[#1B1934]/15 via-[#C9C6D8]/30 to-transparent" />
+              <div className="my-5 h-px w-full bg-gradient-to-r from-ink/15 via-[#C9C6D8]/30 to-transparent" />
 
               {/* CONTACT INFORMATION */}
 
@@ -231,9 +226,9 @@ export default function Profile() {
                   return (
                     <div
                       key={index}
-                      className="flex max-w-full items-center gap-2 rounded-xl border border-[#1B1934]/[0.07] bg-[#F6F5F2] px-3 py-2 text-xs text-[#5F5C72] transition-all duration-300 hover:border-[#1B1934]/20 hover:bg-[#EFEEF2]"
+                      className="flex max-w-full items-center gap-2 rounded-xl border border-ink/[0.07] bg-surface px-3 py-2 text-xs text-gray-500 transition-all duration-300 hover:border-ink/20 hover:bg-gray-100"
                     >
-                      <Icon size={14} className="shrink-0 text-[#1B1934]/70" />
+                      <Icon size={14} className="shrink-0 text-ink/70" />
 
                       <span className="break-all">{item.value}</span>
                     </div>
@@ -245,13 +240,13 @@ export default function Profile() {
             {/* DECORATIVE GRADUATION ICON */}
 
             <div className="hidden shrink-0 items-center justify-center lg:flex">
-              <div className="relative flex h-36 w-36 items-center justify-center rounded-full border border-[#1B1934]/[0.08] bg-[#F6F5F2]">
-                <div className="absolute inset-3 rounded-full border border-[#1B1934]/[0.07]" />
+              <div className="relative flex h-36 w-36 items-center justify-center rounded-full border border-ink/[0.08] bg-surface">
+                <div className="absolute inset-3 rounded-full border border-ink/[0.07]" />
 
                 <GraduationCap
                   size={75}
                   strokeWidth={1.1}
-                  className="text-[#1B1934]/25"
+                  className="text-ink/25"
                 />
               </div>
             </div>
@@ -260,7 +255,7 @@ export default function Profile() {
 
         {/* NAVIGATION TABS */}
 
-        <div className="sticky top-[76px] z-20 rounded-2xl border border-[#1B1934]/[0.08] bg-white/95 px-2 shadow-[0_4px_20px_rgba(27,25,52,0.035)] backdrop-blur-xl sm:px-4">
+        <div className="sticky top-[76px] z-20 rounded-2xl border border-ink/[0.08] bg-card/95 px-2 shadow-[0_4px_20px_rgba(27,25,52,0.035)] backdrop-blur-xl sm:px-4">
           <div className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -272,23 +267,23 @@ export default function Profile() {
                   onClick={() => setActiveTab(tab.name)}
                   className={`group relative flex shrink-0 items-center gap-2.5 whitespace-nowrap px-4 py-5 text-xs font-semibold transition-all duration-300 sm:px-5 ${
                     isSelected
-                      ? "text-[#1B1934]"
-                      : "text-[#5F5C72] hover:text-[#1B1934]"
+                      ? "text-ink"
+                      : "text-gray-500 hover:text-ink"
                   }`}
                 >
                   <Icon
                     size={17}
                     className={`transition-all duration-300 ${
                       isSelected
-                        ? "text-[#1B1934]"
-                        : "text-[#5F5C72] group-hover:text-[#1B1934]"
+                        ? "text-ink"
+                        : "text-gray-500 group-hover:text-ink"
                     }`}
                   />
 
                   {tab.name}
 
                   {isSelected && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[3px] rounded-full bg-[#1B1934]" />
+                    <span className="absolute bottom-0 left-3 right-3 h-[3px] rounded-full bg-ink" />
                   )}
                 </button>
               );

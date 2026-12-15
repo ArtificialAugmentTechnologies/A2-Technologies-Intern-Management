@@ -21,10 +21,10 @@ import {
 
 const TYPES = [
   { id: "overall", label: "Overall" },
-  { id: "fulltime", label: "Full Time" },
   { id: "4days", label: "4 Days" },
   { id: "15days", label: "15 Days" },
   { id: "45days", label: "45 Days" },
+  { id: "fulltime", label: "Full Time" },
 ];
 
 const VIEWS: { id: View; label: string }[] = [
@@ -35,7 +35,7 @@ const VIEWS: { id: View; label: string }[] = [
 
 const PRESENT = "#16A34A";
 const ABSENT = "#DC2626";
-const ATTENDANCE = "#2563EB";
+const ATTENDANCE = "var(--chart-attendance)";
 
 const PAGE_SIZE = 10;
 
@@ -48,16 +48,16 @@ const getTypeLabel = (id: string) => {
 const collegeKey = (college: string) =>
   college.trim().replace(/\s+/g, " ").toLowerCase();
 
-const card = "rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-7";
+const card = "rounded-2xl border border-gray-200 bg-card p-5 shadow-sm md:p-7";
 const control =
-  "h-11 rounded-xl border border-gray-200 bg-white px-3 text-sm text-[#1B1934] outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
+  "h-11 rounded-xl border border-gray-200 bg-surface px-3 text-sm text-ink outline-none focus:border-[#FF5F2E] focus:ring-2 focus:ring-[#FF5F2E]/10";
 
 const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
   const [interns, setInterns] = useState<ReportIntern[] | null>(null);
   const [error, setError] = useState("");
 
   const [type, setType] = useState("overall");
-  const [view, setView] = useState<View>("day");
+  const [view, setView] = useState<View>("week");
   const [hovered, setHovered] = useState<number | null>(null);
 
   const [search, setSearch] = useState("");
@@ -165,8 +165,8 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                 aria-pressed={type === item.id}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                   type === item.id
-                    ? "bg-[#1B1934] text-white"
-                    : "bg-[#F6F3EC] text-gray-600 hover:bg-[#FFE4D5] hover:text-[#FF5F2E]"
+                    ? "bg-navy text-white"
+                    : "bg-surface text-gray-600 hover:bg-orange-100 hover:text-[#FF5F2E]"
                 }`}
               >
                 {item.label}
@@ -193,7 +193,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
 
         <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            ["Interns", typeInterns.length, "text-[#1B1934]"],
+            ["Interns", typeInterns.length, "text-ink"],
             ["Present", overall.present, "text-green-600"],
             ["Absent", overall.absent, "text-red-600"],
             [
@@ -204,7 +204,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
           ].map(([label, value, color]) => (
             <div
               key={label}
-              className="rounded-xl border border-gray-100 bg-[#FCFBF8] px-4 py-3"
+              className="rounded-xl border border-gray-200 bg-surface px-4 py-3"
             >
               <p className="text-xs text-gray-500">{label}</p>
               <p className={`text-2xl font-bold ${color}`}>{value}</p>
@@ -236,7 +236,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
 
             <div className="mb-4 min-h-[66px]">
               {details ? (
-                <div className="flex flex-wrap items-center gap-6 rounded-xl border border-gray-100 bg-[#FCFBF8] px-4 py-3">
+                <div className="flex flex-wrap items-center gap-6 rounded-xl border border-gray-200 bg-surface px-4 py-3">
                   <p className="text-sm font-bold">{details.label}</p>
                   {[
                     ["Present", details.present, "text-green-600"],
@@ -269,7 +269,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                         y1={y}
                         x2="875"
                         y2={y}
-                        stroke="#E3E1EA"
+                        stroke="var(--color-gray-200)"
                         strokeDasharray="4 5"
                       />
                       <text
@@ -277,7 +277,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                         y={y + 4}
                         textAnchor="end"
                         fontSize="12"
-                        fill="#5F5C72"
+                        fill="var(--color-gray-500)"
                       >
                         {(chartMax / 5) * index}
                       </text>
@@ -330,7 +330,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                         y="202"
                         textAnchor="middle"
                         fontSize="12"
-                        fill="#5F5C72"
+                        fill="var(--color-gray-500)"
                       >
                         {item.label}
                       </text>
@@ -398,10 +398,10 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-gray-100">
-          <table className="w-full min-w-[900px] text-left text-sm">
+        <div className="overflow-x-auto rounded-xl border border-gray-200">
+          <table className="data-table w-full min-w-[900px] text-left text-sm [&_:is(th,td)]:px-2 [&_:is(th,td):first-child]:pl-4">
             <thead>
-              <tr className="border-b border-gray-200 bg-[#F6F3EC]">
+              <tr>
                 {[
                   "#",
                   "Intern ID",
@@ -413,7 +413,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                   "Attendance",
                   "Document",
                 ].map((heading) => (
-                  <th key={heading} className="px-5 py-4 text-xs font-bold">
+                  <th key={heading} className="px-5 py-4">
                     {heading}
                   </th>
                 ))}
@@ -427,19 +427,19 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                     setSelectedId(intern._id);
                     setPage(1);
                   }}
-                  className={`group cursor-pointer border-b border-gray-100 transition hover:bg-[#FCFBF8] ${
-                    selectedId === intern._id ? "bg-[#FFF0E6]" : ""
+                  className={`group cursor-pointer border-b border-gray-200 transition hover:bg-card ${
+                    selectedId === intern._id ? "bg-orange-50" : ""
                   }`}
                 >
-                  <td className="px-5 py-4 text-gray-600">{index + 1}</td>
-                  <td className="px-5 py-4 text-gray-600">
+                  <td className="px-5 py-4">{index + 1}</td>
+                  <td className="px-5 py-4">
                     {intern.internId || "-"}
                   </td>
                   <td className="px-5 py-4">
                     {/* A real button for the keyboard; its click bubbles up to the row. */}
                     <button
                       type="button"
-                      className="cursor-pointer text-left font-bold group-hover:text-[#E94F22] group-hover:underline"
+                      className="cursor-pointer text-left group-hover:underline"
                     >
                       {intern.name}
                     </button>
@@ -450,16 +450,16 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                   >
                     {intern.domain || "-"}
                   </td>
-                  <td className="px-5 py-4 text-gray-600">
+                  <td className="px-5 py-4">
                     {intern.college || "-"}
                   </td>
-                  <td className="px-5 py-4 font-semibold text-green-700">
+                  <td className="px-5 py-4">
                     {intern.present}
                   </td>
-                  <td className="px-5 py-4 font-semibold text-red-600">
+                  <td className="px-5 py-4">
                     {intern.absent}
                   </td>
-                  <td className="px-5 py-4 text-base font-bold text-blue-600">
+                  <td className="px-5 py-4">
                     {intern.total ? `${intern.percentage}%` : "-"}
                   </td>
                   <td className="px-5 py-4">
@@ -471,7 +471,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                         setSummary([intern]);
                       }}
                       aria-label={`Attendance summary of ${intern.name}`}
-                      className="flex items-center gap-2 rounded-lg bg-[#1B1934] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#FF5F2E] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-xs font-bold text-ink transition hover:bg-blue-200 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <FileText size={14} />
                       Summary
@@ -495,7 +495,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
       {selected && (
         <section ref={historyRef} className={`${card} scroll-mt-24`}>
           <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-xl bg-[#1B1934] p-3 text-white">
+            <div className="rounded-xl bg-navy p-3 text-white">
               <ClipboardCheck size={22} />
             </div>
             <div>
@@ -507,12 +507,12 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-gray-100">
-            <table className="w-full min-w-[500px] text-left text-sm">
+          <div className="overflow-x-auto rounded-xl border border-gray-200">
+            <table className="data-table w-full min-w-[500px] text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-[#F6F3EC]">
+                <tr>
                   {["#", "Date", "Status", "Check-in Time"].map((heading) => (
-                    <th key={heading} className="px-5 py-4 text-xs font-bold">
+                    <th key={heading} className="px-5 py-4">
                       {heading}
                     </th>
                   ))}
@@ -522,11 +522,11 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                 {history
                   .slice(pageStart, pageStart + PAGE_SIZE)
                   .map((record, index) => (
-                    <tr key={record.date} className="border-b border-gray-100">
-                      <td className="px-5 py-4 text-gray-600">
+                    <tr key={record.date} className="border-b border-gray-200">
+                      <td className="px-5 py-4">
                         {pageStart + index + 1}
                       </td>
-                      <td className="px-5 py-4 font-medium">
+                      <td className="px-5 py-4">
                         {formatDay(record.date)}
                       </td>
                       <td className="px-5 py-4">
@@ -540,7 +540,7 @@ const AttendanceOverview = ({ reloadKey }: { reloadKey: number }) => {
                           {record.status}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-gray-600">
+                      <td className="px-5 py-4">
                         {record.status === "Present" && record.markedAt
                           ? new Date(record.markedAt).toLocaleTimeString(
                               "en-IN",

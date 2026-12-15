@@ -48,14 +48,14 @@ const InfoItem = ({
   return (
     <div
       className={`group flex min-w-0 items-start gap-3 rounded-xl p-2.5 transition-all duration-300 ${
-        isNavy ? "hover:bg-[#F6F3EC]" : "hover:bg-[#FFF8F4]"
+        isNavy ? "hover:bg-surface" : "hover:bg-orange-50"
       }`}
     >
       {Icon && (
         <div
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
-  border border-[#1B1934]/20
-  bg-[#1B1934]
+  border border-ink/20
+  bg-navy
   text-white
   shadow-sm
   transition-all duration-300
@@ -66,11 +66,11 @@ const InfoItem = ({
       )}
 
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#5F5C72]">
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">
           {label}
         </p>
 
-        <p className="break-words text-xs font-semibold text-[#1B1934]">
+        <p className="break-words text-xs font-semibold text-ink">
           {value || "Not provided"}
         </p>
       </div>
@@ -93,7 +93,7 @@ const Card = ({
   children: React.ReactNode;
   action?: React.ReactNode;
 }) => (
-  <div className="group relative overflow-hidden rounded-2xl border border-[#1B1934]/[0.08] bg-white p-5 shadow-[0_5px_25px_rgba(27,25,52,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF5F2E]/20 hover:shadow-[0_12px_30px_rgba(27,25,52,0.07)] sm:p-6">
+  <div className="group relative overflow-hidden rounded-2xl border border-ink/[0.08] bg-card p-5 shadow-[0_5px_25px_rgba(27,25,52,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#FF5F2E]/20 hover:shadow-[0_12px_30px_rgba(27,25,52,0.07)] sm:p-6">
     <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#FF5F2E]/[0.035] blur-3xl transition-all group-hover:bg-[#FF5F2E]/[0.07]" />
 
     <div className="relative flex items-center justify-between gap-3">
@@ -105,10 +105,10 @@ const Card = ({
         </div>
 
         <div className="min-w-0">
-          <h2 className="text-sm font-extrabold text-[#1B1934]">{title}</h2>
+          <h2 className="text-sm font-extrabold text-ink">{title}</h2>
 
           {subtitle && (
-            <p className="mt-1 text-[11px] text-[#5F5C72]">{subtitle}</p>
+            <p className="mt-1 text-[11px] text-gray-500">{subtitle}</p>
           )}
         </div>
       </div>
@@ -116,7 +116,7 @@ const Card = ({
       {action}
     </div>
 
-    <div className="relative mt-5 border-t border-[#1B1934]/[0.07] pt-5">
+    <div className="relative mt-5 border-t border-ink/[0.07] pt-5">
       {children}
     </div>
   </div>
@@ -215,8 +215,8 @@ const Overview = () => {
 
   const activityColors = [
     "text-emerald-600 bg-emerald-50 border-emerald-200",
-    "text-[#FF5F2E] bg-[#FFF0EA] border-[#FF5F2E]/20",
-    "text-[#5F5C72] bg-[#F0EFF7] border-[#C9C6D8]",
+    "text-[#FF5F2E] bg-orange-50 border-[#FF5F2E]/20",
+    "text-gray-500 bg-gray-100 border-gray-300",
   ];
 
   // LOADING
@@ -226,7 +226,7 @@ const Overview = () => {
       <div className="flex min-h-60 flex-col items-center justify-center gap-3">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FF5F2E]/20 border-t-[#FF5F2E]" />
 
-        <p className="text-sm font-medium text-[#5F5C72]">
+        <p className="text-sm font-medium text-gray-500">
           Loading overview...
         </p>
       </div>
@@ -247,7 +247,7 @@ const Overview = () => {
         subtitle={user.about || "Personal information and profile details."}
         icon={UserRound}
         action={
-          <span className="flex items-center gap-1.5 rounded-full border border-[#FF5F2E]/15 bg-[#FFF0EA] px-3 py-1.5 text-[10px] font-bold text-[#FF5F2E]">
+          <span className="flex items-center gap-1.5 rounded-full border border-[#FF5F2E]/15 bg-orange-50 px-3 py-1.5 text-[10px] font-bold text-[#FF5F2E]">
             <Sparkles size={12} />
             Profile
           </span>
@@ -258,7 +258,7 @@ const Overview = () => {
         <div className="mb-4 flex items-center gap-2">
           <span className="h-4 w-1 rounded-full bg-[#FF5F2E]" />
 
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1B1934]">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink">
             Personal Information
           </p>
         </div>
@@ -326,22 +326,22 @@ const Overview = () => {
         >
           {/* ATTENDANCE PERCENTAGE */}
 
-          <div className="rounded-2xl border border-[#1B1934]/15 bg-gradient-to-r from-[#F0EFF4] via-[#F0EFF4] to-[#F0EFF4] p-4">
+          <div className="rounded-2xl border border-ink/15 bg-gradient-to-r from-gray-100 via-gray-100 to-gray-100 p-4">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               {/* CIRCULAR PROGRESS */}
 
               <div
                 className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full transition-all duration-700"
                 style={{
-                  background: `conic-gradient(#1B1934 ${attendancePercentage * 3.6}deg, #E3E1EA 0deg)`,
+                  background: `conic-gradient(var(--color-ink) ${attendancePercentage * 3.6}deg, var(--color-gray-200) 0deg)`,
                 }}
               >
-                <div className="absolute inset-[9px] flex flex-col items-center justify-center rounded-full bg-white">
-                  <span className="text-2xl font-extrabold text-[#1B1934]">
+                <div className="absolute inset-[9px] flex flex-col items-center justify-center rounded-full bg-card">
+                  <span className="text-2xl font-extrabold text-ink">
                     {attendanceLoading ? "..." : `${attendancePercentage}%`}
                   </span>
 
-                  <span className="mt-0.5 text-[9px] font-semibold text-[#5F5C72]">
+                  <span className="mt-0.5 text-[9px] font-semibold text-gray-500">
                     Attendance
                   </span>
                 </div>
@@ -350,19 +350,19 @@ const Overview = () => {
               {/* ATTENDANCE INFORMATION */}
 
               <div className="w-full min-w-0 flex-1">
-                <p className="text-xs font-semibold text-[#5F5C72]">
+                <p className="text-xs font-semibold text-gray-500">
                   Attendance Percentage
                 </p>
 
-                <p className="mt-1 text-3xl font-extrabold text-[#1B1934]">
+                <p className="mt-1 text-3xl font-extrabold text-ink">
                   {attendanceLoading ? "..." : `${attendancePercentage}%`}
                 </p>
 
-                <p className="mt-1 text-[10px] text-[#5F5C72]">
+                <p className="mt-1 text-[10px] text-gray-500">
                   Overall internship attendance
                 </p>
 
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EAE7E1]">
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-200">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-[#FF5F2E] to-[#FF5F2E] transition-all duration-700"
                     style={{
@@ -381,13 +381,13 @@ const Overview = () => {
 
             {/* ATTENDANCE COUNTS */}
 
-            <div className="mt-5 grid grid-cols-3 gap-3 border-t border-[#1B1934]/10 pt-4">
+            <div className="mt-5 grid grid-cols-3 gap-3 border-t border-ink/10 pt-4">
               <div>
                 <p className="text-xl font-extrabold text-emerald-600">
                   {attendanceLoading ? "..." : attendance.presentDays}
                 </p>
 
-                <p className="text-[10px] font-semibold text-[#5F5C72]">
+                <p className="text-[10px] font-semibold text-gray-500">
                   Present Days
                 </p>
               </div>
@@ -397,17 +397,17 @@ const Overview = () => {
                   {attendanceLoading ? "..." : attendance.absentDays}
                 </p>
 
-                <p className="text-[10px] font-semibold text-[#5F5C72]">
+                <p className="text-[10px] font-semibold text-gray-500">
                   Absent Days
                 </p>
               </div>
 
               <div>
-                <p className="text-xl font-extrabold text-[#1B1934]">
+                <p className="text-xl font-extrabold text-ink">
                   {attendanceLoading ? "..." : attendance.totalWorkingDays}
                 </p>
 
-                <p className="text-[10px] font-semibold text-[#5F5C72]">
+                <p className="text-[10px] font-semibold text-gray-500">
                   Total Days
                 </p>
               </div>
@@ -419,7 +419,7 @@ const Overview = () => {
           <div className="mb-4 mt-5 flex items-center gap-2">
             <span className="h-4 w-1 rounded-full bg-[#FF5F2E]" />
 
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1B1934]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-ink">
               Key Details
             </p>
           </div>
@@ -467,7 +467,7 @@ const Overview = () => {
         subtitle="Skills, technologies and tools you have added."
         icon={Code2}
         action={
-          <span className="rounded-full border border-[#FF5F2E]/15 bg-[#FF5F2E]/[0.07] px-3 py-1.5 text-[10px] font-bold text-[#E94F22]">
+          <span className="rounded-full border border-[#FF5F2E]/15 bg-[#FF5F2E]/[0.07] px-3 py-1.5 text-[10px] font-bold text-orange-600">
             {skills.length} Skills
           </span>
         }
@@ -476,12 +476,12 @@ const Overview = () => {
           <div className="flex flex-wrap gap-3">
             {skills.map((skillName, index) => {
               const colors = [
-                "border-[#FF5F2E]/20 bg-[#FFF0EA] text-[#E94F22]",
+                "border-[#FF5F2E]/20 bg-orange-50 text-orange-600",
                 "border-emerald-200 bg-emerald-50 text-emerald-700",
                 "border-blue-200 bg-blue-50 text-blue-700",
                 "border-amber-200 bg-amber-50 text-amber-700",
                 "border-cyan-200 bg-cyan-50 text-cyan-700",
-                "border-[#C9C6D8] bg-[#F0EFF7] text-[#5F5C72]",
+                "border-gray-300 bg-gray-100 text-gray-500",
                 "border-rose-200 bg-rose-50 text-rose-700",
               ];
 
@@ -505,16 +505,16 @@ const Overview = () => {
             })}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#1B1934]/15 bg-[#F6F3EC]/60 py-9 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#1B1934]/20 bg-[#F0EFF4] text-[#1B1934] shadow-sm">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-surface py-9 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-ink/20 bg-gray-100 text-ink shadow-sm">
               <Activity size={22} />
             </div>
 
-            <p className="text-xs font-bold text-[#1B1934]">
+            <p className="text-xs font-bold text-ink">
               No Skills Added Yet
             </p>
 
-            <p className="mt-1 text-[10px] text-[#5F5C72]">
+            <p className="mt-1 text-[10px] text-gray-500">
               Your skills will appear here.
             </p>
           </div>
@@ -528,7 +528,7 @@ const Overview = () => {
         subtitle="Your latest activities and updates."
         icon={Activity}
         action={
-          <span className="rounded-full border border-[#C9C6D8]/60 bg-[#F0EFF7] px-3 py-1.5 text-[10px] font-bold text-[#5F5C72]">
+          <span className="rounded-full border border-[#C9C6D8]/60 bg-gray-100 px-3 py-1.5 text-[10px] font-bold text-gray-500">
             {activities.length} Updates
           </span>
         }
@@ -553,13 +553,13 @@ const Overview = () => {
                     <Icon size={16} />
                   </div>
 
-                  <div className="min-w-0 flex-1 rounded-xl border border-[#1B1934]/[0.06] bg-[#F6F3EC]/50 p-3 transition-all duration-300 group-hover:border-[#FF5F2E]/20 group-hover:bg-[#FFF8F4]">
+                  <div className="min-w-0 flex-1 rounded-xl border border-ink/[0.06] bg-surface p-3 transition-all duration-300 group-hover:border-[#FF5F2E]/20 group-hover:bg-orange-50">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-[#1B1934]">
+                      <p className="text-xs font-bold text-ink">
                         {activity.title}
                       </p>
 
-                      <span className="flex items-center gap-1 text-[10px] font-medium text-[#5F5C72]">
+                      <span className="flex items-center gap-1 text-[10px] font-medium text-gray-500">
                         <CalendarDays size={11} />
 
                         {activity.createdAt
@@ -568,7 +568,7 @@ const Overview = () => {
                       </span>
                     </div>
 
-                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-[#5F5C72]">
+                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-gray-500">
                       {activity.description}
                     </p>
                   </div>
@@ -577,15 +577,15 @@ const Overview = () => {
             })}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#1B1934]/15 bg-[#F6F3EC]/60 py-9 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#1B1934]/20 bg-[#F0EFF4] text-[#1B1934] shadow-sm">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 bg-surface py-9 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-ink/20 bg-gray-100 text-ink shadow-sm">
               <Activity size={22} />
             </div>
-            <p className="text-xs font-bold text-[#1B1934]">
+            <p className="text-xs font-bold text-ink">
               No Recent Activities
             </p>
 
-            <p className="mt-1 text-[10px] text-[#5F5C72]">
+            <p className="mt-1 text-[10px] text-gray-500">
               Your latest updates will appear here.
             </p>
           </div>
