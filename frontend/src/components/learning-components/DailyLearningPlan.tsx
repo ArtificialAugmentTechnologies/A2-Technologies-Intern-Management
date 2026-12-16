@@ -30,7 +30,7 @@ import type { RootState } from "../store/store";
 import { useNavigate } from "react-router";
 import A2Text from "../A2Text";
 
-const BASE_URL = "http://localhost:7777";
+import BASE_URL from "../constant";
 
 type DayStatus = "Completed" | "Pending" | "Upcoming";
 

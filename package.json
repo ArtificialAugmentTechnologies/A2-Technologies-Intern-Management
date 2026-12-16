@@ -5,6 +5,7 @@
   "description": "A2 Technologies Intern Management System - React frontend + Express/Prisma backend on Neon PostgreSQL",
   "scripts": {
     "setup": "npm install && npm --prefix frontend install && npm --prefix backend install && npm run prisma:generate",
+    "vercel:install": "npm ci && npm --prefix backend ci && npm --prefix frontend ci && npm run prisma:generate",
     "dev": "concurrently --names FRONTEND,BACKEND --prefix-colors cyan.bold,magenta.bold --prefix \"[{name}]\" --kill-others-on-fail \"npm:dev:frontend\" \"npm:dev:backend\"",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",

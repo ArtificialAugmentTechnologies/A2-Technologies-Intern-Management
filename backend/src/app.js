@@ -17,7 +17,10 @@ const attendance = require("./routes/attendance.js");
 const mockInterview = require("./routes/mockInterview.js");
 const progressReport = require("./routes/progressReport.js");
 
-const { startAttendanceCron } = require("./utils/attendanceCron.js");
+const {
+  startAttendanceCron,
+  createDailyAttendance,
+} = require("./utils/attendanceCron.js");
 
 const PORT = Number(process.env.PORT) || 7777;
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
@@ -47,36 +50,57 @@ app.use("/", dashboard);
 app.use("/", mockInterview);
 app.use("/", progressReport);
 
+// Vercel calls this once a day (vercel.json -> crons) with CRON_SECRET, because
+// there is no always-running server there to do the 9 AM attendance job.
+app.get("/cron/daily-attendance", async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ success: false, message: "Not allowed" });
+  }
+
+  try {
+    await createDailyAttendance();
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error("Daily Attendance Error:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Daily attendance failed" });
+  }
+});
+
 let server;
 
 // Database connection
-connectionDB()
-  .then(() => {
-    console.log("database is successfully connected to server");
+const start = () =>
+  connectionDB()
+    .then(() => {
+      console.log("database is successfully connected to server");
 
-    // Start Daily Attendance Cron
+      // Start Daily Attendance Cron
 
-    startAttendanceCron();
+      startAttendanceCron();
 
-    // Express 5 calls this callback with an error when listening fails
-    // (e.g. port already in use), so only report success without an error.
-    server = app.listen(PORT, (error) => {
-      if (error) {
-        console.error(
-          `Server failed to start on port ${PORT}: ${error.message}` +
-            (error.code === "EADDRINUSE"
-              ? ` - another process is already using port ${PORT}. Stop it (or close the other terminal) and restart.`
-              : ""),
-        );
-        process.exit(1);
-      }
-      console.log(`app is successfully connected (http://localhost:${PORT})`);
+      // Express 5 calls this callback with an error when listening fails
+      // (e.g. port already in use), so only report success without an error.
+      server = app.listen(PORT, (error) => {
+        if (error) {
+          console.error(
+            `Server failed to start on port ${PORT}: ${error.message}` +
+              (error.code === "EADDRINUSE"
+                ? ` - another process is already using port ${PORT}. Stop it (or close the other terminal) and restart.`
+                : ""),
+          );
+          process.exit(1);
+        }
+        console.log(`app is successfully connected (http://localhost:${PORT})`);
+      });
+    })
+    .catch((error) => {
+      console.error("Database connection failed:", error.message);
+      process.exit(1);
     });
-  })
-  .catch((error) => {
-    console.error("Database connection failed:", error.message);
-    process.exit(1);
-  });
 
 // Graceful shutdown (Ctrl+C / nodemon restart / process manager stop)
 let shuttingDown = false;
@@ -92,5 +116,11 @@ const shutdown = async (signal) => {
   }
 };
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+// On Vercel, api/index.js only loads the app; it must not start a server.
+if (require.main === module) {
+  start();
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+}
+
+module.exports = app;

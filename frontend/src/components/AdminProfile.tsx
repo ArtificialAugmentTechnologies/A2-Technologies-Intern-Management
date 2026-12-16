@@ -17,6 +17,7 @@ import { updateUser } from "./store/userSlice";
 import BASE_URL from "./constant";
 import ProfilePhoto from "./ProfilePhoto";
 import A2Text from "./A2Text";
+import { shrinkPhoto } from "./shrinkPhoto";
 import { setTheme, useTheme } from "./theme";
 
 interface AdminUser {
@@ -109,14 +110,14 @@ const AdminProfile = ({ user }: { user: AdminUser }) => {
       return;
     }
 
-    const body = new FormData();
-    body.append("fullName", form.name);
-    body.append("phone", form.phone);
-    body.append("address", form.location);
-    if (photo) body.append("profilePhoto", photo.file);
-
     setSaving(true);
     try {
+      const body = new FormData();
+      body.append("fullName", form.name);
+      body.append("phone", form.phone);
+      body.append("address", form.location);
+      if (photo) body.append("profilePhoto", await shrinkPhoto(photo.file));
+
       const res = await axios.put(`${BASE_URL}/profile/personal-details`, body, {
         withCredentials: true,
       });

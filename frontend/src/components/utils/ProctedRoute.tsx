@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 import { logoutUser } from "../store/userSlice";
 
-const BASE_URL = import.meta.env.VITE_BASE_URL;
+import BASE_URL from "../constant";
 
 const ProtectedRoute = () => {
   const dispatch = useDispatch();
