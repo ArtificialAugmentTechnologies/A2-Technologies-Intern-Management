@@ -169,6 +169,50 @@ task.post(
 );
 
 // ==========================================
+// DIRECT UPLOADS (browser -> Cloudinary)
+// ==========================================
+
+const RESOURCE_FOLDER = "A2-Technologies/Learning-Resources";
+
+// Gives the admin's browser permission for one upload. The API secret stays here.
+task.post("/learningResourceSignature", userAuth, adminAuth, (req, res) => {
+  const { cloud_name, api_key, api_secret } = cloudinary.config();
+
+  const params = {
+    access_mode: "public",
+    folder: RESOURCE_FOLDER,
+    timestamp: Math.round(Date.now() / 1000),
+    unique_filename: true,
+    use_filename: true,
+  };
+
+  return res.status(200).json({
+    success: true,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${cloud_name}/raw/upload`,
+    fields: {
+      ...params,
+      api_key,
+      signature: cloudinary.utils.api_sign_request(params, api_secret),
+    },
+  });
+});
+
+// Cloudinary signs its answer, so a file that was not uploaded with our
+// permission is refused.
+const isOurUpload = (upload) =>
+  typeof upload?.publicId === "string" &&
+  upload.publicId.startsWith(`${RESOURCE_FOLDER}/`) &&
+  typeof upload.originalName === "string" &&
+  /\.(pdf|doc|docx|zip)$/i.test(upload.originalName) &&
+  Number.isInteger(upload.version) &&
+  typeof upload.signature === "string" &&
+  cloudinary.utils.verify_api_response_signature(
+    upload.publicId,
+    upload.version,
+    upload.signature,
+  );
+
+// ==========================================
 // 6. ASSIGN LEARNING TASK
 // ==========================================
 
@@ -176,7 +220,7 @@ task.post(
   "/assignLearningTask",
   userAuth,
   adminAuth,
-  upload.any(),
+  upload.none(),
   async (req, res) => {
     const uploadedPublicIds = [];
 
@@ -319,26 +363,9 @@ task.post(
       }
 
       // --------------------------------------
-      // 6. MAP UPLOADED FILES
+      // 6. PREPARE TASKS AND CHECK UPLOADED RESOURCES
       // --------------------------------------
 
-      const uploadedFiles = new Map();
-
-      for (const file of req.files || []) {
-        if (uploadedFiles.has(file.fieldname)) {
-          throw new Error(`Duplicate resource file key: ${file.fieldname}`);
-        }
-
-        uploadedFiles.set(file.fieldname, file);
-      }
-
-      console.log("Received files:", uploadedFiles.size);
-
-      // --------------------------------------
-      // 7. PREPARE TASKS AND UPLOAD RESOURCES
-      // --------------------------------------
-
-      const usedFileKeys = new Set();
       const preparedTasks = [];
 
       for (let index = 0; index < tasks.length; index++) {
@@ -366,38 +393,30 @@ task.post(
             !resource ||
             typeof resource.title !== "string" ||
             !resource.title.trim() ||
-            typeof resource.fileKey !== "string" ||
-            !/^resource_[a-zA-Z0-9]+$/.test(resource.fileKey)
+            !isOurUpload(resource.upload)
           ) {
             throw new Error(`Invalid resource details in task ${index + 1}.`);
           }
 
-          if (usedFileKeys.has(resource.fileKey)) {
-            throw new Error(`Duplicate resource key: ${resource.fileKey}`);
-          }
+          const { publicId, version, originalName, fileType, fileSize } =
+            resource.upload;
 
-          usedFileKeys.add(resource.fileKey);
-
-          const file = uploadedFiles.get(resource.fileKey);
-
-          if (!file) {
-            throw new Error(`File not found for resource: ${resource.title}`);
-          }
-
-          // Upload resource to Cloudinary
-          const uploadedResource = await uploadToCloudinary(file);
-
-          uploadedPublicIds.push(uploadedResource.publicId);
+          uploadedPublicIds.push(publicId);
 
           resources.push({
             position: resources.length,
             title: resource.title.trim(),
-            fileName: uploadedResource.fileName,
-            originalName: uploadedResource.originalName,
-            fileUrl: uploadedResource.fileUrl,
-            publicId: uploadedResource.publicId,
-            fileType: uploadedResource.fileType,
-            fileSize: uploadedResource.fileSize,
+            fileName: publicId,
+            originalName,
+            fileUrl: cloudinary.url(publicId, {
+              resource_type: "raw",
+              secure: true,
+              version,
+              urlAnalytics: false,
+            }),
+            publicId,
+            fileType: String(fileType || ""),
+            fileSize: Number(fileSize) || 0,
           });
         }
 
@@ -464,17 +483,7 @@ task.post(
       }
 
       // --------------------------------------
-      // 8. CHECK ALL FILES WERE USED
-      // --------------------------------------
-
-      if (usedFileKeys.size !== uploadedFiles.size) {
-        throw new Error(
-          "Some uploaded files are not associated with any resource.",
-        );
-      }
-
-      // --------------------------------------
-      // 9. CREATE ONE ASSIGNMENT
+      // 7. CREATE ONE ASSIGNMENT
       // --------------------------------------
 
       const createdAssignment = learningAssignmentToJSON(
@@ -509,7 +518,7 @@ task.post(
       );
 
       // --------------------------------------
-      // 10. SUCCESS RESPONSE
+      // 8. SUCCESS RESPONSE
       // --------------------------------------
 
       return res.status(201).json({
@@ -527,7 +536,7 @@ task.post(
       console.error("Assign Learning Task Error:", error);
 
       // --------------------------------------
-      // 11. CLOUDINARY CLEANUP
+      // 9. CLOUDINARY CLEANUP
       // --------------------------------------
 
       if (uploadedPublicIds.length) {
@@ -541,10 +550,6 @@ task.post(
       const clientErrors = [
         "title is required",
         "Invalid",
-        "File not found",
-        "Duplicate resource",
-        "not associated",
-        "resource key",
       ];
 
       const isClientError = clientErrors.some((message) =>

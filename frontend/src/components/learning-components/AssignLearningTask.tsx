@@ -29,7 +29,7 @@ import { useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store/store";
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:7777";
+import BASE_URL from "../constant";
 
 type AssignmentType = "Daily" | "Module";
 
@@ -126,8 +126,38 @@ const getFileIcon = (fileName?: string) => {
   return File;
 };
 
-const createFileKey = () =>
-  `resource_${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
+// The file goes straight to Cloudinary, because the server cannot receive
+// large requests on Vercel. The server signs the upload and checks the result.
+const uploadToCloudinary = async (file: globalThis.File) => {
+  const { data } = await axios.post(
+    `${BASE_URL}/learningResourceSignature`,
+    {},
+    { withCredentials: true },
+  );
+
+  const body = new FormData();
+  // Saved without .pdf/.zip in its name: Cloudinary blocks links to those by
+  // default. The real name is kept in originalName.
+  body.append("file", file, "file");
+  for (const [key, value] of Object.entries(data.fields)) {
+    body.append(key, String(value));
+  }
+
+  try {
+    const { data: uploaded } = await axios.post(data.uploadUrl, body);
+    return {
+      publicId: uploaded.public_id,
+      version: uploaded.version,
+      signature: uploaded.signature,
+      originalName: file.name,
+      fileType: file.type,
+      fileSize: file.size,
+    };
+  } catch (error) {
+    console.error("Cloudinary upload failed:", error);
+    throw new Error(`Unable to upload ${file.name}. Please try again.`);
+  }
+};
 
 export default function AssignLearningTask() {
   const navigate = useNavigate();
@@ -510,27 +540,26 @@ export default function AssignLearningTask() {
       // 2. Selected interns
       formData.append("internIds", JSON.stringify(selectedInterns));
 
-      // 3. Prepare tasks and attach actual files
-      const formTasks = days.map((item, index) => {
-        const resources = item.resources.map((resource) => {
+      // 3. Upload the files and prepare the tasks
+      const formTasks = [];
+
+      for (const [index, item] of days.entries()) {
+        const resources = [];
+
+        for (const resource of item.resources) {
           if (!resource.file) {
             throw new Error(
               `Please select a file for ${resource.title || "resource"}.`,
             );
           }
 
-          const fileKey = createFileKey();
-
-          // Append actual file to FormData
-          formData.append(fileKey, resource.file, resource.file.name);
-
-          return {
+          resources.push({
             title: resource.title.trim(),
-            fileKey,
-          };
-        });
+            upload: await uploadToCloudinary(resource.file),
+          });
+        }
 
-        return {
+        formTasks.push({
           dayNumber: index + 1,
           title: item.title.trim(),
           description: item.description.trim(),
@@ -546,30 +575,13 @@ export default function AssignLearningTask() {
             .filter(Boolean),
 
           resources,
-        };
-      });
+        });
+      }
 
       // 4. Append tasks JSON
       formData.append("tasks", JSON.stringify(formTasks));
 
-      // 5. Debug FormData
-      console.log("========== ASSIGNMENT FORM DATA ==========");
-
-      for (const [key, value] of formData.entries()) {
-        if (typeof value !== "string") {
-          console.log(key, {
-            fileName: value.name,
-            fileSize: `${(value.size / 1024).toFixed(2)} KB`,
-            fileType: value.type,
-          });
-        } else {
-          console.log(key, value);
-        }
-      }
-
-      console.log("==========================================");
-
-      // 6. API call
+      // 5. API call
       const response = await axios.post(
         `${BASE_URL}/assignLearningTask`,
         formData,
@@ -578,7 +590,7 @@ export default function AssignLearningTask() {
         },
       );
 
-      // 7. Handle response
+      // 6. Handle response
       if (response.data?.success) {
         setSuccess(
           response.data.message || "Learning plan assigned successfully!",

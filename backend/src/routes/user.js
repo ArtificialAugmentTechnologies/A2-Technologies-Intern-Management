@@ -181,9 +181,7 @@ user.post("/google-login", async (req, res) => {
     // --------------------------------------
 
     res.cookie("token", jwtToken, {
-      httpOnly: true,
-      secure: false, // Production HTTPS-la true use pannu
-      sameSite: "lax",
+      ...cookieOptions,
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: "/",
     });

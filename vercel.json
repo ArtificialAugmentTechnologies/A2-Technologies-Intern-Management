@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm run vercel:install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend/dist",
+  "regions": [
+    "sin1"
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "backend/src/generated/prisma/**"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/daily-attendance",
+      "schedule": "30 3 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

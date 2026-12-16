@@ -4,7 +4,7 @@ import { Copy, Check, RefreshCw, RotateCcw, Timer } from "lucide-react";
 import toast from "react-hot-toast";
 import AttendanceOverview from "./AttendanceOverview";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:7777";
+import BASE_URL from "./constant";
 
 // --------------------------------------------------
 // COMPONENT

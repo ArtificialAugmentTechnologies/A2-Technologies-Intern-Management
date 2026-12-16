@@ -39,7 +39,7 @@ import A2Text from "../A2Text";
 // CONFIG
 // ==========================================
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:7777";
+import BASE_URL from "../constant";
 
 const API_URL = `${BASE_URL}/getLearningSubmissionsForAdmin`;
 const REVIEW_URL = `${BASE_URL}/reviewLearningSubmission`;

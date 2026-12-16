@@ -23,6 +23,7 @@ import type { RootState, AppDispatch } from "../store/store";
 import { updateUser } from "../store/userSlice";
 import BASE_URL from "../constant";
 import ProfilePhoto from "../ProfilePhoto";
+import { shrinkPhoto } from "../shrinkPhoto";
 
 interface PersonalForm {
   fullName: string;
@@ -216,7 +217,9 @@ const PersonalDetails = () => {
       body.append("phone", formData.phone);
       body.append("personalEmail", formData.email);
       body.append("address", formData.address);
-      if (photoFile) body.append("profilePhoto", photoFile);
+      if (photoFile) {
+        body.append("profilePhoto", await shrinkPhoto(photoFile));
+      }
 
       const response = await axios.put(
         BASE_URL + "/profile/personal-details",

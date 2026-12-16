@@ -10,18 +10,34 @@ A2-Technologies-Intern-Management/
 │   └── src/
 │       ├── config/           prisma.js, database.js, cloudinary.js
 │       ├── models/           Prisma includes + serializers (rebuild the old Mongoose JSON shape)
-│       ├── routes/           user, profile, admin, attendance, course, project, task
+│       ├── routes/           user, profile, admin, attendance, course, dashboard, mockInterview,
+│       │                     progressReport, project, task
 │       ├── middleware/       auth (JWT cookie), adminAuth, upload (multer)
 │       ├── utils/            attendanceCron, ids
 │       └── generated/prisma/ generated Prisma client (git-ignored)
+├── api/index.js              Vercel entry point: runs the Express API under /api
 ├── prisma/
 │   ├── schema.prisma         database schema
 │   └── migrations/           SQL migrations (applied with `npm run db:migrate:deploy`)
 ├── scripts/                  MongoDB backup, migration, verification, inspection
+├── vercel.json               Vercel build, routes, region and daily attendance job
 ├── prisma.config.js          Prisma CLI config (reads backend/.env)
 ├── package.json              root scripts (dev, build, start, db:*)
 └── .env.example
 ```
+
+## Technology
+
+| Part | Used |
+|---|---|
+| Frontend | React 19, TypeScript 7, Vite 8, React Router 7, Redux Toolkit 2 + React Redux, Axios |
+| Design | Tailwind CSS 4, DaisyUI 5, Lucide icons, React Hot Toast; fonts Bricolage Grotesque, Inter, IBM Plex Mono |
+| Backend | Node.js 20.19+, Express 5, Prisma 7 (`@prisma/adapter-pg`), Multer, node-cron, cors, cookie-parser, validator, dotenv |
+| Database | Neon PostgreSQL (19 tables). MongoDB is only the old source, kept for rollback |
+| Sign-in | Google Identity Services + google-auth-library, bcrypt password login, JWT in an HTTP-only cookie |
+| Files | Cloudinary (profile pictures and learning files) |
+| Hosting | Vercel (website, API and daily job) |
+| Development | nodemon, concurrently, oxlint |
 
 ## Requirements
 
@@ -49,6 +65,40 @@ Create `backend/.env` from [.env.example](.env.example) and fill in `DATABASE_UR
 
 If a process fails, the error is shown under its prefix and the other process is stopped
 (`--kill-others-on-fail`), so a crash is never hidden.
+
+## Deploy to Vercel
+
+The website and the API run in **one** Vercel project on the same address (the API is under `/api`).
+`vercel.json` already holds the build settings.
+
+1. In Vercel choose **Add New > Project** and import this repository. Keep **Root Directory** as the
+   repository root, and do not change the build settings.
+2. Vercel publishes the `main` branch. Merge your branch into `main`, or change the production branch in
+   the project settings.
+3. Add these under **Environment Variables**, with the same values as `backend/.env`:
+
+   | Key | Value |
+   |---|---|
+   | `DATABASE_URL` | Neon **pooled** address (host contains `-pooler`) |
+   | `GOOGLE_CLIENT_ID` | Google sign-in client ID |
+   | `JWT_SECRET_KEY` | Secret that signs the login cookie |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary keys |
+   | `CRON_SECRET` | A new long random text. Protects the daily attendance job |
+
+   Not needed on Vercel: `DIRECT_URL`, `CONNECTION_STRING`, `PORT`, `FRONTEND_ORIGIN`, `NODE_ENV`.
+4. Click **Deploy**.
+5. In Google Cloud Console > **Credentials** > the OAuth client, add the Vercel address (for example
+   `https://your-project.vercel.app`) to **Authorized JavaScript origins**. Google sign-in does not work
+   without this. Add your own domain there too if you use one.
+
+After changing an environment variable, deploy again. When `prisma/schema.prisma` changes, run
+`npm run db:migrate:deploy` from your computer; a deploy never changes the database tables.
+
+What is different on Vercel:
+
+- The 9 AM attendance job is started by Vercel (`crons` in `vercel.json`), only on the production deployment.
+- Requests above 4.5 MB are refused, so learning files go from the browser straight to Cloudinary, and
+  profile pictures above 4 MB are made smaller in the browser first.
 
 ## Database
 
