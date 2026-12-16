@@ -68,7 +68,7 @@ export default function Login() {
 
       window.google.accounts.id.initialize({
         client_id:
-          "309200387998-4irl0kdpdb895getlg8d0j5h6um54699.apps.googleusercontent.com",
+          "590011884358-s9vghtjoou2hlnpl7up3a07dpi7m2vk7.apps.googleusercontent.com",
         callback: handleGoogleLogin,
       });
 
